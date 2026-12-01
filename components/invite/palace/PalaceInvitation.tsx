@@ -165,6 +165,7 @@ export default function PalaceInvitation({
           weddingDate={data.weddingDate}
           photos={portraits}
           monogram={{ a: monogram.a, b: monogram.b ?? "" }}
+          line={data.inviteLine}
         />
 
         {sections.story && data.story.trim() && <StoryTimeline story={data.story} />}
@@ -180,7 +181,13 @@ export default function PalaceInvitation({
         )}
 
         {sections.schedule && events.length > 0 && (
-          <Events events={events} weddingDate={data.weddingDate}>
+          <Events
+            events={events}
+            weddingDate={data.weddingDate}
+            kicker={data.eventsKicker}
+            heading={data.eventsTitle}
+            headingHidden={data.eventsTitleHidden}
+          >
             <AddToCalendar slug={slug} title={occasionTitle} date={data.weddingDate} events={calendarEvents} />
           </Events>
         )}

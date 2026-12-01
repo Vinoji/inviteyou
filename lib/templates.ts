@@ -1765,10 +1765,26 @@ export function trendingTemplateIds(now = Date.now()): string[] {
     .map((tpl) => tpl.id);
 }
 
+/** Designs with an invite line under the couple's names that the couple
+ * can reword (InvitationData.inviteLine), with where the design's own
+ * line lives in the messages. */
+export const INVITE_LINE: Record<string, { ns: string; key: string }> = {
+  "royal-palace-3d": { ns: "invite.palace.hero", key: "together" },
+  "sacred-temple-3d": { ns: "invite.palace.hero", key: "together" },
+  "grand-cathedral-3d": { ns: "invite.palace.hero", key: "together" },
+  "blossom-park-3d": { ns: "invite.palace.hero", key: "together" },
+};
+
 /** Designs whose functions section has a kicker + title the couple can
  * rename (InvitationData.eventsKicker / eventsTitle), with where the
- * design's own wording lives in the messages. */
-export const EVENTS_HEADING: Record<string, { ns: string; kicker: string; title: string }> = {
+ * design's own wording lives in the messages. `titleNs`: where the title
+ * lives when it isn't in `ns` (the 3D worlds' own headings); `canHide`:
+ * the couple can hide the title (InvitationData.eventsTitleHidden). */
+export const EVENTS_HEADING: Record<string, { ns: string; kicker: string; title: string; titleNs?: string; canHide?: boolean }> = {
+  "royal-palace-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", canHide: true },
+  "sacred-temple-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.temple.events", canHide: true },
+  "grand-cathedral-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.cathedral.events", canHide: true },
+  "blossom-park-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.park.events", canHide: true },
   "temple-gopuram": { ns: "premium.pathirikai", kicker: "functionsKicker", title: "functions" },
   "birthday-balloon-party": { ns: "premium.party", kicker: "eventsKicker", title: "eventsTitle" },
   "anniversary-wine-roses": { ns: "premium.candlelight", kicker: "eventsKicker", title: "eventsTitle" },

@@ -203,6 +203,11 @@ export function sanitizeLabel(v: unknown): string | undefined {
   return typeof v === "string" ? str(v, 60).trim() : undefined;
 }
 
+/** A longer line of the couple's own (the invite line under the names). */
+export function sanitizeLine(v: unknown): string | undefined {
+  return typeof v === "string" ? str(v, 160).trim() : undefined;
+}
+
 export function sanitizeMonogram(v: unknown): MonogramInitials {
   const obj = v && typeof v === "object" ? (v as Record<string, unknown>) : {};
   return { a: str(obj.a, 8).trim(), b: str(obj.b, 8).trim() };

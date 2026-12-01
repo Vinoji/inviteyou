@@ -73,7 +73,7 @@ import { savedRef } from "@/lib/referral";
 import CheckoutSheet from "@/components/editor/CheckoutSheet";
 import UpgradeSheet from "@/components/editor/UpgradeSheet";
 import OfferCountdown from "@/components/landing/OfferCountdown";
-import { EVENTS_HEADING, getTemplateConfig } from "@/lib/templates";
+import { EVENTS_HEADING, INVITE_LINE, getTemplateConfig } from "@/lib/templates";
 import { CARD_WORDING_KEYS, CARD_WORDING_MAX, type CardWordingKey } from "@/lib/cardWording";
 import { PRINTED } from "@/components/invite/premium/printed/designs";
 import { firstGrapheme, resolveMonogram, scriptLang } from "@/lib/monogram";
@@ -567,9 +567,21 @@ export default function Editor({
     if (!keys) return null;
     try {
       const tt = contentT(contentMessages, contentLocale, keys.ns);
-      return { kicker: tt(keys.kicker), title: tt(keys.title) };
+      const tTitle = keys.titleNs ? contentT(contentMessages, contentLocale, keys.titleNs) : tt;
+      return { kicker: tt(keys.kicker), title: tTitle(keys.title), canHide: Boolean(keys.canHide) };
     } catch {
-      return { kicker: "", title: "" };
+      return { kicker: "", title: "", canHide: false };
+    }
+  }, [templateId, contentMessages, contentLocale]);
+  // The design's own invite line under the names (INVITE_LINE), as the
+  // placeholder for the couple's.
+  const inviteLineDefault = useMemo(() => {
+    const keys = INVITE_LINE[templateId];
+    if (!keys) return null;
+    try {
+      return contentT(contentMessages, contentLocale, keys.ns)(keys.key);
+    } catch {
+      return "";
     }
   }, [templateId, contentMessages, contentLocale]);
   // The printed cards' own wording, as placeholders for the couple's.
@@ -1521,6 +1533,20 @@ export default function Editor({
                   </div>
                 )}
 
+                {inviteLineDefault !== null && (
+                  <Field label={t("inviteLineLabel")}>
+                    <textarea
+                      className={`${inputClass} min-h-[4.5rem] resize-y`}
+                      value={data.inviteLine ?? ""}
+                      maxLength={160}
+                      rows={2}
+                      onChange={(e) => update("inviteLine", e.target.value)}
+                      placeholder={inviteLineDefault}
+                    />
+                    <span className="mt-1 block text-xs text-neutral-500 dark:text-neutral-400">{t("inviteLineHint")}</span>
+                  </Field>
+                )}
+
                 <Field label={category.dateLabel}>
                   <input
                     ref={dateRef}
@@ -1655,13 +1681,20 @@ export default function Editor({
                         </Field>
                         <Field label={t("eventsTitleLabel")}>
                           <input
-                            className={inputClass}
+                            className={`${inputClass} disabled:opacity-50`}
                             value={data.eventsTitle ?? ""}
                             maxLength={60}
+                            disabled={Boolean(data.eventsTitleHidden)}
                             onChange={(e) => update("eventsTitle", e.target.value)}
                             placeholder={headingDefaults.title}
                           />
                         </Field>
+                        {headingDefaults.canHide && (
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-sm text-neutral-700 dark:text-neutral-300">{t("eventsTitleShow")}</span>
+                            <SectionToggle enabled={!data.eventsTitleHidden} onChange={(v) => update("eventsTitleHidden", !v)} />
+                          </div>
+                        )}
                       </div>
                     </section>
                   )}

@@ -60,11 +60,11 @@ export function Scene({
 }
 
 /** Chapter title floating over the palace: eyebrow, heading, gold rule. */
-export function Chapter({ eyebrow, heading, sub }: { eyebrow: string; heading: string; sub?: string }) {
+export function Chapter({ eyebrow, heading, sub }: { eyebrow: string; heading?: string; sub?: string }) {
   return (
     <Reveal className={p.chapter}>
       <p className={p.eyebrow}>{eyebrow}</p>
-      <h2 className={p.heading}>{heading}</h2>
+      {heading && <h2 className={p.heading}>{heading}</h2>}
       <GoldRule />
       {sub && <p className={p.sub}>{sub}</p>}
     </Reveal>
@@ -156,12 +156,15 @@ export function CoupleHero({
   weddingDate,
   photos,
   monogram,
+  line,
 }: {
   brideName: string;
   groomName: string;
   weddingDate: string;
   photos: string[];
   monogram: { a: string; b: string };
+  /** The couple's own invite line (InvitationData.inviteLine). */
+  line?: string;
 }) {
   const t = usePalaceT("hero");
   const format = useFormatter();
@@ -187,7 +190,7 @@ export function CoupleHero({
             ? format.dateTime(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
             : t("dateTba")}
         </p>
-        <p className={p.sub}>{t("together")}</p>
+        <p className={p.sub}>{line?.trim() || t("together")}</p>
       </Reveal>
     </Scene>
   );
@@ -299,14 +302,30 @@ export interface PalaceEvent {
   venue?: VenueInfo;
 }
 
-export function Events({ events, weddingDate, children }: { events: PalaceEvent[]; weddingDate: string; children?: ReactNode }) {
+export function Events({
+  events,
+  weddingDate,
+  kicker,
+  heading,
+  headingHidden,
+  children,
+}: {
+  events: PalaceEvent[];
+  weddingDate: string;
+  /** The couple's own heading (InvitationData.eventsKicker / eventsTitle /
+   * eventsTitleHidden); empty = the world's own. */
+  kicker?: string;
+  heading?: string;
+  headingHidden?: boolean;
+  children?: ReactNode;
+}) {
   const t = usePalaceT("events");
   const format = useFormatter();
   const date = parseDate(weddingDate);
   const dateText = date ? format.dateTime(date, { weekday: "short", day: "numeric", month: "long", year: "numeric" }) : t("tba");
   return (
     <Scene shot="events">
-      <Chapter eyebrow={t("eyebrow")} heading={t("heading")} />
+      <Chapter eyebrow={kicker?.trim() || t("eyebrow")} heading={headingHidden ? undefined : heading?.trim() || t("heading")} />
       <div className={p.eventGrid}>
         {events.map((e, i) => {
           const maps = directionsUrl(e.venue);

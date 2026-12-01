@@ -188,6 +188,11 @@ export interface InvitationData {
    * (EVENTS_HEADING in lib/templates); empty = the design's own. */
   eventsKicker?: string;
   eventsTitle?: string;
+  /** Hide the functions heading (designs with EVENTS_HEADING `canHide`). */
+  eventsTitleHidden?: boolean;
+  /** Their own invite line under the names, where the design has one
+   * (INVITE_LINE in lib/templates); empty = the design's own. */
+  inviteLine?: string;
   /** The printed cards: their own words for the card's lines
    * (lib/cardWording.ts); a missing line = the design's own. */
   cardWording?: CardWording;
