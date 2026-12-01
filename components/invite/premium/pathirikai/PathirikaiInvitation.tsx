@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { isGroomFirst } from "@/lib/couple";
 import { useFormatter, useTranslations } from "next-intl";
 import { MapPin } from "lucide-react";
 import { getFamily } from "@/lib/family";
@@ -170,29 +171,34 @@ export default function PathirikaiInvitation({
               {/* Akshathai — turmeric rice and petals showered in blessing. */}
               <BurstOnView kind="grains" palette="turmeric" emitters={SHOWER} density={0.9} />
               <BurstOnView kind="petals" palette="marigold" emitters={SHOWER} density={0.8} delay={350} />
-              <div className={s.person}>
-                <p className={s.role}>{t("groom")}</p>
-                <h1 className={`${s.name} ${m.foil}`} lang={scriptLang(groom)}>
-                  <span className={s.honorific}>{t("groomHonorific")}</span> {groom}
-                </h1>
-                {hasFamily && (
-                  <FamilyLines members={groomFamily} side="groom" lineClassName={s.kin} nameClassName={s.kinName} />
-                )}
-              </div>
-              <p className={s.with} aria-hidden>
-                <span />
-                {t("with")}
-                <span />
-              </p>
-              <div className={s.person}>
-                <p className={s.role}>{t("bride")}</p>
-                <h1 className={`${s.name} ${m.foil}`} lang={scriptLang(bride)}>
-                  <span className={s.honorific}>{t("brideHonorific")}</span> {bride}
-                </h1>
-                {hasFamily && (
-                  <FamilyLines members={brideFamily} side="bride" lineClassName={s.kin} nameClassName={s.kinName} />
-                )}
-              </div>
+              {(isGroomFirst(data.nameOrder, data.templateId) ? (["groom", "bride"] as const) : (["bride", "groom"] as const)).map(
+                (side, i) => (
+                  <Fragment key={side}>
+                    {i === 1 && (
+                      <p className={s.with} aria-hidden>
+                        <span />
+                        {t("with")}
+                        <span />
+                      </p>
+                    )}
+                    <div className={s.person}>
+                      <p className={s.role}>{t(side)}</p>
+                      <h1 className={`${s.name} ${m.foil}`} lang={scriptLang(side === "groom" ? groom : bride)}>
+                        <span className={s.honorific}>{t(side === "groom" ? "groomHonorific" : "brideHonorific")}</span>{" "}
+                        {side === "groom" ? groom : bride}
+                      </h1>
+                      {hasFamily && (
+                        <FamilyLines
+                          members={side === "groom" ? groomFamily : brideFamily}
+                          side={side}
+                          lineClassName={s.kin}
+                          nameClassName={s.kinName}
+                        />
+                      )}
+                    </div>
+                  </Fragment>
+                )
+              )}
             </div>
 
             <div className={s.muhurtham}>

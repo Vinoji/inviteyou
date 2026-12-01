@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { orderedNames } from "@/lib/couple";
 import type { Metadata } from "next";
 import { getTranslations, getFormatter, setRequestLocale } from "next-intl/server";
 import { getAdminDb } from "@/lib/firebase-admin";
@@ -74,7 +75,7 @@ export async function generateMetadata({
   const tCategories = await getTranslations({ locale, namespace: "categories" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
   const category = getCategoryMeta(getTemplateConfig(data.templateId).category, tCategories, data.templateId);
-  const title = formatOccasionTitle(category, data.brideName, data.groomName, tCommon);
+  const title = formatOccasionTitle(category, ...orderedNames(data), tCommon);
   // Ended invitations drop out of search results.
   if (isExpired(data)) {
     return { title: tInvitePage("expiredTitle"), robots: { index: false, follow: false } };
@@ -133,7 +134,7 @@ export default async function InvitePage({
       <NextIntlClientProvider locale={contentLocale} messages={expiredMessages}>
         <div lang={contentLocale}>
           <ExpiredInvite
-            title={formatOccasionTitle(category, data.brideName, data.groomName, tCommon)}
+            title={formatOccasionTitle(category, ...orderedNames(data), tCommon)}
             // Non-null: an invitation can only be expired if it has an expiry.
             endedAt={expiresAt(data) ?? 0}
             accentColor={data.accentColor}

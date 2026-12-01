@@ -188,6 +188,11 @@ export function sanitizeNameSize(v: unknown): number | undefined {
   return Math.round(Math.min(NAME_SIZE_MAX, Math.max(NAME_SIZE_MIN, v)) * 100) / 100;
 }
 
+/** "bride-first" | "groom-first", or undefined for anything else. */
+export function sanitizeNameOrder(v: unknown): "bride-first" | "groom-first" | undefined {
+  return v === "bride-first" || v === "groom-first" ? v : undefined;
+}
+
 /** A YouTube link, normalised; "" when it isn't one (lib/youtube.ts). */
 export function sanitizeVideoUrl(v: unknown): string | undefined {
   return typeof v === "string" ? normaliseYouTube(v) : undefined;

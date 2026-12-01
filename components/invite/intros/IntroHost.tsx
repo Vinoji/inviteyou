@@ -11,6 +11,8 @@ import ParticleField, {
   type ParticleFieldHandle,
 } from "../particles/ParticleField";
 import { INTROS } from "./registry";
+import { inOrder } from "@/lib/couple";
+import { useNameOrder } from "../NameOrderContext";
 import { INTRO_DONE_EVENT, INTRO_OPENED_EVENT, REPLAY_INTRO_EVENT } from "./events";
 import { scrollParent, usePaneHeight } from "../motion/scroll";
 import s from "./intro.module.css";
@@ -66,6 +68,7 @@ export default function IntroHost({
   greeting?: string;
 }) {
   const tCommon = useTranslations("common");
+  const nameOrder = useNameOrder();
   const tGreeting = useTranslations("invite.greeting");
   const [open, setOpen] = useState(false); // guest has acted
   const [gone, setGone] = useState(false); // intro finished and removed
@@ -149,10 +152,11 @@ export default function IntroHost({
   const burst = useCallback((opts: BurstOptions) => particlesRef.current?.burst(opts), []);
 
   const Intro = INTROS[introId];
-  const names = {
-    a: brideName || (singlePerson ? tCommon("youFallback") : tCommon("brideFallback")),
-    b: singlePerson ? undefined : groomName || tCommon("groomFallback"),
-  };
+  const bride = brideName || (singlePerson ? tCommon("youFallback") : tCommon("brideFallback"));
+  const groom = groomName || tCommon("groomFallback");
+  // In the couple's chosen order (lib/couple.ts) — every opening shows a, then b.
+  const [first, second] = inOrder(nameOrder, templateId, bride, groom);
+  const names = singlePerson ? { a: bride, b: undefined } : { a: first, b: second };
   const font = getFontPairing(fontPairing);
   // Always day · month · year (the ISO date reversed), whatever the locale.
   const dateLabel = /^\d{4}-\d{2}-\d{2}$/.test(weddingDate)

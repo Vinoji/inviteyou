@@ -1,5 +1,6 @@
 "use client";
 
+import { isGroomFirst } from "@/lib/couple";
 import type { CSSProperties, ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
@@ -113,8 +114,11 @@ export default function AlbumInvitation(props: PremiumProps) {
   const sections = withDefaultSections(data.sections);
   const events = useEvents(props);
   const when = useLongDate(data.weddingDate);
-  const a = data.brideName || tCommon("brideFallback");
-  const b = data.groomName || tCommon("groomFallback");
+  const brideShown = data.brideName || tCommon("brideFallback");
+  const groomShown = data.groomName || tCommon("groomFallback");
+  // the couple's chosen order (lib/couple.ts); each family stays with its own name
+  const groomFirst = isGroomFirst(data.nameOrder, data.templateId) && Boolean(data.groomName?.trim());
+  const [a, b] = groomFirst ? [groomShown, brideShown] : [brideShown, groomShown];
   const own = (data.photos ?? []).filter(Boolean);
   // Preview: top up with samples so every section shows. Published: only
   // their photos, and each section appears once there are enough of them.
@@ -290,9 +294,11 @@ export default function AlbumInvitation(props: PremiumProps) {
         <Part kicker={t("familyKicker")} title={t("familyTitle")}>
           <div className={s.families}>
             {[
-              { side: "bride" as const, role: t("bride"), name: a, members: brideFamily },
-              { side: "groom" as const, role: t("groom"), name: b, members: groomFamily },
+              { side: "bride" as const, role: t("bride"), name: brideShown, members: brideFamily },
+              { side: "groom" as const, role: t("groom"), name: groomShown, members: groomFamily },
             ]
+              // the couple's chosen order
+              .sort((x, y) => (groomFirst ? Number(x.side === "bride") - Number(y.side === "bride") : 0))
               .filter((f) => f.members.length > 0)
               .map((f, i) => (
                 <Reveal key={f.side} delay={i * 0.12} className={s.familyCard}>

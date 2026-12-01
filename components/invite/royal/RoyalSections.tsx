@@ -85,16 +85,22 @@ export function RoyalFamilies({
   groomName,
   brideFamily,
   groomFamily,
+  groomFirst = false,
 }: {
   palette: RoyalPalette;
   brideName: string;
   groomName: string;
   brideFamily: FamilyMember[];
   groomFamily: FamilyMember[];
+  /** The groom's side first (the couple's name order). */
+  groomFirst?: boolean;
 }) {
   const t = useTranslations("invite.royal.family");
   const tCommon = useTranslations("common");
   if (brideFamily.length === 0 && groomFamily.length === 0) return null;
+  const bride = { side: "bride" as const, name: brideName || tCommon("brideFallback"), members: brideFamily };
+  const groom = { side: "groom" as const, name: groomName || tCommon("groomFallback"), members: groomFamily };
+  const [first, second] = groomFirst ? [groom, bride] : [bride, groom];
 
   return (
     <section
@@ -109,28 +115,18 @@ export function RoyalFamilies({
         <p className={s.introLine}>{t("intro")}</p>
         <FamilyBlock side="left">
           <div className={s.person}>
-            <div className={s.role}>{t("bride")}</div>
-            <h3>{brideName || tCommon("brideFallback")}</h3>
-            <FamilyLines
-              members={brideFamily}
-              side="bride"
-              lineClassName={s.kin}
-              nameClassName={s.parents}
-            />
+            <div className={s.role}>{t(first.side)}</div>
+            <h3>{first.name}</h3>
+            <FamilyLines members={first.members} side={first.side} lineClassName={s.kin} nameClassName={s.parents} />
           </div>
         </FamilyBlock>
         <Thali color={palette.goldLight} />
         <div className={s.and}>{t("and")}</div>
         <FamilyBlock side="right">
           <div className={s.person} style={{ marginTop: 8 }}>
-            <div className={s.role}>{t("groom")}</div>
-            <h3>{groomName || tCommon("groomFallback")}</h3>
-            <FamilyLines
-              members={groomFamily}
-              side="groom"
-              lineClassName={s.kin}
-              nameClassName={s.parents}
-            />
+            <div className={s.role}>{t(second.side)}</div>
+            <h3>{second.name}</h3>
+            <FamilyLines members={second.members} side={second.side} lineClassName={s.kin} nameClassName={s.parents} />
           </div>
         </FamilyBlock>
       </div>

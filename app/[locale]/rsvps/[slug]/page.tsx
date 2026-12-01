@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { orderedNames } from "@/lib/couple";
 import type { Metadata } from "next";
 import { Users, Check, X as XIcon, MessageSquare } from "lucide-react";
 import { getMessages, getTranslations, getFormatter, setRequestLocale } from "next-intl/server";
@@ -74,7 +75,7 @@ async function buildHostMessages(data: InvitationData, templateCategory: string)
     getFormatter({ locale }),
   ]);
   const category = withEventLabels(getCategoryMeta(templateCategory, tCategories, data.templateId), data);
-  const title = formatOccasionTitle(category, data.brideName, data.groomName, tCommon);
+  const title = formatOccasionTitle(category, ...orderedNames(data), tCommon);
   const day = parseIsoDate(data.weddingDate);
   const date = day
     ? format.dateTime(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
@@ -87,7 +88,7 @@ async function buildHostMessages(data: InvitationData, templateCategory: string)
   ];
   const hosts = category.singlePerson
     ? data.brideName
-    : [data.brideName, data.groomName].filter(Boolean).join(" & ");
+    : orderedNames(data).filter(Boolean).join(" & ");
   const base = { title, date, events, url: URL_TOKEN, hosts };
   return {
     share: buildWhatsAppMessage(t, { ...base, kind: "invite" }),
@@ -145,7 +146,7 @@ export default async function RsvpsPage({
   const format = await getFormatter({ locale });
   const template = getTemplateConfig(data.templateId);
   const category = getCategoryMeta(template.category, tCategories, template.id);
-  const occasionTitle = formatOccasionTitle(category, data.brideName, data.groomName, tCommon);
+  const occasionTitle = formatOccasionTitle(category, ...orderedNames(data), tCommon);
   const hostMessages = await buildHostMessages(data, template.category);
   const review = await getReview(slug);
   const eventPassed = eventHasPassed(data.weddingDate);

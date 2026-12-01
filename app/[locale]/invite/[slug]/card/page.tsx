@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { orderedNames } from "@/lib/couple";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
@@ -50,7 +51,7 @@ export default async function InvitationCardPage({
   ]);
   const template = getTemplateConfig(data.templateId);
   const category = withEventLabels(getCategoryMeta(template.category, tCategories, template.id), data);
-  const title = formatOccasionTitle(category, data.brideName, data.groomName, tCommon);
+  const title = formatOccasionTitle(category, ...orderedNames(data), tCommon);
 
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
@@ -69,7 +70,7 @@ export default async function InvitationCardPage({
         : []),
     ],
     url: inviteUrl,
-    hosts: category.singlePerson ? data.brideName : [data.brideName, data.groomName].filter(Boolean).join(" & "),
+    hosts: category.singlePerson ? data.brideName : orderedNames(data).filter(Boolean).join(" & "),
   });
 
   const image = `/invite/${slug}/card/image`;

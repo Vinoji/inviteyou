@@ -1,4 +1,5 @@
 import "server-only";
+import { orderedNames } from "@/lib/couple";
 import crypto from "crypto";
 import type { NextRequest } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
@@ -149,7 +150,7 @@ export async function publishPaidDraft(
         const locale = owner.locale === "ta" ? "ta" : "en";
         const t = await getTranslations({ locale, namespace: "notify" });
         const links = ownerLinks(req, { slug, templateId: d.templateId, editToken, locale });
-        const title = [d.brideName, d.groomName].filter(Boolean).join(" & ");
+        const title = orderedNames(d).filter(Boolean).join(" & ");
         const result = await sendToOwner(
           owner.phone,
           t("published", { title, inviteUrl: links.invite, editUrl: links.edit }),
@@ -228,7 +229,7 @@ export async function applyRestorePayment(
       editToken: meta.editToken,
       locale,
     });
-    const title = [inv.brideName, inv.groomName].filter(Boolean).join(" & ");
+    const title = orderedNames(inv).filter(Boolean).join(" & ");
     const date = new Intl.DateTimeFormat(locale === "ta" ? "ta-IN" : "en-IN", {
       day: "numeric",
       month: "long",

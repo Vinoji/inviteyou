@@ -11,6 +11,7 @@ import {
   sanitizeFamily,
   sanitizeFontPairing,
   sanitizeMonogram,
+  sanitizeNameOrder,
   sanitizeParentsLine,
   sanitizeSections,
   sanitizeVenue,
@@ -65,6 +66,7 @@ export async function POST(req: NextRequest) {
     accentColor: sanitizeAccentColor(body?.accentColor),
     fontPairing: sanitizeFontPairing(body?.fontPairing),
     monogram: sanitizeMonogram(body?.monogram),
+    ...(sanitizeNameOrder(body?.nameOrder) ? { nameOrder: sanitizeNameOrder(body?.nameOrder) } : {}),
     sections: sanitizeSections(body?.sections),
     contentLocale,
   } as unknown as InvitationData;

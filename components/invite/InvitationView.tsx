@@ -32,6 +32,8 @@ import Section from "./motion/Section";
 import MotionThemeProvider from "./motion/MotionThemeProvider";
 import ScrollScene from "./ScrollScene";
 import NameFit from "./NameFit";
+import { NameOrderProvider } from "./NameOrderContext";
+import { inOrder, isGroomFirst } from "@/lib/couple";
 import RoyalInvitation from "./royal/RoyalInvitation";
 import PremiumInvitation, { hasPremiumLayout } from "./premium/registry";
 import GardenInvitation from "./garden/GardenInvitation";
@@ -54,9 +56,11 @@ import InviteVideo from "@/components/invite/InviteVideo";
 export default function InvitationView(props: Parameters<typeof InvitationBody>[0]) {
   const { data } = props;
   return (
-    <NameFit names={[data.brideName, data.groomName]} size={data.nameSize ?? 1}>
-      <InvitationBody {...props} />
-    </NameFit>
+    <NameOrderProvider value={data.nameOrder}>
+      <NameFit names={[data.brideName, data.groomName]} size={data.nameSize ?? 1}>
+        <InvitationBody {...props} />
+      </NameFit>
+    </NameOrderProvider>
   );
 }
 
@@ -88,10 +92,18 @@ function InvitationBody({
   // Safe even for docs published before section toggles existed — missing
   // keys default to shown, matching their original always-on behavior.
   const sections = withDefaultSections(data.sections);
-  const coupleLabel = category.singlePerson
-    ? data.brideName || tCommon("friendFallback")
-    : `${data.brideName || tCommon("brideFallback")} & ${data.groomName || tCommon("groomFallback")}`;
-  const occasionTitle = formatOccasionTitle(category, data.brideName, data.groomName, tCommon);
+  // the couple in their chosen order (lib/couple.ts)
+  const [firstName, secondName] = inOrder(
+    data.nameOrder,
+    data.templateId,
+    data.brideName || tCommon("brideFallback"),
+    data.groomName || tCommon("groomFallback")
+  );
+  const [firstRaw, secondRaw] = inOrder(data.nameOrder, data.templateId, data.brideName, data.groomName);
+  const coupleLabel = category.singlePerson ? data.brideName || tCommon("friendFallback") : `${firstName} & ${secondName}`;
+  const occasionTitle = category.singlePerson
+    ? formatOccasionTitle(category, data.brideName, data.groomName, tCommon)
+    : formatOccasionTitle(category, firstRaw, secondRaw, tCommon);
 
   // Premium templates have a page of their own.
   if (hasPremiumLayout(template.id)) {
@@ -195,8 +207,8 @@ function InvitationBody({
           />
         )}
         <Hero
-          groomName={data.groomName}
-          brideName={data.brideName}
+          groomName={secondRaw}
+          brideName={firstRaw}
           weddingDate={data.weddingDate}
           accentColor={data.accentColor}
           fontPairing={data.fontPairing}
@@ -220,6 +232,7 @@ function InvitationBody({
           <ScrollScene templateId={data.templateId} accentColor={data.accentColor} kind="family">
             <Section delay={0.03}>
               <Family
+                groomFirst={isGroomFirst(data.nameOrder, data.templateId)}
                 groomName={data.groomName}
                 brideName={data.brideName}
                 brideFamily={getFamily(data, "bride")}

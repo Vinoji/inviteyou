@@ -233,18 +233,22 @@ export function FamiliesPage({
   groomName,
   brideFamily,
   groomFamily,
+  groomFirst = false,
 }: {
   brideName: string;
   groomName: string;
   brideFamily: FamilyMember[];
   groomFamily: FamilyMember[];
+  /** The groom's side first (the couple's name order). */
+  groomFirst?: boolean;
 }) {
   const t = useTranslations("invite.chapel.family");
   const tCommon = useTranslations("common");
-  const sides = [
+  const both = [
     { key: "bride", role: t("bride"), name: brideName || tCommon("brideFallback"), members: brideFamily },
     { key: "groom", role: t("groom"), name: groomName || tCommon("groomFallback"), members: groomFamily },
   ] as const;
+  const sides = groomFirst ? [both[1], both[0]] : both;
 
   return (
     <>

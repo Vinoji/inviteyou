@@ -1,5 +1,6 @@
 "use client";
 
+import { isGroomFirst } from "@/lib/couple";
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { getFamily } from "@/lib/family";
@@ -99,7 +100,10 @@ export default function PalaceInvitation({
   const groomName = data.groomName || tCommon("groomFallback");
   const brideFamily = getFamily(data, "bride");
   const groomFamily = getFamily(data, "groom");
-  const monogram = resolveMonogram(brideName, groomName, data.monogram, false);
+  // shown in the couple's chosen order (lib/couple.ts)
+  const groomFirst = isGroomFirst(data.nameOrder, data.templateId);
+  const [firstName, secondName] = groomFirst ? [groomName, brideName] : [brideName, groomName];
+  const monogram = resolveMonogram(firstName, secondName, data.monogram, false);
   const eventBLabel = category.eventBLabel || tView("defaultReception");
   const events: (PalaceEvent & { venue: InvitationData["ceremonyVenue"] })[] = [
     { key: "a", label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue },
@@ -153,11 +157,11 @@ export default function PalaceInvitation({
       <PalaceStage world={world} gold={palette.gold} preview={mode === "preview"} />
 
       <main className={p.content} data-palace-content>
-        <Entrance names={{ a: brideName, b: groomName }} />
+        <Entrance names={{ a: firstName, b: secondName }} />
 
         <CoupleHero
-          brideName={brideName}
-          groomName={groomName}
+          brideName={firstName}
+          groomName={secondName}
           weddingDate={data.weddingDate}
           photos={portraits}
           monogram={{ a: monogram.a, b: monogram.b ?? "" }}
@@ -166,7 +170,13 @@ export default function PalaceInvitation({
         {sections.story && data.story.trim() && <StoryTimeline story={data.story} />}
 
         {sections.family && brideFamily.length + groomFamily.length > 0 && (
-          <Families brideName={brideName} groomName={groomName} brideFamily={brideFamily} groomFamily={groomFamily} />
+          <Families
+            brideName={brideName}
+            groomName={groomName}
+            brideFamily={brideFamily}
+            groomFamily={groomFamily}
+            groomFirst={groomFirst}
+          />
         )}
 
         {sections.schedule && events.length > 0 && (
@@ -261,7 +271,7 @@ export default function PalaceInvitation({
           </Scene>
         )}
 
-        <Finale names={`${brideName} & ${groomName}`}>
+        <Finale names={`${firstName} & ${secondName}`}>
           <Ambient at="thanks" />
         </Finale>
 

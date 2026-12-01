@@ -252,19 +252,23 @@ export function StoryTimeline({ story }: { story: string }) {
 export function Families({
   brideName,
   groomName,
+  groomFirst = false,
   brideFamily,
   groomFamily,
 }: {
   brideName: string;
   groomName: string;
+  /** The groom's family first (the couple's name order). */
+  groomFirst?: boolean;
   brideFamily: FamilyMember[];
   groomFamily: FamilyMember[];
 }) {
   const t = usePalaceT("family");
-  const cards = [
+  const both = [
     { side: "bride" as const, role: t("bride"), name: brideName, members: brideFamily },
     { side: "groom" as const, role: t("groom"), name: groomName, members: groomFamily },
-  ].filter((c) => c.members.length > 0);
+  ];
+  const cards = (groomFirst ? both.reverse() : both).filter((c) => c.members.length > 0);
   return (
     <Scene shot="family">
       <Chapter eyebrow={t("eyebrow")} heading={t("heading")} sub={t("sub")} />

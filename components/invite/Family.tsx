@@ -10,6 +10,7 @@ export default function Family({
   brideName,
   brideFamily,
   groomFamily,
+  groomFirst = false,
   accentColor,
   fontPairing,
   templateId,
@@ -20,6 +21,8 @@ export default function Family({
   brideName: string;
   brideFamily: FamilyMember[];
   groomFamily: FamilyMember[];
+  /** The groom's side first (the couple's name order). */
+  groomFirst?: boolean;
   accentColor: string;
   fontPairing: string;
   templateId: string;
@@ -31,10 +34,12 @@ export default function Family({
   const font = getFontPairing(fontPairing);
   const resolvedTitle = title ?? t("defaultTitle");
   const resolvedIntro = intro ?? t("defaultIntro");
-  const sides = [
+  const both = [
     { side: "bride" as const, name: brideName || t("theBride"), members: brideFamily },
     { side: "groom" as const, name: groomName || t("theGroom"), members: groomFamily },
-  ].filter((x) => x.members.length > 0);
+  ];
+  // the couple's chosen order
+  const sides = (groomFirst ? [both[1], both[0]] : both).filter((x) => x.members.length > 0);
 
   return (
     <section className="mx-auto max-w-3xl px-6 py-14 text-center sm:py-20">

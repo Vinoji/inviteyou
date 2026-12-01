@@ -1,5 +1,6 @@
 "use client";
 
+import { isGroomFirst } from "@/lib/couple";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { getFamily } from "@/lib/family";
@@ -81,7 +82,10 @@ export default function GardenInvitation({
   const sections = withDefaultSections(data.sections);
   const travel = data.travel ?? EMPTY_TRAVEL;
   const places = data.places ?? [];
-  const names = [data.brideName, data.groomName].filter(Boolean).join(" & ");
+  // the couple's chosen order (lib/couple.ts); bride/groom wording stays with its side
+  const groomFirst = isGroomFirst(data.nameOrder, data.templateId);
+  const [first, second] = groomFirst ? [data.groomName, data.brideName] : [data.brideName, data.groomName];
+  const names = [first, second].filter(Boolean).join(" & ");
   const brideFamily = getFamily(data, "bride");
   const groomFamily = getFamily(data, "groom");
   const eventBLabel = category.eventBLabel || tView("defaultReception");
@@ -102,8 +106,8 @@ export default function GardenInvitation({
       <GardenStory
         story={data.story}
         coverPhoto={data.photos[0]}
-        brideName={data.brideName}
-        groomName={data.groomName}
+        brideName={first}
+        groomName={second}
         monogram={data.monogram}
       />
     );
@@ -113,6 +117,7 @@ export default function GardenInvitation({
       "family",
       GARDEN.sage,
       <GardenFamilies
+            groomFirst={groomFirst}
         brideName={data.brideName}
         groomName={data.groomName}
         brideFamily={brideFamily}
@@ -124,7 +129,7 @@ export default function GardenInvitation({
     add(
       "day",
       GARDEN.cream,
-      <GardenDay brideName={data.brideName} groomName={data.groomName} weddingDate={data.weddingDate} events={events}>
+      <GardenDay brideName={first} groomName={second} weddingDate={data.weddingDate} events={events}>
         <AddToCalendar
           slug={slug}
           title={occasionTitle}
@@ -242,7 +247,7 @@ export default function GardenInvitation({
 
       <div className="relative">
         <Ambient at="hero" />
-        <GardenHero brideName={data.brideName} groomName={data.groomName} weddingDate={data.weddingDate} />
+        <GardenHero brideName={first} groomName={second} weddingDate={data.weddingDate} />
       </div>
 
       {blocks.map((b, i) => {

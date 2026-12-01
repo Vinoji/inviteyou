@@ -203,21 +203,25 @@ export function GardenFamilies({
   groomName,
   brideFamily,
   groomFamily,
+  groomFirst = false,
 }: {
   brideName: string;
   groomName: string;
   brideFamily: FamilyMember[];
   groomFamily: FamilyMember[];
+  /** The groom's side first (the couple's name order). */
+  groomFirst?: boolean;
 }) {
   const t = useTranslations("invite.garden.family");
   const tCommon = useTranslations("common");
   const reduceMotion = useSafeReducedMotion();
   if (brideFamily.length === 0 && groomFamily.length === 0) return null;
 
-  const sides = [
+  const both = [
     { key: "bride", role: t("bride"), name: brideName || tCommon("brideFallback"), members: brideFamily },
     { key: "groom", role: t("groom"), name: groomName || tCommon("groomFallback"), members: groomFamily },
   ] as const;
+  const sides = groomFirst ? [both[1], both[0]] : both;
 
   return (
     <section className={`${g.section} ${g.sageBg}`}>

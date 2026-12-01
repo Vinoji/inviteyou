@@ -897,6 +897,10 @@
       "useWhole": "Use the whole song",
       "working": "Cutting… {percent}%",
       "cancel": "Cancel"
+    },
+    "nameOrder": {
+      "label": "Whose name comes first?",
+      "hint": "Sets the order everywhere — the opening, the names, the families, the card and the WhatsApp preview."
     }
   },
   "invite": {

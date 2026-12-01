@@ -54,7 +54,8 @@ export default function ValaikappuIntro({ templateId, names, dateLabel, fonts, o
   const design = sceneDesign(templateId);
   const t = useIntroText(`invite.intros.${design.ns}`, templateId);
   // a couple: the groom's name first, as Tamil cards print them
-  const shownNames = names.b !== undefined ? `${names.b} & ${names.a}` : names.a;
+  // already in display order (IntroHost; groom first unless chosen otherwise)
+  const shownNames = names.b !== undefined ? `${names.a} & ${names.b}` : names.a;
   const reduceMotion = useSafeReducedMotion();
   useWarmAudio(!preview);
   const [open, setOpen] = useState(false);

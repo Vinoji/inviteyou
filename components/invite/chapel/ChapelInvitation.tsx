@@ -1,5 +1,6 @@
 "use client";
 
+import { isGroomFirst } from "@/lib/couple";
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { getFamily } from "@/lib/family";
@@ -82,7 +83,10 @@ export default function ChapelInvitation({
   const sections = withDefaultSections(data.sections);
   const travel = data.travel ?? EMPTY_TRAVEL;
   const places = data.places ?? [];
-  const names = [data.brideName, data.groomName].filter(Boolean).join(" & ");
+  // the couple's chosen order (lib/couple.ts); bride/groom wording stays with its side
+  const groomFirst = isGroomFirst(data.nameOrder, data.templateId);
+  const [first, second] = groomFirst ? [data.groomName, data.brideName] : [data.brideName, data.groomName];
+  const names = [first, second].filter(Boolean).join(" & ");
   const brideFamily = getFamily(data, "bride");
   const groomFamily = getFamily(data, "groom");
   const eventBLabel = category.eventBLabel || tView("defaultReception");
@@ -102,7 +106,7 @@ export default function ChapelInvitation({
       key: "cover",
       title: coupleLabel,
       fill: true,
-      node: <CoverPage brideName={data.brideName} groomName={data.groomName} weddingDate={data.weddingDate} />,
+      node: <CoverPage brideName={first} groomName={second} weddingDate={data.weddingDate} />,
     },
   ];
   const add = (page: BookPage) => pages.push(page);
@@ -115,8 +119,8 @@ export default function ChapelInvitation({
         <StoryPage
           story={data.story}
           coverPhoto={data.photos[0]}
-          brideName={data.brideName}
-          groomName={data.groomName}
+          brideName={first}
+          groomName={second}
           monogram={data.monogram}
         />
       ),
@@ -128,6 +132,7 @@ export default function ChapelInvitation({
       title: t("family.heading"),
       node: (
         <FamiliesPage
+            groomFirst={groomFirst}
           brideName={data.brideName}
           groomName={data.groomName}
           brideFamily={brideFamily}

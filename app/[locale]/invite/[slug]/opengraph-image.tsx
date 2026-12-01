@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { isGroomFirst } from "@/lib/couple";
 import { getTranslations, getFormatter } from "next-intl/server";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { getTemplateConfig } from "@/lib/templates";
@@ -52,8 +53,11 @@ export default async function Image({
   const deep = isWedding ? p.deep : "#17120f";
   const gold = isWedding ? p.goldLight : accent;
 
-  const bride = data?.brideName || tCommon(category.singlePerson ? "friendFallback" : "brideFallback");
-  const groom = category.singlePerson ? "" : data?.groomName || tCommon("groomFallback");
+  const brideShown = data?.brideName || tCommon(category.singlePerson ? "friendFallback" : "brideFallback");
+  const groomShown = category.singlePerson ? "" : data?.groomName || tCommon("groomFallback");
+  // `bride` / `groom` here are just the first and second names shown (the couple's order)
+  const [bride, groom] =
+    !category.singlePerson && data && isGroomFirst(data.nameOrder, data.templateId) ? [groomShown, brideShown] : [brideShown, groomShown];
   const monogram = resolveMonogram(bride, groom, data?.monogram, category.singlePerson);
   const day = data ? parseIsoDate(data.weddingDate) : null;
   const date = day

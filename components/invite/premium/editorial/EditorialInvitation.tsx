@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { isGroomFirst } from "@/lib/couple";
 import { useFormatter, useTranslations } from "next-intl";
 import { Scissors } from "lucide-react";
 import { getFamily } from "@/lib/family";
@@ -55,8 +56,11 @@ export default function EditorialInvitation({
   const travel = data.travel ?? EMPTY_TRAVEL;
   const places = data.places ?? [];
   const date = parseDate(data.weddingDate);
-  const a = data.brideName || tCommon("brideFallback");
-  const b = data.groomName || tCommon("groomFallback");
+  const brideShown = data.brideName || tCommon("brideFallback");
+  const groomShown = data.groomName || tCommon("groomFallback");
+  // the couple's chosen order (lib/couple.ts); each family stays with its own name
+  const groomFirst = isGroomFirst(data.nameOrder, data.templateId) && Boolean(data.groomName?.trim());
+  const [a, b] = groomFirst ? [groomShown, brideShown] : [brideShown, groomShown];
   const photos = data.photos ?? [];
   const cover = photos[0] || artSrc(id, "cover");
   const brideFamily = getFamily(data, "bride");
@@ -221,9 +225,12 @@ export default function EditorialInvitation({
               <Folio label={t("families")} page={page("family")} />
               <div className={s.creditsGrid}>
                 {[
-                  { name: a, members: brideFamily, side: "bride" as const },
-                  { name: b, members: groomFamily, side: "groom" as const },
-                ].map((p) => (
+                  { name: brideShown, members: brideFamily, side: "bride" as const },
+                  { name: groomShown, members: groomFamily, side: "groom" as const },
+                ]
+                  // the couple's chosen order
+                  .sort((x, y) => (groomFirst ? Number(x.side === "bride") - Number(y.side === "bride") : 0))
+                  .map((p) => (
                   <div key={p.side} className={s.creditCol}>
                     <p className={s.creditName} lang={scriptLang(p.name)}>
                       {p.name}

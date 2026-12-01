@@ -13,6 +13,7 @@ import { CARD_FONTS, cardOrnaments, getCardTheme, isDarkPaper } from "./cardThem
 import { hasTamil, shapeTamil } from "./tamilText";
 import { SCENE_DESIGNS } from "@/components/invite/premium/valaikappu/scenes";
 import { cardArtFor, cardImage, type CardPicture } from "./cardArt";
+import { isGroomFirst } from "./couple";
 
 /** A5 portrait. */
 export const CARD_RATIO = 1.4142;
@@ -78,7 +79,11 @@ export async function renderCardImage({
 
   const bride = data.brideName || tCommon(category.singlePerson ? "friendFallback" : "brideFallback");
   const groom = category.singlePerson ? "" : data.groomName || tCommon("groomFallback");
-  const monogram = resolveMonogram(bride, groom, data.monogram, category.singlePerson);
+  // the couple's chosen order (lib/couple.ts)
+  const groomFirst = !category.singlePerson && isGroomFirst(data.nameOrder, template.id);
+  const monogram = groomFirst
+    ? resolveMonogram(groom, bride, data.monogram, false)
+    : resolveMonogram(bride, groom, data.monogram, category.singlePerson);
   const day = parseIsoDate(data.weddingDate);
   const date = day ? format.dateTime(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "";
 
@@ -110,7 +115,7 @@ export async function renderCardImage({
   };
   const family =
     category.familyTitle && data.sections?.family !== false
-      ? [kinLine("bride"), category.singlePerson ? "" : kinLine("groom")].filter(Boolean)
+      ? (groomFirst ? [kinLine("groom"), kinLine("bride")] : [kinLine("bride"), category.singlePerson ? "" : kinLine("groom")]).filter(Boolean)
       : [];
 
   const qr = inviteUrl
@@ -312,11 +317,11 @@ export async function renderCardImage({
             {eyebrowEl}
 
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: g(24), lineHeight: 1.08, flexShrink: 0 }}>
-              {brideEl}
+              {groomFirst ? groomEl : brideEl}
               {groom && (
                 <div style={{ display: "flex", fontFamily: display, fontSize: nameSize * grow * 0.5, color: theme.trim, margin: `${px(4)}px 0` }}>&</div>
               )}
-              {groomEl}
+              {groomFirst ? brideEl : groomEl}
             </div>
 
             {requestEl}

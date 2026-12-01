@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { isGroomFirst } from "@/lib/couple";
 import { useTranslations } from "next-intl";
 import { scriptLang, nameFitScale } from "@/lib/monogram";
 import { getFontPairing } from "@/lib/fontPairings";
@@ -34,8 +35,11 @@ export default function CandlelightInvitation(props: PremiumProps) {
   const sections = withDefaultSections(data.sections);
   const events = useEvents(props);
   const when = useLongDate(data.weddingDate);
-  const a = data.brideName || tCommon("brideFallback");
-  const b = data.groomName || tCommon("groomFallback");
+  const brideShown = data.brideName || tCommon("brideFallback");
+  const groomShown = data.groomName || tCommon("groomFallback");
+  // the couple's chosen order (lib/couple.ts); each family stays with its own name
+  const groomFirst = isGroomFirst(data.nameOrder, data.templateId) && Boolean(data.groomName?.trim());
+  const [a, b] = groomFirst ? [groomShown, brideShown] : [brideShown, groomShown];
   const photos = data.photos ?? [];
   const style = {
     "--p-display": font.headingVar,

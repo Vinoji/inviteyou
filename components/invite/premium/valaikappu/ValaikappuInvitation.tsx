@@ -1,5 +1,6 @@
 "use client";
 
+import { isGroomFirst } from "@/lib/couple";
 import { useEffect, useState, type CSSProperties } from "react";
 import QRCode from "qrcode";
 import { useFormatter, useTranslations } from "next-intl";
@@ -101,7 +102,14 @@ export default function ValaikappuInvitation(props: PremiumProps) {
   const mapHref = main?.venue ? directionsUrl(main.venue) : "";
   // The hosts, from the editor's Family section (and only while it's on):
   // a couple's two families, groom's side first as Tamil cards print them.
-  const family = sections.family ? [...(couple ? getFamily(data, "groom") : []), ...getFamily(data, "bride")] : [];
+  const familyGroomFirst = isGroomFirst(data.nameOrder, id);
+  const family = sections.family
+    ? couple
+      ? familyGroomFirst
+        ? [...getFamily(data, "groom"), ...getFamily(data, "bride")]
+        : [...getFamily(data, "bride"), ...getFamily(data, "groom")]
+      : getFamily(data, "bride")
+    : [];
   // The seed's sample families aren't anyone's real hosts: until they're
   // replaced, the line reads "The family of <the names>".
   const sampleHosts = new Set(t("sampleHosts").split("|").map((n) => n.trim()));
@@ -185,23 +193,34 @@ export default function ValaikappuInvitation(props: PremiumProps) {
             </Reveal>
             <Divider />
             {couple ? (
-              <>
-                <Reveal delay={0.2} className={s.honorific}>
-                  {t("groomHonorific")}
-                </Reveal>
-                <Reveal delay={0.25} as="h2" className={s.motherName}>
-                  <span lang={scriptLang(groom)}>{groom}</span>
-                </Reveal>
-                <Reveal delay={0.3} className={s.joiner}>
-                  {t("joiner")}
-                </Reveal>
-                <Reveal delay={0.35} className={s.honorific}>
-                  {t("brideHonorific")}
-                </Reveal>
-                <Reveal delay={0.4} as="h2" className={s.motherName}>
-                  <span lang={scriptLang(mother)}>{mother}</span>
-                </Reveal>
-              </>
+              (() => {
+                // groom first, as Tamil cards print it — unless the couple chose otherwise
+                const groomFirst = isGroomFirst(data.nameOrder, id);
+                const people = [
+                  { honorific: t("groomHonorific"), name: groom },
+                  { honorific: t("brideHonorific"), name: mother },
+                ];
+                const [p1, p2] = groomFirst ? people : [people[1], people[0]];
+                return (
+                  <>
+                    <Reveal delay={0.2} className={s.honorific}>
+                      {p1.honorific}
+                    </Reveal>
+                    <Reveal delay={0.25} as="h2" className={s.motherName}>
+                      <span lang={scriptLang(p1.name)}>{p1.name}</span>
+                    </Reveal>
+                    <Reveal delay={0.3} className={s.joiner}>
+                      {t("joiner")}
+                    </Reveal>
+                    <Reveal delay={0.35} className={s.honorific}>
+                      {p2.honorific}
+                    </Reveal>
+                    <Reveal delay={0.4} as="h2" className={s.motherName}>
+                      <span lang={scriptLang(p2.name)}>{p2.name}</span>
+                    </Reveal>
+                  </>
+                );
+              })()
             ) : (
               <>
                 {t("honorific") && (

@@ -151,6 +151,8 @@ export function withDefaultSections(
 }
 
 /** Fields the user controls in the editor. */
+export type NameOrder = "bride-first" | "groom-first";
+
 export interface InvitationData {
   templateId: string;
   groomName: string;
@@ -175,6 +177,9 @@ export interface InvitationData {
   monogram?: MonogramInitials;
   /** The couple's size for their names, 1 = the design's own (NAME_SIZES). */
   nameSize?: number;
+  /** Whose name is shown first (lib/couple.ts); missing = the design's own
+   * order (bride first, except designs that put the groom first). */
+  nameOrder?: NameOrder;
   /** Their own names for the two functions ("Muhurtham", "Reception"…);
    * empty = the occasion's own (see withEventLabels). */
   eventALabel?: string;

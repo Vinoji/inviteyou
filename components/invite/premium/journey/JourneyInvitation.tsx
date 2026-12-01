@@ -1,5 +1,6 @@
 "use client";
 
+import { isGroomFirst } from "@/lib/couple";
 import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { motion, useMotionValue, useTransform, type MotionValue } from "framer-motion";
 import { useTranslations } from "next-intl";
@@ -167,8 +168,11 @@ export default function JourneyInvitation(props: PremiumProps) {
   const sections = withDefaultSections(data.sections);
   const events = useEvents(props);
   const when = useLongDate(data.weddingDate);
-  const a = data.brideName || tCommon("brideFallback");
-  const b = data.groomName || tCommon("groomFallback");
+  const brideShown = data.brideName || tCommon("brideFallback");
+  const groomShown = data.groomName || tCommon("groomFallback");
+  // the couple's chosen order (lib/couple.ts); each family stays with its own name
+  const groomFirst = isGroomFirst(data.nameOrder, data.templateId) && Boolean(data.groomName?.trim());
+  const [a, b] = groomFirst ? [groomShown, brideShown] : [brideShown, groomShown];
   const own = (data.photos ?? []).filter(Boolean);
   const photos = mode === "preview" && own.length < SAMPLES.length ? [...own, ...SAMPLES.slice(own.length)] : own;
   // Each scene takes its own photos, repeating only when there are few.

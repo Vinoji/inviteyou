@@ -1,5 +1,6 @@
 "use client";
 
+import { isGroomFirst, orderedNames } from "@/lib/couple";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BookHeart,
@@ -883,7 +884,7 @@ export default function Editor({
   const photos = data.photos.filter(Boolean);
   const fontSample = category.singlePerson
     ? data.brideName.trim() || template.name
-    : [data.brideName.trim(), data.groomName.trim()].filter(Boolean).join(" & ") || template.name;
+    : orderedNames(data).map((n) => n.trim()).filter(Boolean).join(" & ") || template.name;
 
   const dateOk =
     !today ||
@@ -1170,7 +1171,7 @@ export default function Editor({
         name: SITE.name,
         description: category.singlePerson
           ? `${data.brideName} — ${template.name}`
-          : `${data.brideName} & ${data.groomName} — ${template.name}`,
+          : `${orderedNames(data).join(" & ")} — ${template.name}`,
         theme: { color: data.accentColor },
         // The number from our checkout sheet, so Razorpay doesn't ask again.
         prefill: { contact: `+${waPhone(ownerPhone)}` },
@@ -1487,6 +1488,38 @@ export default function Editor({
                     </Field>
                   )}
                 </div>
+
+                {/* Whose name comes first — everywhere: the opening, the names,
+                    the families, the card and the link preview (lib/couple.ts). */}
+                {!category.singlePerson && (
+                  <div role="radiogroup" aria-label={t("nameOrder.label")}>
+                    <p className="mb-1.5 text-sm font-medium text-neutral-700 dark:text-neutral-300">{t("nameOrder.label")}</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(["bride-first", "groom-first"] as const).map((order) => {
+                        const active = isGroomFirst(data.nameOrder, templateId) === (order === "groom-first");
+                        const a = data.brideName.trim() || category.personALabel;
+                        const b = data.groomName.trim() || category.personBLabel;
+                        return (
+                          <button
+                            key={order}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => update("nameOrder", order)}
+                            className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
+                              active
+                                ? "border-[#c98f3a] bg-[#c98f3a]/15 text-[#7a4b12] dark:text-[#ffd58a]"
+                                : "border-neutral-300 text-neutral-700 hover:border-[#c98f3a]/60 dark:border-neutral-700 dark:text-neutral-300"
+                            }`}
+                          >
+                            <span className="line-clamp-2 break-words">{order === "groom-first" ? `${b} & ${a}` : `${a} & ${b}`}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">{t("nameOrder.hint")}</p>
+                  </div>
+                )}
 
                 <Field label={category.dateLabel}>
                   <input

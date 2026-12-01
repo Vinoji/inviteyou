@@ -1,5 +1,6 @@
 "use client";
 
+import { isGroomFirst } from "@/lib/couple";
 import type { CardWordingKey } from "@/lib/cardWording";
 import type { CSSProperties } from "react";
 import { useFormatter, useTranslations } from "next-intl";
@@ -95,7 +96,8 @@ export default function PrintedCardInvitation(props: PremiumProps) {
     { side: "groom" as const, name: groom, label: w("groomLabel"), family: groomFamily },
     { side: "bride" as const, name: bride, label: w("brideLabel"), family: brideFamily },
   ];
-  if (!d.groomFirst) people.reverse();
+  // the couple's chosen order, else the design's own (lib/couple.ts)
+  if (!isGroomFirst(data.nameOrder, data.templateId)) people.reverse();
   // One honoree (a birthday, a new home, a baby): their name, with the
   // family entered on the first side.
   const shown = single

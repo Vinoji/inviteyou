@@ -1,4 +1,5 @@
 import "server-only";
+import { orderedNames } from "@/lib/couple";
 import { getAdminDb } from "./firebase-admin";
 import { getTemplateConfig } from "./templates";
 import type { InvitationData } from "./types";
@@ -34,7 +35,7 @@ const first = (name: string | undefined) => (name ?? "").trim().split(/\s+/)[0] 
 /** Names and place come from the invitation itself, never from the form. */
 export function reviewIdentity(data: InvitationData, showNames: boolean) {
   const occasion = getTemplateConfig(data.templateId).category;
-  const names = showNames ? [first(data.brideName), first(data.groomName)].filter(Boolean).join(" & ") : "";
+  const names = showNames ? orderedNames(data).map(first).filter(Boolean).join(" & ") : "";
   return { names, occasion, templateId: data.templateId, city: (data.travel?.city ?? "").trim().slice(0, 40) };
 }
 

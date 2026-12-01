@@ -1,5 +1,6 @@
 "use client";
 
+import { isGroomFirst } from "@/lib/couple";
 import { useEffect, useState, type CSSProperties } from "react";
 import { INTRO_DONE_EVENT, REPLAY_INTRO_EVENT } from "../../intros/events";
 import { useFormatter, useTranslations } from "next-intl";
@@ -65,6 +66,8 @@ export default function CinematicFilmInvitation(props: PremiumProps) {
   const bride = data.brideName || tCommon("brideFallback");
   const groom = data.groomName || tCommon("groomFallback");
   const single = category.singlePerson;
+  // the title card, in the couple's chosen order (groom first by default)
+  const [titleA, titleB] = isGroomFirst(data.nameOrder, data.templateId) ? [groom, bride] : [bride, groom];
   // The title role: the couple's groom, or the one honoree (a birthday, a launch).
   const lead = single ? data.brideName || data.groomName || bride : groom;
   const photos = (data.photos ?? []).filter(Boolean);
@@ -123,11 +126,11 @@ export default function CinematicFilmInvitation(props: PremiumProps) {
           <p className={`${s.credit} ${s.c2}`}>{t("aLoveStory")}</p>
           <div className={`${s.titleCard} ${s.c3}`}>
             <h1 className={s.filmTitle}>
-              <span lang={scriptLang(groom)}>{single ? data.brideName || groom : groom}</span>
+              <span lang={scriptLang(titleA)}>{single ? data.brideName || groom : titleA}</span>
               {!single && (
                 <>
                   <span className={s.filmAmp}>&amp;</span>
-                  <span lang={scriptLang(bride)}>{bride}</span>
+                  <span lang={scriptLang(titleB)}>{titleB}</span>
                 </>
               )}
             </h1>

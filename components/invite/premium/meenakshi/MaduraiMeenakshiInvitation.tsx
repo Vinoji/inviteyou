@@ -1,5 +1,6 @@
 "use client";
 
+import { isGroomFirst } from "@/lib/couple";
 import type { CSSProperties } from "react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
@@ -41,8 +42,11 @@ export default function MaduraiMeenakshiInvitation(props: PremiumProps) {
   const font = getFontPairing(data.fontPairing);
   const sections = withDefaultSections(data.sections);
   const events = useEvents(props);
-  const a = data.brideName || tCommon("brideFallback");
-  const b = data.groomName || tCommon("groomFallback");
+  const brideShown = data.brideName || tCommon("brideFallback");
+  const groomShown = data.groomName || tCommon("groomFallback");
+  // the couple's chosen order (lib/couple.ts); each family stays with its own name
+  const groomFirst = isGroomFirst(data.nameOrder, data.templateId) && Boolean(data.groomName?.trim());
+  const [a, b] = groomFirst ? [groomShown, brideShown] : [brideShown, groomShown];
   const single = category.singlePerson;
   const photos = data.photos ?? [];
   const day = parseIsoDate(data.weddingDate);
@@ -132,9 +136,9 @@ export default function MaduraiMeenakshiInvitation(props: PremiumProps) {
                 <p className={s.personName} lang={scriptLang(a)}>
                   {a}
                 </p>
-                {brideFamily.length > 0 && (
+                {(groomFirst ? groomFamily : brideFamily).length > 0 && (
                   <div className={s.personKin}>
-                    <FamilyLines members={brideFamily} side="bride" />
+                    <FamilyLines members={groomFirst ? groomFamily : brideFamily} side={groomFirst ? "groom" : "bride"} />
                   </div>
                 )}
               </div>
@@ -147,9 +151,9 @@ export default function MaduraiMeenakshiInvitation(props: PremiumProps) {
                     <p className={s.personName} lang={scriptLang(b)}>
                       {b}
                     </p>
-                    {groomFamily.length > 0 && (
+                    {(groomFirst ? brideFamily : groomFamily).length > 0 && (
                       <div className={s.personKin}>
-                        <FamilyLines members={groomFamily} side="groom" />
+                        <FamilyLines members={groomFirst ? brideFamily : groomFamily} side={groomFirst ? "bride" : "groom"} />
                       </div>
                     )}
                   </div>

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { isGroomFirst } from "@/lib/couple";
 import { getFamily } from "@/lib/family";
 import { useTranslations } from "next-intl";
 import {
@@ -73,7 +74,10 @@ export default function RoyalInvitation({
   // Docs published before these fields existed simply don't have them.
   const travel = data.travel ?? EMPTY_TRAVEL;
   const places = data.places ?? [];
-  const names = [data.brideName, data.groomName].filter(Boolean).join(" & ");
+  // the couple's chosen order (lib/couple.ts); bride/groom wording stays with its side
+  const groomFirst = isGroomFirst(data.nameOrder, data.templateId);
+  const [first, second] = groomFirst ? [data.groomName, data.brideName] : [data.brideName, data.groomName];
+  const names = [first, second].filter(Boolean).join(" & ");
   const brideFamily = getFamily(data, "bride");
   const groomFamily = getFamily(data, "groom");
   // Both families, as a couple's invitation lists them; one-person occasions
@@ -147,16 +151,16 @@ export default function RoyalInvitation({
             templateId={data.templateId}
             singlePerson={category.singlePerson}
             palette={palette}
-            brideName={data.brideName}
-            groomName={data.groomName}
+            brideName={first}
+            groomName={second}
             weddingDate={data.weddingDate}
             showCountdown={category.showCountdown}
           />
         ) : (
           <RoyalHero
             palette={palette}
-            brideName={data.brideName}
-            groomName={data.groomName}
+            brideName={first}
+            groomName={second}
             weddingDate={data.weddingDate}
             showCountdown={category.showCountdown}
           />
@@ -170,8 +174,8 @@ export default function RoyalInvitation({
             scallopColor={familyShown ? palette.mid : palette.ivory}
             story={data.story}
             coverPhoto={data.photos[0]}
-            brideName={data.brideName}
-            groomName={data.groomName}
+            brideName={first}
+            groomName={second}
             monogram={data.monogram}
             mode={mode}
           />
@@ -181,6 +185,7 @@ export default function RoyalInvitation({
       {familyShown && (
         <Section index={nextSection()}>
           <RoyalFamilies
+            groomFirst={groomFirst}
             palette={palette}
             brideName={data.brideName}
             groomName={data.groomName}

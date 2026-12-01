@@ -1,4 +1,5 @@
 import "server-only";
+import { orderedNames } from "@/lib/couple";
 import { FieldValue } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { getAdminAccessToken, getAdminApp, getAdminDb, getAdminProjectId } from "./firebase-admin";
@@ -93,7 +94,7 @@ export async function applyVideoPayment(
 async function jobArgs(slug: string, paymentId: string): Promise<string[]> {
   const inv = (await getAdminDb().collection("invitations").doc(slug).get()).data() ?? {};
   const category = getCategoryConfig(getTemplateConfig(inv.templateId).category);
-  const names = category.singlePerson ? inv.brideName : [inv.groomName, inv.brideName].filter(Boolean).join(" & ");
+  const names = category.singlePerson ? inv.brideName : orderedNames(inv).filter(Boolean).join(" & ");
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(inv.weddingDate ?? "");
   const date = m
     ? new Intl.DateTimeFormat(inv.contentLocale === "ta" ? "ta-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
