@@ -5,7 +5,8 @@ import { activeFestival, festivalWindow, type FestivalOffer, type FestivalTheme 
  * Publishing prices, by tier:
  *   free     — card image download only (TemplateConfig.free); never published
  *   standard — every other design
- *   premium  — the 3D designs (TemplateConfig.badge === "premium")
+ *   premium  — the 3D designs (TemplateConfig.badge === "premium"): always
+ *              PREMIUM_PRICE_INR, offer or not
  * During an offer — the launch offer (until OFFER_ENDS_AT) or a festival
  * offer (lib/festivals.ts) — each paid tier costs that offer's price (the
  * lower one when both run); otherwise its usual price. On the site and on
@@ -15,13 +16,21 @@ import { activeFestival, festivalWindow, type FestivalOffer, type FestivalTheme 
 
 export type Tier = "free" | "standard" | "premium";
 
-/** The ₹49 offer — every paid design, live or 3D — ends at the end of
+/** The ₹49 offer on live (standard) designs ends at the end of
  * 31 December 2026, India time. */
 export const OFFER_ENDS_AT = Date.parse("2026-12-31T23:59:59.999+05:30");
 
+/**
+ * The 3D designs cost ₹99 — always: during the launch offer, during a
+ * festival and after both. It was set back to ₹49 by mistake before, so it
+ * lives here once and tierPriceInr returns it for the premium tier whatever
+ * any offer says. Change it only on purpose.
+ */
+export const PREMIUM_PRICE_INR = 99;
+
 export const TIER_PRICES: Record<Exclude<Tier, "free">, { offer: number; usual: number }> = {
   standard: { offer: 49, usual: 299 },
-  premium: { offer: 49, usual: 599 },
+  premium: { offer: PREMIUM_PRICE_INR, usual: 599 },
 };
 
 /** The standard tier's prices, for copy that names one price. */
@@ -86,6 +95,7 @@ export function isFreeTemplate(templateId: string): boolean {
 /** A tier's price right now. */
 export function tierPriceInr(tier: Tier, now = Date.now()): number {
   if (tier === "free") return 0;
+  if (tier === "premium") return PREMIUM_PRICE_INR;
   return currentOffer(now)?.prices[tier] ?? USUAL_PRICES[tier];
 }
 
@@ -99,10 +109,13 @@ export function templatePriceInr(templateId: string, now = Date.now()): number {
   return getTemplateConfig(templateId).price ?? tierPriceInr(templateTier(templateId), now);
 }
 
-/** The struck-through usual price during the offer, or null. */
+/** The struck-through usual price during the offer, or null. (The 3D
+ * designs' ₹99 is their price for good, so their ₹599 is shown struck only
+ * while an offer runs — never as a standing discount.) */
 export function templateListPriceInr(templateId: string, now = Date.now()): number | null {
   const tier = templateTier(templateId);
   if (tier === "free") return null;
+  if (tier === "premium" && !offerActive(now)) return null;
   const usual = getTemplateConfig(templateId).listPrice ?? USUAL_PRICES[tier];
   return usual > templatePriceInr(templateId, now) ? usual : null;
 }

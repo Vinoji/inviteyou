@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { HelpCircle, LifeBuoy, Mail, MessageCircle, X } from "lucide-react";
+import { HelpCircle, KeyRound, LifeBuoy, Mail, MessageCircle, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { SITE } from "@/lib/site";
 import { supportMailUrl } from "@/lib/support";
@@ -86,6 +86,15 @@ export default function HelpMenu({ variant = "floating" }: { variant?: "floating
           <span className="block truncate text-xs text-neutral-500">{SITE.contact.email}</span>
         </span>
       </a>
+      <Link href="/my-invitations" onClick={() => setOpen(false)} className={item}>
+        <span className={`${icon} bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200`}>
+          <KeyRound size={15} aria-hidden />
+        </span>
+        <span className="min-w-0">
+          <span className="block font-semibold">{t("myInvitations")}</span>
+          <span className="block text-xs text-neutral-500">{t("myInvitationsSub")}</span>
+        </span>
+      </Link>
       <Link
         href="/support#contact"
         onClick={() => setOpen(false)}

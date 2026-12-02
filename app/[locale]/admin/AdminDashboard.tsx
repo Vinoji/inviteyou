@@ -1,5 +1,6 @@
 "use client";
 
+import OwnerLookup from "./OwnerLookup";
 import { useCallback, useEffect, useState } from "react";
 import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
 import { app } from "@/lib/firebase";
@@ -86,6 +87,8 @@ export default function AdminDashboard({ posthogUrl }: { posthogUrl: string }) {
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {!stats && !error && <p className="text-sm text-neutral-500">Loading the numbers…</p>}
+
+      {stats && <OwnerLookup user={user} card={card} />}
 
       {stats && (
         <>

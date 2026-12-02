@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Check, Clapperboard, KeyRound, Pencil, Share2, Users } from "lucide-react";
+import { Clapperboard, KeyRound, MessageCircle, Pencil, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { whatsappUrl } from "@/lib/share";
+import { findMyInvitation, rememberInvitation } from "@/lib/myInvitations";
 import WelcomeBanner from "./WelcomeBanner";
 import VideoOffer from "./VideoOffer";
 
@@ -23,9 +25,10 @@ interface OwnerSession {
  *
  * The edit token arrives once, in the post-payment redirect URL. It's moved
  * straight into this tab's sessionStorage and removed from the address bar,
- * so the owner can't accidentally share an editable link by copying the URL,
- * while the tools survive reloads in the same tab. Guests (no token) see
- * nothing. The token isn't checked here; the editor and RSVP pages it links
+ * so the owner can't accidentally share an editable link by copying the URL.
+ * It's also remembered on this device (lib/myInvitations), so the tools come
+ * back whenever the owner reopens their invitation here — and it's listed at
+ * /my-invitations. Guests (no token) see nothing. The token isn't checked here; the editor and RSVP pages it links
  * to validate it themselves.
  */
 export default function OwnerAccess({
@@ -35,6 +38,9 @@ export default function OwnerAccess({
   templateId,
   welcome,
   sent,
+  guestMessage,
+  title,
+  date,
 }: {
   slug: string;
   accentColor: string;
@@ -43,12 +49,16 @@ export default function OwnerAccess({
   templateId?: string;
   welcome: boolean;
   sent: "whatsapp" | "sms" | null;
+  /** The ready WhatsApp invitation for guests (lib/guestMessage). */
+  guestMessage: string;
+  /** "Ananya & Kabir" and the ISO date, for "My invitations". */
+  title: string;
+  date: string;
 }) {
   const t = useTranslations("invite.ownerBar");
   const fromUrl = editToken && templateId ? { token: editToken, templateId } : null;
   const [owner, setOwner] = useState<OwnerSession | null>(fromUrl);
   const [popupOpen, setPopupOpen] = useState(welcome && Boolean(fromUrl));
-  const [copied, setCopied] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
 
   useEffect(() => {
@@ -56,6 +66,7 @@ export default function OwnerAccess({
       try {
         if (fromUrl) {
           sessionStorage.setItem(ownerKey(slug), JSON.stringify(fromUrl));
+          rememberInvitation({ slug, templateId: fromUrl.templateId, token: fromUrl.token, title, date });
           // Drop the token (and the one-time welcome flags) from the address
           // bar, keeping any other parameters such as a guest greeting.
           const url = new URL(window.location.href);
@@ -63,7 +74,8 @@ export default function OwnerAccess({
           window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
         } else {
           const saved = sessionStorage.getItem(ownerKey(slug));
-          if (saved) setOwner(JSON.parse(saved) as OwnerSession);
+          const kept = saved ? (JSON.parse(saved) as OwnerSession) : findMyInvitation(slug);
+          if (kept) setOwner({ token: kept.token, templateId: kept.templateId });
         }
       } catch {
         // No sessionStorage: the tools just last until the page is left.
@@ -75,23 +87,6 @@ export default function OwnerAccess({
   }, [slug]);
 
   if (!owner) return null;
-
-  /** Shares the public guest link (never the edit token): the device share
-   *  sheet when there is one, otherwise copies the link. */
-  async function shareLink() {
-    const url = `${window.location.origin}/invite/${slug}`;
-    try {
-      if (navigator.share) {
-        await navigator.share({ url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Share sheet dismissed, or clipboard unavailable.
-    }
-  }
 
   const pill =
     "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition hover:bg-white/15";
@@ -105,6 +100,7 @@ export default function OwnerAccess({
           editToken={owner.token}
           accentColor={accentColor}
           sent={sent}
+          guestMessage={guestMessage}
           onClose={() => setPopupOpen(false)}
         />
       )}
@@ -124,10 +120,10 @@ export default function OwnerAccess({
           <Users size={13} aria-hidden />
           {t("rsvps")}
         </Link>
-        <button type="button" onClick={shareLink} className={pill}>
-          {copied ? <Check size={13} aria-hidden /> : <Share2 size={13} aria-hidden />}
-          {copied ? t("copied") : t("share")}
-        </button>
+        <a href={whatsappUrl(guestMessage)} target="_blank" rel="noopener noreferrer" className={pill}>
+          <MessageCircle size={13} aria-hidden />
+          {t("share")}
+        </a>
         <button type="button" onClick={() => setPopupOpen(true)} className={pill}>
           <KeyRound size={13} aria-hidden />
           {t("editLink")}

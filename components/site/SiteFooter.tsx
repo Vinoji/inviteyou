@@ -42,6 +42,7 @@ export default async function SiteFooter() {
     {
       title: t("footer.help"),
       links: [
+        { href: "/my-invitations", label: t("footer.myInvitations") },
         { href: "/support", label: t("footer.supportCenter") },
         { href: "/support#faq", label: t("footer.faq") },
         { href: "/support#contact", label: t("footer.contact") },

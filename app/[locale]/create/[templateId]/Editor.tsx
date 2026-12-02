@@ -1,6 +1,7 @@
 "use client";
 
 import { isGroomFirst, orderedNames } from "@/lib/couple";
+import { rememberInvitation } from "@/lib/myInvitations";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookHeart,
@@ -368,6 +369,14 @@ export default function Editor({
         const loaded = json.invitation as InvitationData;
         setSavedDate(loaded.weddingDate);
         setExpiry(json.expiry ?? null);
+        // A working edit link: remember it on this device (My invitations).
+        rememberInvitation({
+          slug: editSlug,
+          templateId: loaded.templateId,
+          token: editToken,
+          title: orderedNames(loaded).filter(Boolean).join(" & "),
+          date: loaded.weddingDate,
+        });
         if (loaded.templateId !== templateId) {
           // Opened through the design switcher: keep the content, take the
           // new template's colours, fonts and card wording.
@@ -1027,6 +1036,13 @@ export default function Editor({
         throw new Error(j.error ?? t("errSaveFailed"));
       }
       showProgress("opening", SAVE_STEPS);
+      rememberInvitation({
+        slug: editSlug,
+        templateId: data.templateId,
+        token: editToken,
+        title: orderedNames(data).filter(Boolean).join(" & "),
+        date: data.weddingDate,
+      });
       router.push(`/invite/${editSlug}`);
     } catch (err) {
       setPublishError(err instanceof Error ? err.message : t("errSaveFailed"));

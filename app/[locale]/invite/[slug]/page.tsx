@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { guestInviteMessage } from "@/lib/guestMessage";
+import { SITE } from "@/lib/site";
 import { orderedNames } from "@/lib/couple";
 import type { Metadata } from "next";
 import { getTranslations, getFormatter, setRequestLocale } from "next-intl/server";
@@ -145,10 +147,12 @@ export default async function InvitePage({
       </NextIntlClientProvider>
     );
   }
-  const [rsvpMessages, guestPhotos, contentMessages] = await Promise.all([
+  const [rsvpMessages, guestPhotos, contentMessages, guest] = await Promise.all([
     getBlessings(slug),
     getGuestPhotos(slug),
     getContentMessages(contentLocale, INVITATION_NAMESPACES),
+    // The couple's "Share with guests" message (Host tools).
+    guestInviteMessage(data, `${SITE.url}/invite/${slug}`, contentLocale),
   ]);
 
   return (
@@ -160,6 +164,9 @@ export default async function InvitePage({
         templateId={templateId}
         welcome={welcome === "1"}
         sent={sent === "whatsapp" || sent === "sms" ? sent : null}
+        guestMessage={guest.message}
+        title={orderedNames(data).filter(Boolean).join(" & ")}
+        date={data.weddingDate}
       />
       <ViewTracker slug={slug} />
       <InspectGuard />
