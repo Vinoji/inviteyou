@@ -217,6 +217,8 @@ async function toSmallJpeg(card: ImageResponse): Promise<Response> {
   return new Response(new Uint8Array(jpeg), {
     headers: {
       "Content-Type": "image/jpeg",
+      // A known size, not a stream: some link-preview fetchers want it.
+      "Content-Length": String(jpeg.length),
       "Cache-Control": "public, max-age=600, s-maxage=600, stale-while-revalidate=86400",
     },
   });
