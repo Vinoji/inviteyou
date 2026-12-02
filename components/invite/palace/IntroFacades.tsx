@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import type { WorldId } from "./shots";
+import { Backwaters, Mandapam, Mughal, Seaside } from "./IntroFacades2";
 
 /**
  * Illustrated fronts for the 3D templates' openings (PalaceIntro): an
@@ -19,7 +20,21 @@ export default function IntroFacade({ world, lit, className }: { world: WorldId;
   const props = { id, url, lit };
   return (
     <svg viewBox="0 0 400 520" className={className} preserveAspectRatio="xMidYMax meet" aria-hidden>
-      {world === "temple" ? <Temple {...props} /> : world === "cathedral" ? <Cathedral {...props} /> : <Palace {...props} />}
+      {world === "temple" ? (
+        <Temple {...props} />
+      ) : world === "cathedral" ? (
+        <Cathedral {...props} />
+      ) : world === "mandapam" ? (
+        <Mandapam {...props} />
+      ) : world === "backwaters" ? (
+        <Backwaters {...props} />
+      ) : world === "seaside" ? (
+        <Seaside {...props} />
+      ) : world === "mughal" ? (
+        <Mughal {...props} />
+      ) : (
+        <Palace {...props} />
+      )}
     </svg>
   );
 }

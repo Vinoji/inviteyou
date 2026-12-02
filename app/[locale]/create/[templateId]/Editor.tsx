@@ -74,7 +74,7 @@ import { savedRef } from "@/lib/referral";
 import CheckoutSheet from "@/components/editor/CheckoutSheet";
 import UpgradeSheet from "@/components/editor/UpgradeSheet";
 import OfferCountdown from "@/components/landing/OfferCountdown";
-import { EVENTS_HEADING, INVITE_LINE, getTemplateConfig } from "@/lib/templates";
+import { EVENTS_HEADING, INVITE_LINE, getTemplateConfig, isPalaceLayout } from "@/lib/templates";
 import { CARD_WORDING_KEYS, CARD_WORDING_MAX, type CardWordingKey } from "@/lib/cardWording";
 import { PRINTED } from "@/components/invite/premium/printed/designs";
 import { firstGrapheme, resolveMonogram, scriptLang } from "@/lib/monogram";
@@ -593,8 +593,7 @@ export default function Editor({
   // The 3D designs' section headings in their own world's words, as the
   // placeholders for the couple's (lib/headings.ts).
   const sectionHeadingDefaults = useMemo((): HeadingDefaults | null => {
-    const layout = getTemplateConfig(templateId).pageLayout;
-    if (!layout || !["palace", "temple3d", "cathedral3d", "park3d"].includes(layout)) return null;
+    if (!isPalaceLayout(getTemplateConfig(templateId).pageLayout)) return null;
     const world = worldOf(templateId);
     const palace = (contentMessages[contentLocale] as Record<string, Record<string, unknown>>).invite?.palace as
       | Record<string, Record<string, Record<string, string>>>
@@ -605,6 +604,27 @@ export default function Editor({
       SECTION_HEADINGS.map((ns) => [ns, { eyebrow: pick(ns, "eyebrow"), heading: pick(ns, "heading"), sub: pick(ns, "sub") }])
     ) as HeadingDefaults;
   }, [templateId, contentMessages, contentLocale]);
+  // The design's sample travel guide and nearby places (Jaipur's airports,
+  // trains…) must never go out on a real invitation: any part still exactly
+  // the sample, in either language, is cleared before saving or publishing.
+  const withoutSamples = useCallback(
+    (d: InvitationData): InvitationData => {
+      const seeds = (["en", "ta"] as const).map((l) => getDefaultInvitationData(templateId, contentT(contentMessages, l, "defaultContent")));
+      const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+      const sample = (pick: (x: InvitationData) => unknown) => seeds.some((s) => same(pick(s), pick(d)));
+      const travel = { ...d.travel };
+      if (travel.city && sample((x) => x.travel.city)) {
+        travel.city = "";
+        travel.cityCode = "";
+      }
+      if (travel.airports.length && sample((x) => x.travel.airports)) travel.airports = [];
+      if ((travel.stations ?? []).length && sample((x) => x.travel.stations)) travel.stations = [];
+      if (travel.routes.length && sample((x) => x.travel.routes)) travel.routes = [];
+      const places = d.places.length && sample((x) => x.places) ? [] : d.places;
+      return { ...d, travel, places };
+    },
+    [templateId, contentMessages]
+  );
   // The preview's messages: the couple's words in place, and watched, so
   // "Edit text" can list every text this design shows.
   // One for the whole visit: message keys are the same in every language,
@@ -1029,7 +1049,7 @@ export default function Editor({
       const res = await fetch(`/api/invitation/${editSlug}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, token: editToken }),
+        body: JSON.stringify({ ...withoutSamples(data), token: editToken }),
       });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
@@ -1228,7 +1248,7 @@ export default function Editor({
       const draftRes = await fetch("/api/draft", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ draftId, ...data, ownerPhone, ownerLocale: uiLocale, coupon: appliedCoupon, fromFreeCard: madeFreeCard(), devOption }),
+        body: JSON.stringify({ draftId, ...withoutSamples(data), ownerPhone, ownerLocale: uiLocale, coupon: appliedCoupon, fromFreeCard: madeFreeCard(), devOption }),
       });
       if (!draftRes.ok) {
         const j = await draftRes.json().catch(() => ({}));
@@ -1833,6 +1853,20 @@ export default function Editor({
                       onInclude={(on) => includeEvent("b", on)}
                     />
                   )}
+                  {/* The town shown with the functions and in the link preview
+                      (also the travel guide's city, under Photos → Extras). */}
+                  <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+                    <Field label={t("eventCityLabel")}>
+                      <input
+                        className={inputClass}
+                        value={data.travel.city}
+                        maxLength={60}
+                        onChange={(e) => update("travel", { ...data.travel, city: e.target.value })}
+                        placeholder={t("eventCityPlaceholder")}
+                      />
+                      <span className="mt-1 block text-xs text-neutral-500 dark:text-neutral-400">{t("eventCityHint")}</span>
+                    </Field>
+                  </section>
                 </div>
               </div>
             )}

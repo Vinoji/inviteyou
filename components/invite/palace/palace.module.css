@@ -811,3 +811,57 @@
 .root[data-world="park"] .scene {
   cursor: pointer;
 }
+
+/* Newer worlds: each world's own card colours. */
+.root[data-world="mandapam"] {
+  --pl-panel: rgba(42, 10, 14, 0.8);
+  background: #1c0a0c;
+}
+.root[data-world="mandapam"] .eventCard,
+.root[data-world="mandapam"] .familyInner {
+  background:
+    radial-gradient(100% 60% at 50% 0%, rgba(212, 160, 23, 0.2), transparent 70%),
+    linear-gradient(180deg, rgba(92, 16, 26, 0.94), rgba(36, 8, 12, 0.95));
+}
+.root[data-world="mandapam"] .eventSeal {
+  background: radial-gradient(circle at 35% 30%, #f28c1b, #8e1b22);
+}
+.root[data-world="backwaters"] {
+  --pl-panel: rgba(8, 32, 28, 0.8);
+  background: #0a2420;
+}
+.root[data-world="backwaters"] .eventCard,
+.root[data-world="backwaters"] .familyInner {
+  background:
+    radial-gradient(100% 60% at 50% 0%, rgba(224, 176, 74, 0.2), transparent 70%),
+    linear-gradient(180deg, rgba(16, 60, 52, 0.94), rgba(8, 28, 26, 0.95));
+}
+.root[data-world="backwaters"] .eventSeal {
+  background: radial-gradient(circle at 35% 30%, #e0b04a, #2e6b3a);
+}
+.root[data-world="seaside"] {
+  --pl-panel: rgba(30, 26, 58, 0.76);
+  background: #1e1a3a;
+}
+.root[data-world="seaside"] .eventCard,
+.root[data-world="seaside"] .familyInner {
+  background:
+    radial-gradient(100% 60% at 50% 0%, rgba(232, 149, 122, 0.22), transparent 70%),
+    linear-gradient(180deg, rgba(60, 40, 84, 0.92), rgba(26, 22, 52, 0.94));
+}
+.root[data-world="seaside"] .eventSeal {
+  background: radial-gradient(circle at 35% 30%, #f8cdb8, #c05a4a);
+}
+.root[data-world="mughal"] {
+  --pl-panel: rgba(8, 26, 24, 0.8);
+  background: #0a1a18;
+}
+.root[data-world="mughal"] .eventCard,
+.root[data-world="mughal"] .familyInner {
+  background:
+    radial-gradient(100% 60% at 50% 0%, rgba(217, 180, 90, 0.2), transparent 70%),
+    linear-gradient(180deg, rgba(20, 52, 44, 0.94), rgba(8, 22, 20, 0.95));
+}
+.root[data-world="mughal"] .eventSeal {
+  background: radial-gradient(circle at 35% 30%, #b4543a, #5a1a10);
+}

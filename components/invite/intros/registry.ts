@@ -39,6 +39,10 @@ export const INTROS: Record<IntroId, ComponentType<IntroProps>> = {
   templeGate: dynamic(() => import("../palace/PalaceIntro")),
   cathedralDoors: dynamic(() => import("../palace/PalaceIntro")),
   parkGate: dynamic(() => import("../palace/PalaceIntro")),
+  mandapamGate: dynamic(() => import("../palace/PalaceIntro")),
+  backwatersGate: dynamic(() => import("../palace/PalaceIntro")),
+  seasideArch: dynamic(() => import("../palace/PalaceIntro")),
+  mughalGate: dynamic(() => import("../palace/PalaceIntro")),
   // Layout-style openings share one chunk (LayoutIntros.tsx).
   gopuram: dynamic(() => import("./LayoutIntros").then((m) => m.GopuramIntro)),
   marigoldCurtain: dynamic(() => import("./LayoutIntros").then((m) => m.MarigoldCurtainIntro)),

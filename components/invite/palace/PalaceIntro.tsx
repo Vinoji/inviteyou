@@ -40,7 +40,7 @@ function entranceChime(_world?: string) {
  * three church bells. Only from the guest's tap. */
 function bells(world: WorldId) {
   const partials =
-    world === "temple"
+    world === "temple" || world === "mandapam"
       ? [
           [523, 0.06],
           [1046, 0.03],
@@ -135,8 +135,12 @@ export default function PalaceIntro({ names, dateLabel, fonts, templateId, onOpe
       onDone();
       return;
     }
-    if (!preview) (world === "palace" ? entranceChime : world === "park" ? birdsong : bells)(world);
-    if (world === "temple") burst({ preset: "marigold", colors: ["#F28C1B", "#F7C531", "#FFF7E6"] });
+    if (!preview)
+      (world === "temple" || world === "cathedral" || world === "mandapam" ? bells : world === "park" ? birdsong : entranceChime)(world);
+    if (world === "temple" || world === "mandapam") burst({ preset: "marigold", colors: ["#F28C1B", "#F7C531", "#FFF7E6"] });
+    else if (world === "backwaters") burst({ preset: "jasmine", colors: ["#FFFFFF", "#F7C531", "#FFF7E6"] });
+    else if (world === "seaside") burst({ preset: "pastelPetals", colors: ["#FFFFFF", "#F8CDB8", "#E8957A"] });
+    else if (world === "mughal") burst({ preset: "pastelPetals", colors: ["#FFFFFF", "#C0392B", "#F2DA94"] });
     else if (world === "park") burst({ preset: "pastelPetals", colors: ["#F7C6D9", "#F2A7C3", "#FFFFFF"] });
     else if (world === "cathedral") burst({ preset: "pastelPetals", colors: ["#FFFFFF", "#F6D5DC", "#EBD08A"] });
     else burst({ preset: "glitter", colors: ["#FFF3C4", "#EBD08A", "#C9A24A"] });

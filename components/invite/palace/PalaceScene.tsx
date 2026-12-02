@@ -11,6 +11,10 @@ import { palaceWorld } from "./scene/PalaceWorld";
 import { templeWorld } from "./scene/TempleWorld";
 import { cathedralWorld } from "./scene/CathedralWorld";
 import { parkWorld } from "./scene/ParkWorld";
+import { mandapamWorld } from "./scene/MandapamWorld";
+import { backwatersWorld } from "./scene/BackwatersWorld";
+import { seasideWorld } from "./scene/SeasideWorld";
+import { mughalWorld } from "./scene/MughalWorld";
 
 export type { Quality } from "./scene/kit";
 
@@ -19,6 +23,10 @@ const WORLDS: Record<WorldId, WorldDef> = {
   temple: templeWorld,
   cathedral: cathedralWorld,
   park: parkWorld,
+  mandapam: mandapamWorld,
+  backwaters: backwatersWorld,
+  seaside: seasideWorld,
+  mughal: mughalWorld,
 };
 
 /** Normalised device coordinates of a tap on the scene. */

@@ -424,6 +424,9 @@
     "eventDateLabel": "Date",
     "eventDateHint": "Only if it's on a different day, like a reception three days later. Leave it empty for the same day.",
     "eventDateClear": "Same day as the first function",
+    "eventCityLabel": "Town or city",
+    "eventCityPlaceholder": "e.g. Guruvayoor",
+    "eventCityHint": "Shown with your functions and in your link preview. Leave it empty to hide it.",
     "eventNameLabel": "Function name",
     "eventsHeadingTitle": "Section heading",
     "eventsHeadingHint": "The words above your functions. Leave blank to keep the design's own.",
@@ -2412,6 +2415,182 @@
           "finale": {
             "meant": "walking on, together, forever."
           }
+        },
+        "mandapam": {
+          "intro": {
+            "invited": "With the blessings of our elders",
+            "enter": "Enter the mandapam",
+            "dialogLabel": "Invitation — the mandapam entrance"
+          },
+          "entrance": {
+            "line1": "Two families,",
+            "line2": "one auspicious day."
+          },
+          "hero": {
+            "eyebrow": "The wedding of"
+          },
+          "story": {
+            "heading": "How Our Story Began"
+          },
+          "family": {
+            "heading": "Our Families",
+            "sub": "Two families, joined in one celebration"
+          },
+          "events": {
+            "heading": "At the Kalyana Mandapam"
+          },
+          "countdown": {
+            "eyebrow": "The auspicious muhurtham",
+            "heading": "Until the Thali Is Tied"
+          },
+          "gallery": {
+            "eyebrow": "Moments we treasure"
+          },
+          "travel": {
+            "heading": "Your Way to the Mandapam"
+          },
+          "places": {
+            "heading": "While You're Here"
+          },
+          "rsvp": {
+            "heading": "Will You Bless Us?",
+            "sub": "Your presence and blessings would make our wedding complete."
+          },
+          "finale": {
+            "meant": "bound together, with the blessings of all."
+          }
+        },
+        "backwaters": {
+          "intro": {
+            "invited": "With joy, we welcome you",
+            "enter": "Step inside",
+            "dialogLabel": "Invitation — the padippura gate"
+          },
+          "entrance": {
+            "line1": "By still waters,",
+            "line2": "two lives become one."
+          },
+          "hero": {
+            "eyebrow": "The wedding of"
+          },
+          "story": {
+            "heading": "Our Story, Like the River"
+          },
+          "family": {
+            "heading": "Our Families",
+            "sub": "Two families, one shore"
+          },
+          "events": {
+            "heading": "At the Kalyana Pandal"
+          },
+          "countdown": {
+            "eyebrow": "The auspicious muhurtham",
+            "heading": "Until the Thali Is Tied"
+          },
+          "gallery": {
+            "eyebrow": "Moments by the water"
+          },
+          "travel": {
+            "heading": "Your Journey to Us"
+          },
+          "places": {
+            "heading": "Beyond the Backwaters"
+          },
+          "rsvp": {
+            "heading": "Will You Join Us?",
+            "sub": "Your presence would make our day complete."
+          },
+          "finale": {
+            "meant": "flowing on, together, forever."
+          }
+        },
+        "seaside": {
+          "intro": {
+            "invited": "Join us by the sea",
+            "enter": "Walk to the shore",
+            "dialogLabel": "Invitation — the beach arch"
+          },
+          "entrance": {
+            "line1": "Where the sea meets the sky,",
+            "line2": "we begin forever."
+          },
+          "hero": {
+            "eyebrow": "The wedding of"
+          },
+          "story": {
+            "heading": "Our Story, Wave by Wave"
+          },
+          "family": {
+            "heading": "Our Families",
+            "sub": "Two families, one horizon"
+          },
+          "events": {
+            "heading": "By the Sea"
+          },
+          "countdown": {
+            "eyebrow": "As the sun goes down",
+            "heading": "Until We Say I Do"
+          },
+          "gallery": {
+            "eyebrow": "Sun, sand and us"
+          },
+          "travel": {
+            "heading": "Your Way to the Shore"
+          },
+          "places": {
+            "heading": "Along the Coast"
+          },
+          "rsvp": {
+            "heading": "Will You Join Us on the Sand?",
+            "sub": "Your presence would make our sunset complete."
+          },
+          "finale": {
+            "meant": "as endless as the sea."
+          }
+        },
+        "mughal": {
+          "intro": {
+            "invited": "In the name of love, you are invited",
+            "enter": "Enter the garden",
+            "dialogLabel": "Invitation — the garden gateway"
+          },
+          "entrance": {
+            "line1": "Beneath the crescent moon,",
+            "line2": "two hearts are joined."
+          },
+          "hero": {
+            "eyebrow": "The Nikah of"
+          },
+          "story": {
+            "heading": "Written in the Stars"
+          },
+          "family": {
+            "heading": "Our Families",
+            "sub": "Two families, joined in blessing"
+          },
+          "events": {
+            "heading": "In the Garden Pavilion"
+          },
+          "countdown": {
+            "eyebrow": "The blessed day",
+            "heading": "Until Our Nikah"
+          },
+          "gallery": {
+            "eyebrow": "Moments of grace"
+          },
+          "travel": {
+            "heading": "Your Journey to the Garden"
+          },
+          "places": {
+            "heading": "Beyond the Garden"
+          },
+          "rsvp": {
+            "heading": "Will You Join Us?",
+            "sub": "Your presence and duas would make our day complete."
+          },
+          "finale": {
+            "meant": "joined in faith, together forever."
+          }
         }
       }
     },
@@ -3347,6 +3526,26 @@
       "name": "Choroonu",
       "tagline": "Elephants, first rice and sadya",
       "description": "The Kerala first-rice card for WhatsApp — caparisoned temple elephants, baby's first rice on a banana leaf, payasam and a full sadya, with Guruvayurappan's blessing, the date, venue map and family."
+    },
+    "kalyana-mandapam-3d": {
+      "name": "Kalyana Mandapam 3D",
+      "tagline": "3D wedding hall · thoranam & manavarai · Premium",
+      "description": "Walk through a banana-tree entrance under a mango-leaf thoranam into a lamp-lit kalyana mandapam: flower-wound pillars, a red runner, and the manavarai stage with its oonjal swing and homam fire, in cinematic 3D."
+    },
+    "kerala-backwaters-3d": {
+      "name": "Kerala Backwaters 3D",
+      "tagline": "3D lagoon · palms & houseboat · Premium",
+      "description": "Step through a padippura gatehouse onto a path between coconut palms beside a glowing lagoon, past floating diyas and a lit houseboat, to a kalyana pandal hung with kuruthola, in cinematic 3D."
+    },
+    "seaside-sunset-3d": {
+      "name": "Seaside Sunset 3D",
+      "tagline": "3D beach · sunset & sea · Premium",
+      "description": "Sheer curtains part on a beach at sunset: a petal-strewn aisle between lanterns and white chairs, waves rolling in, seabirds overhead and a driftwood arch at the water's edge, in cinematic 3D."
+    },
+    "mughal-garden-3d": {
+      "name": "Mughal Garden 3D",
+      "tagline": "3D charbagh · fountains & lanterns · Premium",
+      "description": "Through a red-sandstone gateway into a moonlit Mughal garden: a reflecting pool with fountains, cypress avenues, lantern-lit arcades and a white marble pavilion beneath a crescent moon, in cinematic 3D."
     }
   },
   "defaultContent": {

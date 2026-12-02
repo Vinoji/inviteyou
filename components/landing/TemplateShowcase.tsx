@@ -21,7 +21,7 @@ const REPLAY_AFTER_MS = 5000;
 /** 3D and WebGL openings (a scene, a cloth simulation, a moving photo)
  * are heavy, and distracting in a grid: their cards wait for a tap. On a
  * low-tier phone (lib/perfTier.ts) every card does. */
-const TAP_TO_START = new Set<IntroId>(["palaceGate", "templeGate", "cathedralDoors", "parkGate", "pearlCurtain", "livingTemple"]);
+const TAP_TO_START = new Set<IntroId>(["palaceGate", "templeGate", "cathedralDoors", "parkGate", "mandapamGate", "backwatersGate", "seasideArch", "mughalGate", "pearlCurtain", "livingTemple"]);
 
 export interface ShowcaseProps {
   introId: IntroId;

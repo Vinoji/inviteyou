@@ -66,13 +66,13 @@ export interface ShotTrack {
 }
 
 /** Which 3D world a premium template walks through. */
-export type WorldId = "palace" | "temple" | "cathedral" | "park";
+export type WorldId = "palace" | "temple" | "cathedral" | "park" | "mandapam" | "backwaters" | "seaside" | "mughal";
 
 type Overrides = Partial<Record<ShotId, Partial<Pose>>>;
 
 /** Per-world adjustments to the shared path: taller fronts need the camera
  * further back and looking higher, and each world has its own sky. */
-const WORLD_SHOTS: Record<WorldId, Overrides> = {
+const WORLD_SHOTS: Partial<Record<WorldId, Overrides>> = {
   palace: {},
   // Twilight in a blossom park: the camera walks the path behind the couple.
   park: {
@@ -110,6 +110,24 @@ const WORLD_SHOTS: Record<WorldId, Overrides> = {
     share: { bg: "#1A1028" },
     finale: { pos: [0, 3.2, 32], look: [0, 7.5, 0], bg: "#120A1E" },
   },
+  // A Tamil wedding hall in the evening: warm maroon, lamplit gold.
+  mandapam: {
+    entrance: { pos: [0, 2.2, 19], look: [0, 4, 0], bg: "#1C0A0C" },
+    hero: { bg: "#241012" },
+    story: { bg: "#2A1210" },
+    family: { bg: "#2A1414" },
+    events: { pos: [0, 2.9, -24], look: [0, 1.8, -48], bg: "#2C1410" },
+    countdown: { bg: "#2A1210" },
+    gallery: { bg: "#261016" },
+    travel: { pos: [0, 4, -36], look: [0, 1.6, -52], bg: "#2C1612" },
+    places: { pos: [2, 3, -33], look: [-1, 2.2, -54], bg: "#2A1414" },
+    faq: { pos: [-2, 2.6, -34], look: [1, 2.2, -54], bg: "#241012" },
+    rsvp: { pos: [0, 2.5, -36], look: [0, 2.9, -55], bg: "#1C0A0C" },
+    blessings: { pos: [1.5, 2.7, -37], look: [-0.5, 3.1, -55], bg: "#241012" },
+    guests: { pos: [-1.5, 2.5, -38], look: [0.5, 3.1, -55], bg: "#2A1210" },
+    share: { pos: [0, 2.7, -37], look: [0, 3.3, -55], bg: "#241012" },
+    finale: { pos: [0, 3, 30], look: [0, 4.6, 0], bg: "#1C0A0C" },
+  },
   // A cathedral by night: deep blue, violet where the glass glows.
   cathedral: {
     entrance: { pos: [0, 2.6, 25], look: [0, 7.6, 0], bg: "#060A1C" },
@@ -125,9 +143,33 @@ const WORLD_SHOTS: Record<WorldId, Overrides> = {
   },
 };
 
+// Outdoor worlds: the camera walks a path to a stage at z ≈ -50, so the
+// later sections stand back from it and look across.
+const OUTDOOR_END: Overrides = {
+  places: { pos: [2, 3, -32], look: [-1, 2.2, -52] },
+  faq: { pos: [-2, 2.6, -33], look: [1, 2.2, -52] },
+  rsvp: { pos: [0, 2.4, -35], look: [0, 2.6, -52] },
+  blessings: { pos: [1.5, 2.6, -36], look: [-0.5, 3, -52] },
+  guests: { pos: [-1.5, 2.4, -37], look: [0.5, 3, -52] },
+  share: { pos: [0, 2.6, -36], look: [0, 3.2, -52] },
+};
+const sky = (o: Overrides, bg: string, entrance: Partial<Pose>, finale: Partial<Pose>): Overrides =>
+  Object.fromEntries(
+    (Object.keys(SHOTS) as ShotId[]).map((id) => [
+      id,
+      { ...o[id], bg, ...(id === "entrance" ? entrance : id === "finale" ? finale : {}) },
+    ])
+  );
+// Dusk on the backwaters: violet sky, the lagoon catching the last light.
+WORLD_SHOTS.backwaters = sky(OUTDOOR_END, "#3A2E4E", { pos: [0, 2.4, 16], look: [0, 3, 0] }, { pos: [0, 6, 26], look: [0, 3, -10] });
+// Sunset on the beach: a warm rose-violet haze.
+WORLD_SHOTS.seaside = sky(OUTDOOR_END, "#5A3A62", { pos: [0, 2, 12], look: [0, 2.2, 0] }, { pos: [0, 4, 18], look: [0, 2.5, -40] });
+// Moonlit garden: deep teal-blue night.
+WORLD_SHOTS.mughal = sky(OUTDOOR_END, "#0E1E26", { pos: [0, 2.6, 22], look: [0, 5, 0] }, { pos: [0, 4, 30], look: [0, 6, 0] });
+
 /** The poses for one world. */
 export function shotsFor(world: WorldId): Record<ShotId, Pose> {
-  const o = WORLD_SHOTS[world];
+  const o = WORLD_SHOTS[world] ?? {};
   return Object.fromEntries(
     (Object.keys(SHOTS) as ShotId[]).map((id) => [id, { ...SHOTS[id], ...o[id] }])
   ) as Record<ShotId, Pose>;

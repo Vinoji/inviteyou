@@ -32,6 +32,11 @@ export type IntroId =
   | "cathedralDoors"
   // Blossom Park 3D (same component).
   | "parkGate"
+  // Kalyana Mandapam, Kerala Backwaters, Seaside Sunset and Mughal Garden 3D (same component).
+  | "mandapamGate"
+  | "backwatersGate"
+  | "seasideArch"
+  | "mughalGate"
   // Layout-style openings (components/invite/intros/LayoutIntros.tsx).
   | "gopuram"
   | "marigoldCurtain"
@@ -94,7 +99,7 @@ export interface TemplateConfig {
   /** A completely separate page instead of the royal layout (with or
    * without a `layout` style): components/invite/garden or
    * components/invite/chapel. */
-  pageLayout?: "garden" | "chapel" | "palace" | "temple3d" | "cathedral3d" | "park3d";
+  pageLayout?: "garden" | "chapel" | PalaceLayout;
   /** Borrow a layout style's event names (e.g. "church" → Holy Matrimony)
    * without using its look — for templates with their own pageLayout. */
   eventNamesFrom?: LayoutStyleId;
@@ -118,6 +123,25 @@ export interface TemplateConfig {
   /** Premium tier (the 3D designs): its own price in lib/pricing.ts and a
    * gold crown on the design card. */
   badge?: "premium";
+}
+
+/** The 3D designs' page layouts and the world each walks through
+ * (components/invite/palace). Every check for "is this a 3D design" reads
+ * this map, so a new world is added here once. */
+export const PALACE_LAYOUTS = {
+  palace: "palace",
+  temple3d: "temple",
+  cathedral3d: "cathedral",
+  park3d: "park",
+  mandapam3d: "mandapam",
+  backwaters3d: "backwaters",
+  seaside3d: "seaside",
+  mughal3d: "mughal",
+} as const;
+export type PalaceLayout = keyof typeof PALACE_LAYOUTS;
+
+export function isPalaceLayout(layout: string | undefined): layout is PalaceLayout {
+  return Boolean(layout && layout in PALACE_LAYOUTS);
 }
 
 export const TEMPLATES: TemplateConfig[] = [
@@ -174,6 +198,69 @@ export const TEMPLATES: TemplateConfig[] = [
     intro: "parkGate",
     pageLayout: "park3d",
     seed: "floral-pastel",
+    badge: "premium",
+  },
+  {
+    id: "kalyana-mandapam-3d",
+    // Not offered yet: finishing touches and gallery thumbnails pending.
+    hidden: true,
+    addedAt: "2026-12-02",
+    category: "wedding",
+    defaultAccent: "#D4A017",
+    defaultFont: "royal-cinzel",
+    cardGradient: "from-rose-950 via-red-900 to-amber-700",
+    cardTextClass: "text-amber-100",
+    intro: "mandapamGate",
+    pageLayout: "mandapam3d",
+    eventNamesFrom: "temple",
+    seed: "thoranam-jasmine",
+    badge: "premium",
+  },
+  {
+    id: "kerala-backwaters-3d",
+    // Not offered yet: finishing touches and gallery thumbnails pending.
+    hidden: true,
+    addedAt: "2026-12-02",
+    category: "wedding",
+    defaultAccent: "#E0B04A",
+    defaultFont: "classic-serif",
+    cardGradient: "from-emerald-950 via-teal-900 to-amber-600",
+    cardTextClass: "text-amber-50",
+    intro: "backwatersGate",
+    pageLayout: "backwaters3d",
+    eventNamesFrom: "temple",
+    seed: "kerala-kasavu",
+    badge: "premium",
+  },
+  {
+    id: "seaside-sunset-3d",
+    // Not offered yet: finishing touches and gallery thumbnails pending.
+    hidden: true,
+    addedAt: "2026-12-02",
+    category: "wedding",
+    defaultAccent: "#E8957A",
+    defaultFont: "elegant-script",
+    cardGradient: "from-indigo-950 via-rose-800 to-orange-300",
+    cardTextClass: "text-rose-50",
+    intro: "seasideArch",
+    pageLayout: "seaside3d",
+    seed: "beach-boho",
+    badge: "premium",
+  },
+  {
+    id: "mughal-garden-3d",
+    // Not offered yet: finishing touches and gallery thumbnails pending.
+    hidden: true,
+    addedAt: "2026-12-02",
+    category: "wedding",
+    defaultAccent: "#D9B45A",
+    defaultFont: "luxe-didone",
+    cardGradient: "from-slate-950 via-emerald-950 to-amber-800",
+    cardTextClass: "text-amber-50",
+    intro: "mughalGate",
+    pageLayout: "mughal3d",
+    eventNamesFrom: "nikah",
+    seed: "kerala-muslim",
     badge: "premium",
   },
   // ── Featured: its own page (components/invite/garden), first in the gallery ──
@@ -1773,6 +1860,10 @@ export const INVITE_LINE: Record<string, { ns: string; key: string }> = {
   "sacred-temple-3d": { ns: "invite.palace.hero", key: "together" },
   "grand-cathedral-3d": { ns: "invite.palace.hero", key: "together" },
   "blossom-park-3d": { ns: "invite.palace.hero", key: "together" },
+  "kalyana-mandapam-3d": { ns: "invite.palace.hero", key: "together" },
+  "kerala-backwaters-3d": { ns: "invite.palace.hero", key: "together" },
+  "seaside-sunset-3d": { ns: "invite.palace.hero", key: "together" },
+  "mughal-garden-3d": { ns: "invite.palace.hero", key: "together" },
 };
 
 /** Designs whose functions section has a kicker + title the couple can
@@ -1785,6 +1876,10 @@ export const EVENTS_HEADING: Record<string, { ns: string; kicker: string; title:
   "sacred-temple-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.temple.events", canHide: true },
   "grand-cathedral-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.cathedral.events", canHide: true },
   "blossom-park-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.park.events", canHide: true },
+  "kalyana-mandapam-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.mandapam.events", canHide: true },
+  "kerala-backwaters-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.backwaters.events", canHide: true },
+  "seaside-sunset-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.seaside.events", canHide: true },
+  "mughal-garden-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.mughal.events", canHide: true },
   "temple-gopuram": { ns: "premium.pathirikai", kicker: "functionsKicker", title: "functions" },
   "birthday-balloon-party": { ns: "premium.party", kicker: "eventsKicker", title: "eventsTitle" },
   "anniversary-wine-roses": { ns: "premium.candlelight", kicker: "eventsKicker", title: "eventsTitle" },

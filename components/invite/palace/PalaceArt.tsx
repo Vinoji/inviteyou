@@ -1,5 +1,6 @@
 "use client";
 
+import IntroFacade from "./IntroFacades";
 import { motion, useTransform, type MotionValue } from "framer-motion";
 import type { WorldId } from "./shots";
 import p from "./palace.module.css";
@@ -156,6 +157,8 @@ function ParkFront({ className }: { className?: string }) {
 /** Stand-in for the 3D scene: night sky, palace, gate light and gold dust,
  * drifting a little with the scroll. */
 export function PalaceBackdrop({ world, progress, still }: { world: WorldId; progress: MotionValue<number>; still: boolean }) {
+  // The newer worlds reuse their opening's illustrated front (IntroFacades2).
+  const drawn = world === "mandapam" || world === "backwaters" || world === "seaside" || world === "mughal";
   const Front = world === "temple" ? TempleFront : world === "cathedral" ? CathedralFront : world === "park" ? ParkFront : PalaceFront;
   const palaceY = useTransform(progress, [0, 1], still ? ["0%", "0%"] : ["0%", "18%"]);
   const palaceScale = useTransform(progress, [0, 0.1, 0.9, 1], still ? [1, 1, 1, 1] : [1, 1.35, 1.35, 1]);
@@ -165,7 +168,7 @@ export function PalaceBackdrop({ world, progress, still }: { world: WorldId; pro
       <div className={p.stars} />
       <motion.div className={p.palaceWrap} style={{ y: palaceY, scale: palaceScale }}>
         <div className={p.gateGlow} />
-        <Front className={p.palaceSvg} />
+        {drawn ? <IntroFacade world={world} lit className={p.palaceSvg} /> : <Front className={p.palaceSvg} />}
       </motion.div>
       <div className={p.floorGlow} />
       {!still && (

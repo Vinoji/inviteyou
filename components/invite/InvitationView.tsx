@@ -15,7 +15,7 @@ import {
 } from "@/lib/types";
 import { getThemeClasses } from "./theme";
 import { getFontPairing } from "@/lib/fontPairings";
-import { getTemplateConfig } from "@/lib/templates";
+import { getTemplateConfig, isPalaceLayout } from "@/lib/templates";
 import { getCategoryMeta, formatOccasionTitle, withEventLabels } from "@/lib/i18n/categories";
 import Hero from "./Hero";
 import Story from "./Story";
@@ -130,10 +130,7 @@ function InvitationBody({
     const Page =
       template.pageLayout === "chapel"
         ? ChapelInvitation
-        : template.pageLayout === "palace" ||
-            template.pageLayout === "temple3d" ||
-            template.pageLayout === "cathedral3d" ||
-            template.pageLayout === "park3d"
+        : isPalaceLayout(template.pageLayout)
           ? PalaceInvitation
           : GardenInvitation;
     return (

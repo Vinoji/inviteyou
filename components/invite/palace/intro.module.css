@@ -930,3 +930,56 @@
   width: 30%;
   outline: none;
 }
+
+/* ---------------------------------------------------------------- */
+/* Newer worlds (IntroFacades2.tsx)                                  */
+/* ---------------------------------------------------------------- */
+.root[data-world="mandapam"] {
+  background: radial-gradient(120% 80% at 50% 100%, #4a1418 0%, #1c0a0c 55%, #0a0406 100%);
+}
+.root[data-world="backwaters"] {
+  background: linear-gradient(180deg, #2a2050 0%, #8a4a6a 38%, #f0a070 58%, #2a4a5a 72%, #0e1e24 100%);
+}
+.root[data-world="seaside"] {
+  background: linear-gradient(180deg, #2a2450 0%, #8a4a7a 34%, #f2a07a 60%, #ffd2a0 72%, #3a3a5a 100%);
+}
+.root[data-world="mughal"] {
+  background:
+    radial-gradient(2px 2px at 20% 18%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 70% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 85% 30%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 35% 8%, #fff 50%, transparent 51%),
+    radial-gradient(120% 80% at 50% 100%, #173a32 0%, #0a1a18 55%, #04080a 100%);
+}
+/* Flat-topped doorways */
+.root[data-world="mandapam"] .gate,
+.root[data-world="backwaters"] .gate,
+.root[data-world="seaside"] .gate {
+  outline: none;
+  border-radius: 2px;
+}
+.root[data-world="mughal"] .gate {
+  outline: none;
+}
+/* Outdoors: no hall of arches beyond the gate */
+.root[data-world="backwaters"] .hall,
+.root[data-world="seaside"] .hall {
+  display: none;
+}
+/* The beach arbor: sheer white curtains part instead of doors, and the
+   lanterns are drawn on the sand */
+.root[data-world="seaside"] .door {
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.78) 0 6px, rgba(246, 230, 218, 0.6) 6px 12px);
+  border: none;
+}
+.root[data-world="seaside"] .light {
+  background: radial-gradient(80% 70% at 50% 80%, #fff6e0 0%, #ffb880 50%, #e8806a 100%);
+}
+.root[data-world="seaside"] .lamp {
+  display: none;
+}
+.root[data-world="mandapam"] .door {
+  background:
+    radial-gradient(circle at 50% 50%, #d4a017 0 3px, transparent 4px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #5a2416, #2c130b);
+}
