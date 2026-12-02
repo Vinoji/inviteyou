@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 import { useTranslations } from "next-intl";
 import { getTemplateConfig } from "@/lib/templates";
 import type { WorldId } from "./shots";
+import type { SectionHeadings } from "@/lib/headings";
 
 /** Which 3D world a template walks through (TemplateConfig.pageLayout). */
 export function worldOf(templateId: string): WorldId {
@@ -13,6 +14,9 @@ export function worldOf(templateId: string): WorldId {
   if (layout === "park3d") return "park";
   return "palace";
 }
+
+/** The couple's own section headings (InvitationData.headings). */
+export const HeadingsContext = createContext<SectionHeadings>({});
 
 /** The world of the invitation being shown, for the sections' wording. */
 export const WorldContext = createContext<WorldId>("palace");

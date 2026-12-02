@@ -29,7 +29,8 @@ import TravelGuide from "../royal/TravelGuide";
 import PlacesToExplore from "../royal/PlacesToExplore";
 import royal from "../royal/royal.module.css";
 import PalaceStage from "./PalaceStage";
-import { WorldContext, usePalaceT, worldOf } from "./world";
+import { HeadingsContext, WorldContext, usePalaceT, worldOf } from "./world";
+import type { SectionHeadings } from "@/lib/headings";
 import {
   Chapter,
   CoupleHero,
@@ -46,6 +47,8 @@ import {
 } from "./PalaceSections";
 import p from "./palace.module.css";
 import InviteVideo from "@/components/invite/InviteVideo";
+
+const NO_HEADINGS: SectionHeadings = {};
 
 /**
  * Royal Palace 3D: the guest walks into a palace. After the gate intro
@@ -135,6 +138,7 @@ export default function PalaceInvitation({
 
   return (
     <WorldContext.Provider value={world}>
+    <HeadingsContext.Provider value={data.headings ?? NO_HEADINGS}>
     <div data-invite-root data-world={world} className={`min-h-full w-full ${royal.root} ${p.root}`} style={style}>
       <IntroHost
         introId={getTemplateConfig(data.templateId).intro}
@@ -199,7 +203,7 @@ export default function PalaceInvitation({
 
         {sections.travel && hasTravel && (
           <Scene shot="travel">
-            <Chapter eyebrow={tTravel("eyebrow")} heading={tTravel("heading")} />
+            <Chapter section="travel" eyebrow={tTravel("eyebrow")} heading={tTravel("heading")} />
             <Parchment>
               <TravelGuide travel={travel} />
             </Parchment>
@@ -208,7 +212,7 @@ export default function PalaceInvitation({
 
         {sections.places && places.length > 0 && (
           <Scene shot="places">
-            <Chapter eyebrow={tPlaces("eyebrow")} heading={tPlaces("heading")} />
+            <Chapter section="places" eyebrow={tPlaces("eyebrow")} heading={tPlaces("heading")} />
             <Parchment>
               <PlacesToExplore places={places} city={travel.city} />
             </Parchment>
@@ -217,7 +221,7 @@ export default function PalaceInvitation({
 
         {sections.faq && hasFaq && (
           <Scene shot="faq">
-            <Chapter eyebrow={tFaq("eyebrow")} heading={tFaq("heading")} />
+            <Chapter section="faq" eyebrow={tFaq("eyebrow")} heading={tFaq("heading")} />
             <Parchment>
               <ThingsToKnow
                 faq={data.faq ?? []}
@@ -242,7 +246,7 @@ export default function PalaceInvitation({
                 mode={mode}
                 initialName={guestGreeting}
                 variant="royal"
-                header={<Chapter key="rsvp-header" eyebrow={tRsvp("eyebrow")} heading={tRsvp("heading")} sub={tRsvp("sub")} />}
+                header={<Chapter key="rsvp-header" section="rsvp" eyebrow={tRsvp("eyebrow")} heading={tRsvp("heading")} sub={tRsvp("sub")} />}
               />
             </div>
           </Scene>
@@ -250,7 +254,7 @@ export default function PalaceInvitation({
 
         {sections.rsvp && mode === "public" && rsvpMessages.length > 0 && (
           <Scene shot="blessings">
-            <Chapter eyebrow={tBlessings("eyebrow")} heading={tBlessings("heading")} />
+            <Chapter section="blessings" eyebrow={tBlessings("eyebrow")} heading={tBlessings("heading")} />
             <Parchment>
               <BlessingsWall
                 messages={rsvpMessages}
@@ -264,7 +268,7 @@ export default function PalaceInvitation({
 
         {sections.guestPhotos && (
           <Scene shot="guests">
-            <Chapter eyebrow={tGuests("eyebrow")} heading={tGuests("heading")} />
+            <Chapter section="guests" eyebrow={tGuests("eyebrow")} heading={tGuests("heading")} />
             <Parchment>
               <GuestGallery
                 slug={slug}
@@ -285,6 +289,7 @@ export default function PalaceInvitation({
         <footer className={p.footer}>{tView("madeWith", { couple: coupleLabel })}</footer>
       </main>
     </div>
+    </HeadingsContext.Provider>
     </WorldContext.Provider>
   );
 }

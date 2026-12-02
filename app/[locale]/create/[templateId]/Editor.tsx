@@ -81,6 +81,9 @@ import InvitationView from "@/components/invite/InvitationView";
 import PreviewWatermark from "@/components/editor/PreviewWatermark";
 import InspectGuard from "@/components/invite/InspectGuard";
 import { FormSection, Field, inputClass, SectionToggle } from "@/components/editor/FormFields";
+import SectionHeadingsEditor, { type HeadingDefaults } from "@/components/editor/SectionHeadingsEditor";
+import { SECTION_HEADINGS } from "@/lib/headings";
+import { worldOf } from "@/components/invite/palace/world";
 import { StepNav, StepHeader, StepFooter, type EditorStep } from "@/components/editor/StepNav";
 import {
   ColorPicker,
@@ -572,6 +575,21 @@ export default function Editor({
     } catch {
       return { kicker: "", title: "", canHide: false };
     }
+  }, [templateId, contentMessages, contentLocale]);
+  // The 3D designs' section headings in their own world's words, as the
+  // placeholders for the couple's (lib/headings.ts).
+  const sectionHeadingDefaults = useMemo((): HeadingDefaults | null => {
+    const layout = getTemplateConfig(templateId).pageLayout;
+    if (!layout || !["palace", "temple3d", "cathedral3d", "park3d"].includes(layout)) return null;
+    const world = worldOf(templateId);
+    const palace = (contentMessages[contentLocale] as Record<string, Record<string, unknown>>).invite?.palace as
+      | Record<string, Record<string, Record<string, string>>>
+      | undefined;
+    const worlds = palace?.worlds as unknown as Record<string, Record<string, Record<string, string>>> | undefined;
+    const pick = (ns: string, key: string) => (world !== "palace" ? worlds?.[world]?.[ns]?.[key] : undefined) ?? palace?.[ns]?.[key] ?? "";
+    return Object.fromEntries(
+      SECTION_HEADINGS.map((ns) => [ns, { eyebrow: pick(ns, "eyebrow"), heading: pick(ns, "heading"), sub: pick(ns, "sub") }])
+    ) as HeadingDefaults;
   }, [templateId, contentMessages, contentLocale]);
   // The design's own invite line under the names (INVITE_LINE), as the
   // placeholder for the couple's.
@@ -1771,6 +1789,14 @@ export default function Editor({
                 </FormSection>
 
                 {!category.singlePerson && familySection}
+
+                {sectionHeadingDefaults && (
+                  <SectionHeadingsEditor
+                    value={data.headings ?? {}}
+                    defaults={sectionHeadingDefaults}
+                    onChange={(next) => update("headings", next)}
+                  />
+                )}
               </div>
             )}
 

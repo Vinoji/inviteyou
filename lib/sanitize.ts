@@ -1,5 +1,6 @@
 import "server-only";
 import { normaliseYouTube } from "./youtube";
+import { SECTION_HEADINGS, type SectionHeading, type SectionHeadings } from "./headings";
 import type {
   VenueInfo,
   SectionToggles,
@@ -201,6 +202,28 @@ export function sanitizeVideoUrl(v: unknown): string | undefined {
 /** A short custom label (function names, headings); undefined if not text. */
 export function sanitizeLabel(v: unknown): string | undefined {
   return typeof v === "string" ? str(v, 60).trim() : undefined;
+}
+
+/** The 3D designs' headings: known sections only, each line trimmed to 60
+ * (the line below to 160); empty sections dropped. */
+export function sanitizeHeadings(v: unknown): SectionHeadings | undefined {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+  const out: SectionHeadings = {};
+  for (const key of SECTION_HEADINGS) {
+    const raw = (v as Record<string, unknown>)[key];
+    if (!raw || typeof raw !== "object") continue;
+    const h = raw as Record<string, unknown>;
+    const one: SectionHeading = {};
+    const eyebrow = sanitizeLabel(h.eyebrow);
+    const heading = sanitizeLabel(h.heading);
+    const sub = sanitizeLine(h.sub);
+    if (eyebrow) one.eyebrow = eyebrow;
+    if (heading) one.heading = heading;
+    if (sub) one.sub = sub;
+    if (h.hidden === true) one.hidden = true;
+    if (Object.keys(one).length) out[key] = one;
+  }
+  return out;
 }
 
 /** A longer line of the couple's own (the invite line under the names). */

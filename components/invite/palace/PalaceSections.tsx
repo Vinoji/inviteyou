@@ -12,7 +12,8 @@ import { directionsUrl } from "@/lib/maps";
 import type { FamilyMember, VenueInfo } from "@/lib/types";
 import type { ShotId } from "./shots";
 import { GoldRule, MilestoneIcon } from "./PalaceArt";
-import { WorldContext, usePalaceT } from "./world";
+import { HeadingsContext, WorldContext, usePalaceT } from "./world";
+import type { SectionHeadingKey } from "@/lib/headings";
 import p from "./palace.module.css";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -60,7 +61,26 @@ export function Scene({
 }
 
 /** Chapter title floating over the palace: eyebrow, heading, gold rule. */
-export function Chapter({ eyebrow, heading, sub }: { eyebrow: string; heading?: string; sub?: string }) {
+export function Chapter({
+  section,
+  eyebrow,
+  heading,
+  sub,
+}: {
+  /** Which section, for the couple's own wording (InvitationData.headings). */
+  section?: SectionHeadingKey;
+  eyebrow: string;
+  heading?: string;
+  sub?: string;
+}) {
+  const headings = useContext(HeadingsContext);
+  const own = section ? headings[section] : undefined;
+  if (own) {
+    if (own.hidden) return null;
+    eyebrow = own.eyebrow || eyebrow;
+    heading = heading && (own.heading || heading);
+    sub = sub && (own.sub || sub);
+  }
   return (
     <Reveal className={p.chapter}>
       <p className={p.eyebrow}>{eyebrow}</p>
@@ -167,13 +187,16 @@ export function CoupleHero({
   line?: string;
 }) {
   const t = usePalaceT("hero");
+  const heroOwn = useContext(HeadingsContext).hero;
   const format = useFormatter();
   const date = parseDate(weddingDate);
   return (
     <Scene shot="hero" className={p.hero}>
-      <Reveal>
-        <p className={p.eyebrow}>{t("eyebrow")}</p>
-      </Reveal>
+      {!heroOwn?.hidden && (
+        <Reveal>
+          <p className={p.eyebrow}>{heroOwn?.eyebrow || t("eyebrow")}</p>
+        </Reveal>
+      )}
       <div className={p.couple}>
         <Portrait src={photos[0]} alt={t("portraitAlt", { name: brideName })} monogram={monogram.a} side="l" />
         <Reveal className={p.coupleNames} delay={0.2}>
@@ -229,7 +252,7 @@ export function StoryTimeline({ story }: { story: string }) {
   const labels = LABELS[items.length];
   return (
     <Scene shot="story">
-      <Chapter eyebrow={t("eyebrow")} heading={t("heading")} />
+      <Chapter section="story" eyebrow={t("eyebrow")} heading={t("heading")} />
       <ol ref={ref} className={p.timeline}>
         <motion.span className={p.timelineLine} style={{ scaleY: line }} aria-hidden />
         {items.map((text, i) => (
@@ -274,7 +297,7 @@ export function Families({
   const cards = (groomFirst ? both.reverse() : both).filter((c) => c.members.length > 0);
   return (
     <Scene shot="family">
-      <Chapter eyebrow={t("eyebrow")} heading={t("heading")} sub={t("sub")} />
+      <Chapter section="family" eyebrow={t("eyebrow")} heading={t("heading")} sub={t("sub")} />
       <div className={p.familyGrid}>
         {cards.map((c, i) => (
           <Reveal key={c.side} delay={i * 0.15} className={p.familyCard}>
@@ -414,7 +437,7 @@ export function Countdown({ weddingDate, ceremonyTime }: { weddingDate: string; 
 
   return (
     <Scene shot="countdown">
-      <Chapter eyebrow={t("eyebrow")} heading={now.done ? t("done") : t("heading")} />
+      <Chapter section="countdown" eyebrow={t("eyebrow")} heading={now.done ? t("done") : t("heading")} />
       <div className={p.columns} role="timer" aria-label={t("aria")}>
         {cols.map((c, i) => (
           <Reveal key={c.key} delay={i * 0.1} className={p.column}>
@@ -456,7 +479,7 @@ export function Gallery({ photos }: { photos: string[] }) {
   const styles = [p.framed, p.floating, p.archFrame];
   return (
     <Scene shot="gallery">
-      <Chapter eyebrow={t("eyebrow")} heading={t("heading")} />
+      <Chapter section="gallery" eyebrow={t("eyebrow")} heading={t("heading")} />
       <ul className={p.gallery}>
         {photos.map((src, i) => (
           <motion.li
