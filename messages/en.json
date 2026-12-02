@@ -429,6 +429,21 @@
     "eventsTitleShow": "Show this heading",
     "inviteLineLabel": "Invite line",
     "inviteLineHint": "The line under your names. Leave blank to keep the design's own.",
+    "wording": {
+      "open": "Change any text on the invitation",
+      "toolbar": "Edit text",
+      "title": "Edit any text",
+      "hint": "Every line this design shows, in page order. Type your own words, tap the eye to hide a line, or tap a text in the preview to find it here. Your names, dates and venues are edited in their own steps.",
+      "back": "Back to the form",
+      "search": "Search the text",
+      "count": "{total} lines · {changed} changed",
+      "none": "No line matches your search.",
+      "loading": "Scroll through the preview to load its lines…",
+      "hide": "Hide this line",
+      "show": "Show this line",
+      "reset": "Use the design's words",
+      "placeholderHint": "Words in [brackets] are filled in for you, keep them as they are."
+    },
     "sectionHeadings": {
       "title": "Section headings",
       "hint": "Rename the headings on your invitation, or switch any of them off. Leave a box blank to keep the design's own words.",

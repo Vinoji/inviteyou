@@ -1,7 +1,7 @@
 "use client";
 
 import { isGroomFirst, orderedNames } from "@/lib/couple";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookHeart,
   CalendarCheck,
@@ -82,6 +82,8 @@ import PreviewWatermark from "@/components/editor/PreviewWatermark";
 import InspectGuard from "@/components/invite/InspectGuard";
 import { FormSection, Field, inputClass, SectionToggle } from "@/components/editor/FormFields";
 import SectionHeadingsEditor, { type HeadingDefaults } from "@/components/editor/SectionHeadingsEditor";
+import WordingPanel from "@/components/editor/WordingPanel";
+import { applyWording, createRecorder, messageAt, recordReads } from "@/lib/wording";
 import { SECTION_HEADINGS } from "@/lib/headings";
 import { worldOf } from "@/components/invite/palace/world";
 import { StepNav, StepHeader, StepFooter, type EditorStep } from "@/components/editor/StepNav";
@@ -285,6 +287,9 @@ export default function Editor({
   // drawn at their width and scaled down to fit (CSS zoom).
   const [phoneDevice, setPhoneDevice] = useState<"mobile" | "tablet" | "desktop">("mobile");
   const previewRootRef = useRef<HTMLDivElement>(null);
+  // "Edit text": every text the design shows, from the preview (lib/wording.ts).
+  const [wordingOpen, setWordingOpen] = useState(false);
+  const [wordingFocus, setWordingFocus] = useState<string | null>(null);
   const [previewW, setPreviewW] = useState(0);
   useEffect(() => {
     const el = previewRootRef.current;
@@ -591,6 +596,42 @@ export default function Editor({
       SECTION_HEADINGS.map((ns) => [ns, { eyebrow: pick(ns, "eyebrow"), heading: pick(ns, "heading"), sub: pick(ns, "sub") }])
     ) as HeadingDefaults;
   }, [templateId, contentMessages, contentLocale]);
+  // The preview's messages: the couple's words in place, and watched, so
+  // "Edit text" can list every text this design shows.
+  // One for the whole visit: message keys are the same in every language,
+  // and the panel lists only lines it finds on the page right now.
+  const [recorder] = useState(createRecorder);
+  const previewMessages = useMemo(
+    () => recordReads(applyWording(contentMessages[contentLocale], data.wording), recorder),
+    [contentMessages, contentLocale, data.wording, recorder]
+  );
+  const readPreviewText = useCallback(() => previewRootRef.current?.textContent ?? "", []);
+  // While "Edit text" is open, tapping a text in the preview finds it there.
+  useEffect(() => {
+    const root = previewRootRef.current;
+    if (!wordingOpen || !root) return;
+    const norm = (v: string) => v.replace(/\s+/g, " ").trim().toLowerCase();
+    const onClick = (e: MouseEvent) => {
+      const own = data.wording ?? {};
+      const defaults = contentMessages[contentLocale] as object;
+      let el = e.target as HTMLElement | null;
+      for (let depth = 0; el && el !== root && depth < 4; depth++, el = el.parentElement) {
+        const text = norm(el.textContent ?? "");
+        if (!text) continue;
+        const hit = [...recorder.paths].find((path) => {
+          const words = own[path] ?? messageAt(defaults, path);
+          return words && !words.includes("{") && norm(words) === text;
+        });
+        if (hit) {
+          setWordingFocus(hit);
+          setMobileView("edit");
+          return;
+        }
+      }
+    };
+    root.addEventListener("click", onClick, true);
+    return () => root.removeEventListener("click", onClick, true);
+  }, [wordingOpen, recorder, data.wording, contentMessages, contentLocale]);
   // The design's own invite line under the names (INVITE_LINE), as the
   // placeholder for the couple's.
   const inviteLineDefault = useMemo(() => {
@@ -1350,10 +1391,24 @@ export default function Editor({
       {/* Form panel */}
       <div
         ref={panelRef}
-        className={`flex-1 flex-col overflow-y-auto overscroll-contain lg:flex lg:w-[440px] lg:overflow-hidden lg:flex-none lg:border-r lg:border-neutral-200 dark:lg:border-neutral-800 ${festive.formPaper} ${
+        className={`relative flex-1 flex-col overflow-y-auto overscroll-contain lg:flex lg:w-[440px] lg:overflow-hidden lg:flex-none lg:border-r lg:border-neutral-200 dark:lg:border-neutral-800 ${festive.formPaper} ${
           mobileView === "preview" ? "hidden lg:flex" : "flex"
         }`}
       >
+        {wordingOpen && (
+          <WordingPanel
+            recorder={recorder}
+            defaults={contentMessages[contentLocale]}
+            value={data.wording ?? {}}
+            onChange={(next) => update("wording", next)}
+            onClose={() => {
+              setWordingOpen(false);
+              setWordingFocus(null);
+            }}
+            focusKey={wordingFocus}
+            previewText={readPreviewText}
+          />
+        )}
         {/* The plum band: design name, title and the step bar. */}
         {/* Phones: pinned while the form scrolls, out of the way while typing. */}
         <div className={`${ed.band} ${keyboardOpen ? "max-lg:hidden" : ""}`}>
@@ -1451,6 +1506,14 @@ export default function Editor({
             )}
 
             <StepHeader step={currentStep} n={stepIndex + 1} total={steps.length} />
+            <button
+              type="button"
+              onClick={() => setWordingOpen(true)}
+              className="-mt-2 mb-5 inline-flex min-h-10 items-center gap-2 rounded-full border border-[#c98f3a]/50 bg-[#c98f3a]/10 px-3.5 text-sm font-semibold text-[#7a4b12] hover:bg-[#c98f3a]/20 dark:text-[#ffd58a]"
+            >
+              <PenLine size={15} aria-hidden />
+              {t("wording.open")}
+            </button>
 
             {step === "design" && (
               <div className="space-y-7">
@@ -2094,10 +2157,18 @@ export default function Editor({
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(REPLAY_INTRO_EVENT))}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#ffe9b8]/75 hover:bg-[#ffe9b8]/10 hover:text-[#ffe9b8]"
+              className="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#ffe9b8]/75 hover:bg-[#ffe9b8]/10 hover:text-[#ffe9b8]"
             >
               <RotateCcw size={13} aria-hidden />
               {t("replayIntro")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setWordingOpen(true)}
+              className="inline-flex h-8 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#ffe9b8]/75 hover:bg-[#ffe9b8]/10 hover:text-[#ffe9b8]"
+            >
+              <PenLine size={13} aria-hidden />
+              {t("wording.toolbar")}
             </button>
             {motionReducedElsewhere && (
               <span
@@ -2164,11 +2235,7 @@ export default function Editor({
                   : "max-w-none"
             }`}
           >
-            <NextIntlClientProvider
-              locale={contentLocale}
-              messages={contentMessages[contentLocale]}
-              timeZone={timeZone}
-            >
+            <NextIntlClientProvider locale={contentLocale} messages={previewMessages} timeZone={timeZone}>
               <div lang={contentLocale}>
                 <InvitationView data={data} slug={editSlug ?? "preview"} mode="preview" />
               </div>

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { isGroomFirst } from "@/lib/couple";
 import { getTranslations, getFormatter } from "next-intl/server";
 import { getAdminDb } from "@/lib/firebase-admin";
@@ -17,7 +18,10 @@ import { SITE } from "@/lib/site";
 export const runtime = "nodejs";
 export const alt = "Invitation";
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+// A JPEG well under WhatsApp's ~300 KB limit: a 1200×630 PNG of a photo
+// card is ~470 KB, and WhatsApp then often shows the link without its
+// picture (see toSmallJpeg).
+export const contentType = "image/jpeg";
 
 /**
  * The link-preview card WhatsApp, iMessage and others show under a shared
@@ -84,7 +88,7 @@ export default async function Image({
   const longest = Math.max(bride.length, groom.length);
   const nameSize = photo ? (longest > 12 ? 52 : 66) : longest > 12 ? 60 : 78;
 
-  return new ImageResponse(
+  const card = new ImageResponse(
     (
       <div
         style={{
@@ -200,4 +204,20 @@ export default async function Image({
     ),
     { ...size, fonts: fonts.length ? fonts : undefined }
   );
+  return toSmallJpeg(card);
+}
+
+/**
+ * The drawn card as a compact JPEG (about 80–150 KB), cached at the CDN for
+ * ten minutes so link previews load fast; edits show within that time.
+ */
+async function toSmallJpeg(card: ImageResponse): Promise<Response> {
+  const png = Buffer.from(await card.arrayBuffer());
+  const jpeg = await sharp(png).flatten({ background: "#ffffff" }).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+  return new Response(new Uint8Array(jpeg), {
+    headers: {
+      "Content-Type": "image/jpeg",
+      "Cache-Control": "public, max-age=600, s-maxage=600, stale-while-revalidate=86400",
+    },
+  });
 }

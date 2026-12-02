@@ -1,4 +1,5 @@
 import { sanitizeCardWording } from "@/lib/cardWording";
+import { sanitizeWording } from "@/lib/wording";
 import { NextRequest, NextResponse } from "next/server";
 import { requireEditToken } from "@/lib/ownerAuth";
 import { expiresAt, isExpired } from "@/lib/expiry";
@@ -103,6 +104,7 @@ export async function PUT(
     eventsTitleHidden,
     inviteLine,
     headings,
+    wording,
     cardWording,
     videoUrl,
     brideFamily,
@@ -170,6 +172,7 @@ export async function PUT(
       ...(typeof eventsTitleHidden === "boolean" ? { eventsTitleHidden } : {}),
       ...(sanitizeLine(inviteLine) !== undefined ? { inviteLine: sanitizeLine(inviteLine) } : {}),
       ...(sanitizeHeadings(headings) ? { headings: sanitizeHeadings(headings) } : {}),
+      ...(sanitizeWording(wording) ? { wording: sanitizeWording(wording) } : {}),
       ...(sanitizeCardWording(cardWording) ? { cardWording: sanitizeCardWording(cardWording) } : {}),
       ...(sanitizeVideoUrl(videoUrl) !== undefined ? { videoUrl: sanitizeVideoUrl(videoUrl) } : {}),
       ...(Array.isArray(brideFamily) ? { brideFamily: sanitizeFamily(brideFamily) } : {}),

@@ -1,4 +1,5 @@
 import type { SectionHeadings } from "./headings";
+import type { Wording } from "./wording";
 import type { CardWording } from "./cardWording";
 export type InvitationStatus = "pending_payment" | "published";
 
@@ -196,6 +197,9 @@ export interface InvitationData {
   inviteLine?: string;
   /** The 3D designs' section headings, reworded or hidden (lib/headings.ts). */
   headings?: SectionHeadings;
+  /** Their own words for any text the design shows, by message key;
+   * "" hides that text (lib/wording.ts). */
+  wording?: Wording;
   /** The printed cards: their own words for the card's lines
    * (lib/cardWording.ts); a missing line = the design's own. */
   cardWording?: CardWording;

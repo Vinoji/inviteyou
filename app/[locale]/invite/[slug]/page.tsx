@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getTranslations, getFormatter, setRequestLocale } from "next-intl/server";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { NextIntlClientProvider } from "next-intl";
+import { applyWording } from "@/lib/wording";
 import InvitationView from "@/components/invite/InvitationView";
 import InspectGuard from "@/components/invite/InspectGuard";
 import { INVITATION_NAMESPACES, getContentMessages } from "@/lib/i18n/contentMessages";
@@ -162,7 +163,7 @@ export default async function InvitePage({
       />
       <ViewTracker slug={slug} />
       <InspectGuard />
-      <NextIntlClientProvider locale={contentLocale} messages={contentMessages}>
+      <NextIntlClientProvider locale={contentLocale} messages={applyWording(contentMessages, data.wording)}>
         <div lang={contentLocale}>
           <InvitationView
             data={data}
