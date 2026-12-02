@@ -1,6 +1,6 @@
 # Premium 3D Templates — Features
 
-Four top-tier wedding designs on InviteForYou, each **₹999** (was ₹1499). They are shown first in the template gallery, with a **Premium** badge and a **3D Interactive** chip.
+Eight top-tier wedding designs on InviteForYou, each **₹99** (`PREMIUM_PRICE_INR` in `lib/pricing.ts`). They are shown first in the template gallery, with a **Premium** badge and a **3D Interactive** chip.
 
 | Template | ID | World | Events shown as |
 |---|---|---|---|
@@ -8,6 +8,10 @@ Four top-tier wedding designs on InviteForYou, each **₹999** (was ₹1499). Th
 | Sacred Temple 3D | `sacred-temple-3d` | South Indian temple with a painted gopuram | Muhurtham / Reception |
 | Grand Cathedral 3D | `grand-cathedral-3d` | Twin-spired Gothic cathedral | Holy Matrimony / Reception |
 | Blossom Park 3D | `blossom-park-3d` | Cherry-blossom park with a river and waterfall | Ceremony / Reception |
+| Kalyana Mandapam 3D | `kalyana-mandapam-3d` | A Tamil wedding hall with the manavarai stage | Muhurtham / Reception |
+| Kerala Backwaters 3D | `kerala-backwaters-3d` | A lagoon at dusk, palms, a houseboat and a kalyana pandal | Muhurtham / Reception |
+| Seaside Sunset 3D | `seaside-sunset-3d` | A beach at sunset with an arch at the water's edge | Ceremony / Reception |
+| Mughal Garden 3D | `mughal-garden-3d` | A moonlit charbagh with a marble pavilion | Nikah / Walima |
 
 All four work in **English and Tamil**, use the **existing editor and data** (no new fields), and render the same in the editor preview and on the published invitation.
 
@@ -83,19 +87,35 @@ All four work in **English and Tamil**, use the **existing editor and data** (no
 
 - **Wording:** "Come walk with us", "By the River", "Until We Say I Do", "Will You Walk With Us?", "walking on, together, forever".
 
+## Kalyana Mandapam 3D
+- **Opening:** a cream-and-maroon hall front with banana trees, a flower arch over a gold-framed door, a mango-leaf thoranam, marigold strings and a kalasam roofline with fairy lights. Temple bells and a marigold burst.
+- **3D world:** banana trees and nilavilakku at the door, a rangoli; a hall of white pillars wound with marigold and jasmine, a red runner between rows of red chairs, hanging brass lamps and a fabric canopy; the manavarai stage with a floral arch on a red mandala backdrop, the oonjal swing, tall kuthuvilakku and the homam fire.
+
+## Kerala Backwaters 3D
+- **Opening:** a padippura gatehouse with a tiled roof and carved gable, coconut palms and the lagoon.
+- **3D world:** a laterite path on a strip of land between lagoons at dusk, leaning coconut palms, nilavilakku along the path, floating diyas, a lit houseboat, a Chinese fishing net, and a kalyana pandal hung with kuruthola, with nilavilakku and a para of paddy.
+
+## Seaside Sunset 3D
+- **Opening:** a white arbor draped in fabric and flowers, the sun on the horizon; sheer curtains part instead of doors.
+- **3D world:** a petal-strewn aisle between glass lanterns and white chairs, tiki torches, palms, the sea rolling in with a sliding foam line, seabirds, and a driftwood arch with a fabric swag at the water's edge.
+
+## Mughal Garden 3D
+- **Opening:** a red-sandstone gateway with marble inlay, a pointed arch, chhatris, minarets and a white onion dome.
+- **3D world:** a reflecting pool with fountains and floating candles, stone walks, flower parterres, cypress avenues, lantern-lit arcades, and a white marble pavilion under an onion dome, beneath a crescent moon.
+
 ---
 
 ## For developers
 - **Code:** `components/invite/palace/`.
   - `PalaceScene.tsx`: the 3D engine (camera, sky, glow, dust, petals, taps).
-  - `scene/PalaceWorld.tsx`, `TempleWorld.tsx`, `CathedralWorld.tsx`, `ParkWorld.tsx`: the four worlds.
+  - `scene/PalaceWorld.tsx`, `TempleWorld.tsx`, `CathedralWorld.tsx`, `ParkWorld.tsx`, `MandapamWorld.tsx`, `BackwatersWorld.tsx`, `SeasideWorld.tsx`, `MughalWorld.tsx`: the worlds; `scene/props.tsx`: shared trees, lamps, domes and birds.
   - `scene/Couple.tsx`: the walking couple.
-  - `IntroFacades.tsx`: the illustrated opening buildings.
+  - `IntroFacades.tsx`, `IntroFacades2.tsx`: the illustrated opening buildings (the newer worlds' also serve as their no-WebGL picture).
   - `PalaceIntro.tsx`: the opening animation.
   - `PalaceSections.tsx` and `PalaceInvitation.tsx`: the invitation page.
   - `shots.ts`: camera poses per section, per world.
   - `textures.ts`, `templeTextures.ts`, `cathedralTextures.ts`, `parkTextures.ts`: the painted textures.
-- **Registration:** `lib/templates.ts` (`pageLayout` `palace` / `temple3d` / `cathedral3d` / `park3d`, `price: 999`, `listPrice: 1499`, `badge: "premium"`).
+- **Registration:** `lib/templates.ts`: `badge: "premium"` and a `pageLayout` from `PALACE_LAYOUTS` (layout → world). A new world is added there, in `shots.ts` and in `PalaceScene.tsx`.
 - **Text:** `messages/en.json` and `messages/ta.json`, under `invite.palace` (with world overrides in `invite.palace.worlds.<world>`) and `templates.<id>`.
 
 ## Before launch

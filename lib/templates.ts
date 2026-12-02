@@ -202,8 +202,6 @@ export const TEMPLATES: TemplateConfig[] = [
   },
   {
     id: "kalyana-mandapam-3d",
-    // Not offered yet: finishing touches and gallery thumbnails pending.
-    hidden: true,
     addedAt: "2026-12-02",
     category: "wedding",
     defaultAccent: "#D4A017",
@@ -218,8 +216,6 @@ export const TEMPLATES: TemplateConfig[] = [
   },
   {
     id: "kerala-backwaters-3d",
-    // Not offered yet: finishing touches and gallery thumbnails pending.
-    hidden: true,
     addedAt: "2026-12-02",
     category: "wedding",
     defaultAccent: "#E0B04A",
@@ -234,8 +230,6 @@ export const TEMPLATES: TemplateConfig[] = [
   },
   {
     id: "seaside-sunset-3d",
-    // Not offered yet: finishing touches and gallery thumbnails pending.
-    hidden: true,
     addedAt: "2026-12-02",
     category: "wedding",
     defaultAccent: "#E8957A",
@@ -249,8 +243,6 @@ export const TEMPLATES: TemplateConfig[] = [
   },
   {
     id: "mughal-garden-3d",
-    // Not offered yet: finishing touches and gallery thumbnails pending.
-    hidden: true,
     addedAt: "2026-12-02",
     category: "wedding",
     defaultAccent: "#D9B45A",

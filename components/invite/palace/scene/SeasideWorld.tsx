@@ -35,6 +35,7 @@ function useSeasideMaterials(size: number) {
       wet: new THREE.MeshStandardMaterial({ color: "#9A7A5A", roughness: 0.3, metalness: 0.2, transparent: true, opacity: 0.55 }),
       foam: new THREE.MeshBasicMaterial({ color: "#FFF4EA", transparent: true, opacity: 0.6, depthWrite: false }),
       white: new THREE.MeshStandardMaterial({ color: "#F6F0E8", roughness: 0.5 }),
+      curtain: new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.8, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }),
       fabric: new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.8, transparent: true, opacity: 0.72, side: THREE.DoubleSide, emissive: "#3A2A2A", emissiveIntensity: 0.25 }),
       drift: new THREE.MeshStandardMaterial({ color: "#9A8A74", roughness: 0.9 }),
       bamboo: new THREE.MeshStandardMaterial({ color: "#8A6A3A", roughness: 0.8 }),
@@ -61,7 +62,7 @@ function SeasideArchitecture({ mats, budget, still, flames, doorL, doorR, addLig
       new THREE.Vector3(0.9, 3.45, 0),
       new THREE.Vector3(1.8, 3.95, 0),
     ]);
-    return new THREE.TubeGeometry(curve, 30, 0.16, 8, false);
+    return new THREE.TubeGeometry(curve, 40, 0.07, 6, false);
   }, []);
   const dense = budget.lights > 0;
 
@@ -170,17 +171,17 @@ function SeasideArchitecture({ mats, budget, still, flames, doorL, doorR, addLig
         <boxGeometry args={[5.2, 0.16, 0.2]} />
       </mesh>
       <group ref={doorL} position={[-2, 0, 0.05]}>
-        <mesh material={sm.fabric} position={[1, 1.75, 0]}>
+        <mesh material={sm.curtain} position={[1, 1.75, 0]}>
           <planeGeometry args={[2, 3.5, 1, 1]} />
         </mesh>
       </group>
       <group ref={doorR} position={[2, 0, 0.05]} scale={[-1, 1, 1]}>
-        <mesh material={sm.fabric} position={[1, 1.75, 0]}>
+        <mesh material={sm.curtain} position={[1, 1.75, 0]}>
           <planeGeometry args={[2, 3.5, 1, 1]} />
         </mesh>
       </group>
       {[-2.5, 2.5].map((x) => (
-        <mesh key={x} material={sm.fabric} position={[x, 1.8, 0.1]} rotation={[0, 0, x > 0 ? -0.05 : 0.05]}>
+        <mesh key={x} material={sm.curtain} position={[x, 1.8, 0.1]} rotation={[0, 0, x > 0 ? -0.05 : 0.05]}>
           <planeGeometry args={[0.7, 3.6]} />
         </mesh>
       ))}
@@ -233,7 +234,7 @@ function SeasideArchitecture({ mats, budget, still, flames, doorL, doorR, addLig
       ))}
       <mesh geometry={arch} material={sm.drift} position={[0, 2.2, ARCH_Z - 0.11]} />
       {/* A fabric swag across the top and a drape down each side */}
-      <mesh geometry={swag} material={sm.fabric} scale={[1, 1, 0.35]} position={[0, 0, ARCH_Z + 0.2]} />
+      <mesh geometry={swag} material={sm.fabric} position={[0, 0, ARCH_Z + 0.2]} />
       <group ref={drapes} position={[0, 0, ARCH_Z + 0.22]}>
         {[-1, 1].map((s) => (
           <group key={s} position={[s * 1.75, 3.9, 0]}>
