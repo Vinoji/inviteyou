@@ -1,5 +1,6 @@
 "use client";
 
+import { eventDates } from "@/lib/eventDates";
 import { isGroomFirst } from "@/lib/couple";
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
@@ -109,10 +110,10 @@ export default function PalaceInvitation({
   const monogram = resolveMonogram(firstName, secondName, data.monogram, false);
   const eventBLabel = category.eventBLabel || tView("defaultReception");
   const events: (PalaceEvent & { venue: InvitationData["ceremonyVenue"] })[] = [
-    { key: "a", label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue },
-    { key: "b", label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue },
+    { key: "a", label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
+    { key: "b", label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b },
   ].filter((e) => e.time || e.venue?.name);
-  const calendarEvents = events.map(({ label, time, venue }) => ({ label, time, venue }));
+  const calendarEvents = events.map(({ label, time, venue, date }) => ({ label, time, venue, date }));
   const hasTravel =
     Boolean(travel.city) ||
     travel.airports.length > 0 ||

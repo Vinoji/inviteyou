@@ -44,6 +44,8 @@ export default function EventFields({
   onInclude,
   name,
   onName,
+  date,
+  onDate,
 }: {
   title: string;
   time: string;
@@ -59,6 +61,9 @@ export default function EventFields({
   /** The couple's own name for this function ("" = the title above). */
   name?: string;
   onName?: (v: string) => void;
+  /** This function's own day (the second function only); "" = the occasion's. */
+  date?: string;
+  onDate?: (v: string) => void;
 }) {
   const t = useTranslations("editor");
   const range = parseRange(time);
@@ -87,6 +92,25 @@ export default function EventFields({
               onChange={(e) => onName(e.target.value)}
               placeholder={title}
             />
+          </Field>
+        )}
+        {onDate && (
+          <Field label={t("eventDateLabel")}>
+            <input type="date" className={inputClass} value={date ?? ""} onChange={(e) => onDate(e.target.value)} />
+            <span className="mt-1 block text-xs text-neutral-500 dark:text-neutral-400">{t("eventDateHint")}</span>
+            {date && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  // Inside the <label>: keep the click from opening the date picker.
+                  e.preventDefault();
+                  onDate("");
+                }}
+                className="mt-1 text-xs font-semibold text-[#b0791f] underline underline-offset-2 dark:text-[#ffd35c]"
+              >
+                {t("eventDateClear")}
+              </button>
+            )}
           </Field>
         )}
         <Field label={t("timeLabel")}>

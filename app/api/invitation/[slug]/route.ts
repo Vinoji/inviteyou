@@ -1,5 +1,6 @@
 import { sanitizeCardWording } from "@/lib/cardWording";
 import { sanitizeWording } from "@/lib/wording";
+import { sanitizeEventDate } from "@/lib/eventDates";
 import { NextRequest, NextResponse } from "next/server";
 import { requireEditToken } from "@/lib/ownerAuth";
 import { expiresAt, isExpired } from "@/lib/expiry";
@@ -99,6 +100,7 @@ export async function PUT(
     nameOrder,
     eventALabel,
     eventBLabel,
+    receptionDate,
     eventsKicker,
     eventsTitle,
     eventsTitleHidden,
@@ -165,6 +167,7 @@ export async function PUT(
       monogram: sanitizeMonogram(monogram),
       ...(sanitizeNameSize(nameSize) !== undefined ? { nameSize: sanitizeNameSize(nameSize) } : {}),
       ...(sanitizeNameOrder(nameOrder) ? { nameOrder: sanitizeNameOrder(nameOrder) } : {}),
+      ...(sanitizeEventDate(receptionDate) !== undefined ? { receptionDate: sanitizeEventDate(receptionDate) } : {}),
       ...(sanitizeLabel(eventALabel) !== undefined ? { eventALabel: sanitizeLabel(eventALabel) } : {}),
       ...(sanitizeLabel(eventBLabel) !== undefined ? { eventBLabel: sanitizeLabel(eventBLabel) } : {}),
       ...(sanitizeLabel(eventsKicker) !== undefined ? { eventsKicker: sanitizeLabel(eventsKicker) } : {}),

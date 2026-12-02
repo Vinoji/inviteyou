@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { eventDates } from "@/lib/eventDates";
 import { orderedNames } from "@/lib/couple";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
@@ -59,14 +60,20 @@ export default async function InvitationCardPage({
   const inviteUrl = `${proto}://${host}/invite/${slug}`;
 
   const day = parseIsoDate(data.weddingDate);
+  // Each function's own day in front of its time, when they're on different days.
+  const own = eventDates(data);
+  const when = (time: string, iso?: string) => {
+    const d = iso ? parseIsoDate(iso) : null;
+    return [d ? format.dateTime(d, { weekday: "short", day: "numeric", month: "short" }) : "", time].filter(Boolean).join(" · ");
+  };
   const message = buildWhatsAppMessage(tWhatsApp, {
     kind: "invite",
     title,
     date: day ? format.dateTime(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "",
     events: [
-      { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue?.name ?? "" },
+      { label: category.eventALabel, time: when(data.ceremonyTime, own.a), venue: data.ceremonyVenue?.name ?? "" },
       ...(category.eventBLabel
-        ? [{ label: category.eventBLabel, time: data.receptionTime, venue: data.receptionVenue?.name ?? "" }]
+        ? [{ label: category.eventBLabel, time: when(data.receptionTime, own.b), venue: data.receptionVenue?.name ?? "" }]
         : []),
     ],
     url: inviteUrl,

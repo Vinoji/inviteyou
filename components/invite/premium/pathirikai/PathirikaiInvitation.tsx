@@ -1,4 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { eventDates } from "@/lib/eventDates";
+import { useWhen } from "@/components/invite/useWhen";
 import { isGroomFirst } from "@/lib/couple";
 import { useFormatter, useTranslations } from "next-intl";
 import { MapPin } from "lucide-react";
@@ -74,8 +76,8 @@ export default function PathirikaiInvitation({
   const hasFamily = sections.family && brideFamily.length + groomFamily.length > 0;
   const eventBLabel = category.eventBLabel || tView("defaultReception");
   const events = [
-    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue },
-    { label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue },
+    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
+    { label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b },
   ];
   const shownEvents = events.filter((e) => e.time || e.venue?.name);
   const photos = data.photos ?? [];
@@ -236,6 +238,7 @@ export default function PathirikaiInvitation({
                     key={i}
                     label={e.label}
                     time={e.time}
+                    date={e.date}
                     venue={e.venue}
                     directions={t("directions")}
                     lampSlot={artSrc(id, "lamp") ? <ArtImage templateId={id} slot="lamp" className={s.lampArt} /> : null}
@@ -446,17 +449,21 @@ function Heading({ kicker, title }: { kicker: string; title: string }) {
 function EventInsert({
   label,
   time,
+  date,
   venue,
   directions,
   lampSlot,
 }: {
   label: string;
   time: string;
+  /** Its own day, when the two functions are on different days. */
+  date?: string;
   venue: VenueInfo;
   directions: string;
   lampSlot: ReactNode;
 }) {
   const href = directionsUrl(venue);
+  const when = useWhen();
   return (
     <article className={`${s.insert} ${m.paper} ${m.lifted}`}>
       {lampSlot && (
@@ -467,7 +474,7 @@ function EventInsert({
       <h3 className={m.foil} lang={scriptLang(label)}>
         {label}
       </h3>
-      {time && <p className={s.insertTime}>{time}</p>}
+      {(time || date) && <p className={s.insertTime}>{when(time, date)}</p>}
       {venue?.name && <p className={s.insertVenue}>{venue.name}</p>}
       {venue?.address && <p className={s.insertAddress}>{venue.address}</p>}
       {href && venue?.name && (

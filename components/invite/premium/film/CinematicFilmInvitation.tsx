@@ -194,6 +194,7 @@ export default function CinematicFilmInvitation(props: PremiumProps) {
             <div className={s.tickets}>
               {events.shown.map((e, i) => {
                 const href = directionsUrl(e.venue);
+                const showDay = (e.date ? parseIsoDate(e.date) : null) ?? day;
                 return (
                   <Reveal key={i} delay={i * 0.12} className={s.ticket}>
                     <div className={s.ticketMain}>
@@ -201,10 +202,10 @@ export default function CinematicFilmInvitation(props: PremiumProps) {
                         {e.label}
                       </p>
                       <div className={s.ticketRow}>
-                        {day && (
+                        {showDay && (
                           <span>
                             <small>{t("date")}</small>
-                            {format.dateTime(day, { day: "numeric", month: "short" })}
+                            {format.dateTime(showDay, { day: "numeric", month: "short" })}
                           </span>
                         )}
                         {e.time && (

@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
+import { eventDates } from "@/lib/eventDates";
+import { useWhen } from "@/components/invite/useWhen";
 import { isGroomFirst } from "@/lib/couple";
 import { useFormatter, useTranslations } from "next-intl";
 import { Scissors } from "lucide-react";
@@ -67,10 +69,11 @@ export default function EditorialInvitation({
   const groomFamily = getFamily(data, "groom");
   const eventBLabel = category.eventBLabel || tView("defaultReception");
   const events = [
-    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue },
-    { label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue },
+    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
+    { label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b },
   ];
   const agenda = events.filter((e) => e.time || e.venue?.name);
+  const when = useWhen();
   const storyParas = (data.story ?? "").split(/\n{2,}/).filter(Boolean);
   // The pull quote is the story's first sentence.
   const pullQuote = storyParas[0]?.match(/^.{20,160}?[.!?।](\s|$)/)?.[0].trim() ?? "";
@@ -255,7 +258,7 @@ export default function EditorialInvitation({
                   const href = directionsUrl(e.venue);
                   return (
                     <div key={i} className={s.agendaRow}>
-                      <p className={s.agendaTime}>{e.time || "—"}</p>
+                      <p className={s.agendaTime}>{when(e.time, e.date) || "—"}</p>
                       <div>
                         <p className={s.agendaEvent} lang={scriptLang(e.label)}>
                           {e.label}

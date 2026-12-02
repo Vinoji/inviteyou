@@ -4,6 +4,7 @@
 // NextIntlClientProvider set to the invitation's content language, and only
 // client components read that nested provider (server components would use
 // the page's UI language instead).
+import { eventDates } from "@/lib/eventDates";
 import { useTranslations } from "next-intl";
 import { getFamily } from "@/lib/family";
 import {
@@ -253,6 +254,8 @@ function InvitationBody({
                 ceremonyVenue={data.ceremonyVenue}
                 receptionTime={data.receptionTime}
                 receptionVenue={data.receptionVenue}
+                ceremonyDate={eventDates(data).a}
+                receptionDate={eventDates(data).b}
                 accentColor={data.accentColor}
                 fontPairing={data.fontPairing}
                 templateId={data.templateId}
@@ -264,9 +267,9 @@ function InvitationBody({
                   title={occasionTitle}
                   date={data.weddingDate}
                   events={[
-                    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue },
+                    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
                     ...(category.eventBLabel
-                      ? [{ label: category.eventBLabel, time: data.receptionTime, venue: data.receptionVenue }]
+                      ? [{ label: category.eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b }]
                       : []),
                   ]}
                 />

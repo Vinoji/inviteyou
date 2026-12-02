@@ -1,5 +1,6 @@
 "use client";
 
+import { useWhen } from "../useWhen";
 import { useEffect, useRef, useState } from "react";
 import { motion, useTransform } from "framer-motion";
 import { useFormatter, useTranslations } from "next-intl";
@@ -256,6 +257,8 @@ export interface GardenEvent {
   label: string;
   time: string;
   venue: VenueInfo;
+  /** Its own day, when the two functions are on different days (lib/eventDates). */
+  date?: string;
 }
 
 /** A wooden sign hanging from two ropes, swinging into place. */
@@ -295,6 +298,7 @@ export function GardenDay({
   const tCommon = useTranslations("common");
   const format = useFormatter();
   const reduceMotion = useSafeReducedMotion();
+  const when = useWhen();
   const date = parseDate(weddingDate);
   const shown = events.filter((e) => e.time || e.venue?.name);
   if (shown.length === 0 && !date) return null;
@@ -344,7 +348,7 @@ export function GardenDay({
               viewport={{ once: true, amount: 0.5 }}
               transition={{ duration: 0.7, ease: "easeOut" }}
             >
-              <div className={g.stoneTime}>{e.time || "—"}</div>
+              <div className={g.stoneTime}>{when(e.time, e.date) || "—"}</div>
               <h3>{e.label}</h3>
               {e.venue?.name && <div className={g.stoneVenue}>{e.venue.name}</div>}
               {e.venue?.address && <p>{e.venue.address}</p>}

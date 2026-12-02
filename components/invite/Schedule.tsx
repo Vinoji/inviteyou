@@ -5,10 +5,12 @@ import { getThemeClasses } from "./theme";
 import SectionDivider from "./SectionDivider";
 import type { VenueInfo } from "@/lib/types";
 import { directionsUrl } from "@/lib/maps";
+import { useWhen } from "./useWhen";
 
 function EventCard({
   title,
   time,
+  date,
   venue,
   accentColor,
   fontPairing,
@@ -16,6 +18,8 @@ function EventCard({
 }: {
   title: string;
   time: string;
+  /** Its own day, when the two functions are on different days. */
+  date?: string;
   venue: VenueInfo;
   accentColor: string;
   fontPairing: string;
@@ -24,6 +28,7 @@ function EventCard({
   const t = useTranslations("invite.schedule");
   const font = getFontPairing(fontPairing);
   const theme = getThemeClasses(templateId);
+  const when = useWhen();
   if (!time && !venue?.name) return null;
 
   return (
@@ -37,13 +42,13 @@ function EventCard({
       >
         {title}
       </h3>
-      {time && (
+      {(time || date) && (
         <p
           className="mt-2 flex items-center gap-1.5 text-base font-medium text-neutral-800"
           style={{ fontFamily: font.bodyVar }}
         >
           <Clock size={15} className="shrink-0 opacity-60" aria-hidden />
-          {time}
+          {when(time, date)}
         </p>
       )}
       {venue?.name && (
@@ -75,6 +80,8 @@ export default function Schedule({
   ceremonyVenue,
   receptionTime,
   receptionVenue,
+  ceremonyDate,
+  receptionDate,
   accentColor,
   fontPairing,
   templateId,
@@ -86,6 +93,9 @@ export default function Schedule({
   ceremonyVenue: VenueInfo;
   receptionTime: string;
   receptionVenue: VenueInfo;
+  /** Each function's own day, when they're on different days (lib/eventDates). */
+  ceremonyDate?: string;
+  receptionDate?: string;
   accentColor: string;
   fontPairing: string;
   templateId: string;
@@ -116,6 +126,7 @@ export default function Schedule({
         <EventCard
           title={eventALabel ?? t("defaultEventA")}
           time={ceremonyTime}
+          date={ceremonyDate}
           venue={ceremonyVenue}
           accentColor={accentColor}
           fontPairing={fontPairing}
@@ -124,6 +135,7 @@ export default function Schedule({
         <EventCard
           title={eventBLabel ?? t("defaultEventB")}
           time={receptionTime}
+          date={receptionDate}
           venue={receptionVenue}
           accentColor={accentColor}
           fontPairing={fontPairing}

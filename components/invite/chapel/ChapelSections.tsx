@@ -1,5 +1,6 @@
 "use client";
 
+import { useWhen } from "../useWhen";
 import { Fragment, useEffect, useId, useState } from "react";
 import { motion } from "framer-motion";
 import { useFormatter, useTranslations } from "next-intl";
@@ -278,6 +279,8 @@ export interface ChapelEvent {
   label: string;
   time: string;
   venue: VenueInfo;
+  /** Its own day, when the two functions are on different days (lib/eventDates). */
+  date?: string;
 }
 
 export function ServicePage({
@@ -289,6 +292,7 @@ export function ServicePage({
   children?: React.ReactNode;
 }) {
   const t = useTranslations("invite.chapel.day");
+  const when = useWhen();
   const shown = events.filter((e) => e.time || e.venue?.name);
 
   return (
@@ -299,7 +303,7 @@ export function ServicePage({
           <li key={e.key}>
             <div className={c.serviceNo}>{["I", "II", "III"][i]}</div>
             <div className={c.serviceBody}>
-              <div className={c.serviceTime}>{e.time || "—"}</div>
+              <div className={c.serviceTime}>{when(e.time, e.date) || "—"}</div>
               <h3>{e.label}</h3>
               {e.venue?.name && <div className={c.serviceVenue}>{e.venue.name}</div>}
               {e.venue?.address && <p>{e.venue.address}</p>}

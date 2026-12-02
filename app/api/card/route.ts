@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { sanitizeEventDate } from "@/lib/eventDates";
 import { TEMPLATE_IDS, getTemplateConfig } from "@/lib/templates";
 import { getCategoryConfig } from "@/lib/categories";
 import { renderCardImage } from "@/lib/cardImage";
@@ -59,6 +60,7 @@ export async function POST(req: NextRequest) {
     ceremonyVenue: sanitizeVenue(body?.ceremonyVenue),
     receptionTime: String(body?.receptionTime ?? "").slice(0, 60),
     receptionVenue: sanitizeVenue(body?.receptionVenue),
+    ...(sanitizeEventDate(body?.receptionDate) ? { receptionDate: sanitizeEventDate(body?.receptionDate) } : {}),
     groomParents: sanitizeParentsLine(body?.groomParents),
     brideParents: sanitizeParentsLine(body?.brideParents),
     ...(Array.isArray(body?.brideFamily) ? { brideFamily: sanitizeFamily(body.brideFamily) } : {}),

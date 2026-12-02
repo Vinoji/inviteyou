@@ -11,6 +11,8 @@ import ThingsToKnow from "../../ThingsToKnow";
 import BlessingsWall from "../../BlessingsWall";
 import ArtImage from "../ArtImage";
 import { parseDate, type PremiumProps } from "../types";
+import { eventDates } from "@/lib/eventDates";
+import { useWhen } from "@/components/invite/useWhen";
 import Reveal from "./Reveal";
 import c from "./cinema.module.css";
 
@@ -27,15 +29,18 @@ export interface EventRow {
   label: string;
   time: string;
   venue: VenueInfo;
+  /** Its own day, when the two functions are on different days (lib/eventDates). */
+  date?: string;
 }
 
 /** The two events of an occasion, as the page shows them. */
 export function useEvents({ data, category }: Pick<PremiumProps, "data" | "category">) {
   const tView = useTranslations("invite.view");
   const eventBLabel = category.eventBLabel || (category.id === "wedding" ? tView("defaultReception") : "");
+  const own = eventDates(data);
   const all: EventRow[] = [
-    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue },
-    ...(eventBLabel ? [{ label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue }] : []),
+    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: own.a },
+    ...(eventBLabel ? [{ label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: own.b }] : []),
   ];
   return { all, shown: all.filter((e) => e.time || e.venue?.name) };
 }
@@ -110,6 +115,7 @@ export function EventCards({
   events: { all: EventRow[]; shown: EventRow[] };
 }) {
   const t = useTranslations("premium.cinema");
+  const when = useWhen();
   return (
     <>
       <div className={s.cards}>
@@ -120,7 +126,7 @@ export function EventCards({
               <p className={s.cardLabel} lang={scriptLang(e.label)}>
                 {e.label}
               </p>
-              {e.time && <p className={s.cardTime}>{e.time}</p>}
+              {(e.time || e.date) && <p className={s.cardTime}>{when(e.time, e.date)}</p>}
               {e.venue?.name && <p className={s.cardVenue}>{e.venue.name}</p>}
               {e.venue?.address && <p className={s.cardAddress}>{e.venue.address}</p>}
               {href && e.venue?.name && (

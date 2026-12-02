@@ -40,7 +40,8 @@ export default function AddToCalendar({
   title: string;
   /** ISO date of the occasion. */
   date: string;
-  events: { label: string; time: string; venue: VenueInfo }[];
+  /** `date`: the function's own day, when it isn't the occasion's (lib/eventDates). */
+  events: { label: string; time: string; venue: VenueInfo; date?: string }[];
   variant?: "default" | "royal";
   /** A premium layout's own styling, over the variant's. */
   classes?: Partial<(typeof CLASSES)["default"]>;
@@ -56,7 +57,7 @@ export default function AddToCalendar({
     const url = `${window.location.origin}/invite/${slug}`;
     return list.map((e) => ({
       title: e.label ? `${e.label} · ${title}` : title,
-      date,
+      date: "date" in e && e.date ? e.date : date,
       time: e.time,
       location: [e.venue?.name, e.venue?.address].filter(Boolean).join(", "),
       details: t("details", { title, url }),

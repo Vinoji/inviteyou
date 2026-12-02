@@ -323,6 +323,8 @@ export interface PalaceEvent {
   label: string;
   time: string;
   venue?: VenueInfo;
+  /** Its own day, when the two functions are on different days (lib/eventDates). */
+  date?: string;
 }
 
 export function Events({
@@ -361,7 +363,11 @@ export function Events({
               <dl>
                 <div>
                   <dt>{t("date")}</dt>
-                  <dd>{dateText}</dd>
+                  <dd>
+                    {e.date && parseDate(e.date)
+                      ? format.dateTime(parseDate(e.date)!, { weekday: "short", day: "numeric", month: "long", year: "numeric" })
+                      : dateText}
+                  </dd>
                 </div>
                 <div>
                   <dt>{t("time")}</dt>

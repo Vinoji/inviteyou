@@ -157,6 +157,8 @@ export function RoyalEvents({
   ceremonyVenue,
   receptionTime,
   receptionVenue,
+  ceremonyDate,
+  receptionDate,
   eventALabel,
   eventBLabel,
   occasion = "wedding",
@@ -168,6 +170,9 @@ export function RoyalEvents({
   ceremonyVenue: VenueInfo;
   receptionTime: string;
   receptionVenue: VenueInfo;
+  /** Each function's own day, when they're on different days (lib/eventDates). */
+  ceremonyDate?: string;
+  receptionDate?: string;
   eventALabel: string;
   /** "" when the occasion has only one event. */
   eventBLabel: string;
@@ -181,8 +186,8 @@ export function RoyalEvents({
   const date = parseDate(weddingDate);
 
   const events = [
-    { key: "a", label: eventALabel, time: ceremonyTime, venue: ceremonyVenue },
-    { key: "b", label: eventBLabel, time: receptionTime, venue: receptionVenue },
+    { key: "a", label: eventALabel, time: ceremonyTime, venue: ceremonyVenue, own: ceremonyDate },
+    { key: "b", label: eventBLabel, time: receptionTime, venue: receptionVenue, own: receptionDate },
   ].filter((e) => e.label && (e.time || e.venue?.name));
   if (events.length === 0) return null;
 
@@ -206,19 +211,22 @@ export function RoyalEvents({
         </div>
       )}
       <EventRows
-        rows={events.map(({ key, label, time }) => ({
-          key,
-          label,
-          time,
-          icon: key === "a" ? ("ceremony" as const) : ("reception" as const),
-          date: date
-            ? {
-                day: format.dateTime(date, { day: "numeric" }),
-                month: format.dateTime(date, { month: "short" }),
-                weekday: format.dateTime(date, { weekday: "long" }),
-              }
-            : null,
-        }))}
+        rows={events.map(({ key, label, time, own }) => {
+          const day = (own ? parseDate(own) : null) ?? date;
+          return {
+            key,
+            label,
+            time,
+            icon: key === "a" ? ("ceremony" as const) : ("reception" as const),
+            date: day
+              ? {
+                  day: format.dateTime(day, { day: "numeric" }),
+                  month: format.dateTime(day, { month: "short" }),
+                  weekday: format.dateTime(day, { weekday: "long" }),
+                }
+              : null,
+          };
+        })}
       />
       {venues.map((v) => (
         <VenueCard

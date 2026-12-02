@@ -1811,6 +1811,8 @@ export default function Editor({
                       mapSearch={mapSearchFor("receptionVenue")}
                       name={data.eventBLabel}
                       onName={(v) => update("eventBLabel", v)}
+                      date={data.receptionDate}
+                      onDate={(v) => update("receptionDate", v)}
                       included={eventIncluded("b")}
                       onInclude={(on) => includeEvent("b", on)}
                     />

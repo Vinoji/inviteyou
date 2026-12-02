@@ -1,5 +1,6 @@
 import { sanitizeCardWording } from "@/lib/cardWording";
 import { sanitizeWording } from "@/lib/wording";
+import { sanitizeEventDate } from "@/lib/eventDates";
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { TEMPLATE_IDS, getTemplateConfig } from "@/lib/templates";
@@ -74,6 +75,7 @@ export async function POST(req: NextRequest) {
     nameOrder,
     eventALabel,
     eventBLabel,
+    receptionDate,
     eventsKicker,
     eventsTitle,
     eventsTitleHidden,
@@ -165,6 +167,7 @@ export async function POST(req: NextRequest) {
     monogram: sanitizeMonogram(monogram),
     ...(sanitizeNameSize(nameSize) !== undefined ? { nameSize: sanitizeNameSize(nameSize) } : {}),
       ...(sanitizeNameOrder(nameOrder) ? { nameOrder: sanitizeNameOrder(nameOrder) } : {}),
+    ...(sanitizeEventDate(receptionDate) !== undefined ? { receptionDate: sanitizeEventDate(receptionDate) } : {}),
     ...(sanitizeLabel(eventALabel) !== undefined ? { eventALabel: sanitizeLabel(eventALabel) } : {}),
     ...(sanitizeLabel(eventBLabel) !== undefined ? { eventBLabel: sanitizeLabel(eventBLabel) } : {}),
     ...(sanitizeLabel(eventsKicker) !== undefined ? { eventsKicker: sanitizeLabel(eventsKicker) } : {}),

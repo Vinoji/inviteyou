@@ -182,6 +182,10 @@ export interface InvitationData {
   /** Whose name is shown first (lib/couple.ts); missing = the design's own
    * order (bride first, except designs that put the groom first). */
   nameOrder?: NameOrder;
+  /** The second function's own day when it isn't the occasion's (a
+   * reception three days after the wedding); "" = the same day
+   * (lib/eventDates.ts). */
+  receptionDate?: string;
   /** Their own names for the two functions ("Muhurtham", "Reception"…);
    * empty = the occasion's own (see withEventLabels). */
   eventALabel?: string;

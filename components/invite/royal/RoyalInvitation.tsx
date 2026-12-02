@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { eventDates } from "@/lib/eventDates";
 import { isGroomFirst } from "@/lib/couple";
 import { getFamily } from "@/lib/family";
 import { useTranslations } from "next-intl";
@@ -91,8 +92,8 @@ export default function RoyalInvitation({
   // occasions only when their category names one.
   const eventBLabel = category.eventBLabel || (category.id === "wedding" ? tView("defaultReception") : "");
   const events = [
-    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue },
-    ...(eventBLabel ? [{ label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue }] : []),
+    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
+    ...(eventBLabel ? [{ label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b }] : []),
   ];
 
   const theme = getMotionTheme(data.templateId);
@@ -204,6 +205,8 @@ export default function RoyalInvitation({
             ceremonyVenue={data.ceremonyVenue}
             receptionTime={data.receptionTime}
             receptionVenue={data.receptionVenue}
+            ceremonyDate={eventDates(data).a}
+            receptionDate={eventDates(data).b}
             eventALabel={category.eventALabel}
             eventBLabel={eventBLabel}
             occasion={category.id}

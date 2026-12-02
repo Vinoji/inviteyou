@@ -1,5 +1,6 @@
 "use client";
 
+import { eventDates } from "@/lib/eventDates";
 import { isGroomFirst } from "@/lib/couple";
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
@@ -91,8 +92,8 @@ export default function ChapelInvitation({
   const groomFamily = getFamily(data, "groom");
   const eventBLabel = category.eventBLabel || tView("defaultReception");
   const events = [
-    { key: "a", label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue },
-    { key: "b", label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue },
+    { key: "a", label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
+    { key: "b", label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b },
   ];
   const hasTravel =
     Boolean(travel.city) ||
@@ -151,7 +152,7 @@ export default function ChapelInvitation({
             slug={slug}
             title={occasionTitle}
             date={data.weddingDate}
-            events={events.map(({ label, time, venue }) => ({ label, time, venue }))}
+            events={events.map(({ label, time, venue, date }) => ({ label, time, venue, date }))}
           />
         </ServicePage>
       ),

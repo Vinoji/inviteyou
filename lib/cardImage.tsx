@@ -1,4 +1,5 @@
 import "server-only";
+import { eventDates } from "@/lib/eventDates";
 import { ImageResponse } from "next/og";
 import QRCode from "qrcode";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -87,11 +88,17 @@ export async function renderCardImage({
   const day = parseIsoDate(data.weddingDate);
   const date = day ? format.dateTime(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "";
 
+  // Each function's own day in front of its time, when they're on different days.
+  const own = eventDates(data);
+  const when = (time: string, iso?: string) => {
+    const d = iso ? parseIsoDate(iso) : null;
+    return [d ? format.dateTime(d, { weekday: "short", day: "numeric", month: "short" }) : "", time].filter(Boolean).join(" · ");
+  };
   const events = [
-    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue },
+    { label: category.eventALabel, time: when(data.ceremonyTime, own.a), venue: data.ceremonyVenue },
     {
       label: category.eventBLabel || (template.category === "wedding" ? tView("defaultReception") : ""),
-      time: data.receptionTime,
+      time: when(data.receptionTime, own.b),
       venue: data.receptionVenue,
     },
   ].filter((e) => e.label && (e.time || e.venue?.name));
