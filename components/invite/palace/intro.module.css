@@ -943,6 +943,9 @@
 .root[data-world="seaside"] {
   background: linear-gradient(180deg, #2a2450 0%, #8a4a7a 34%, #f2a07a 60%, #ffd2a0 72%, #3a3a5a 100%);
 }
+.root[data-world="beach"] {
+  background: linear-gradient(180deg, #2e4a8a 0%, #a87aae 30%, #ff9e8a 52%, #ffe0a0 66%, #2a5a7a 100%);
+}
 .root[data-world="mughal"] {
   background:
     radial-gradient(2px 2px at 20% 18%, #fff 50%, transparent 51%),
@@ -954,7 +957,8 @@
 /* Flat-topped doorways */
 .root[data-world="mandapam"] .gate,
 .root[data-world="backwaters"] .gate,
-.root[data-world="seaside"] .gate {
+.root[data-world="seaside"] .gate,
+.root[data-world="beach"] .gate {
   outline: none;
   border-radius: 2px;
 }
@@ -963,7 +967,20 @@
 }
 /* Outdoors: no hall of arches beyond the gate */
 .root[data-world="backwaters"] .hall,
-.root[data-world="seaside"] .hall {
+.root[data-world="seaside"] .hall,
+.root[data-world="beach"] .hall {
+  display: none;
+}
+/* The beach mandap: blush sheer curtains in the rose ring, sun behind,
+   no lamps (string lights are drawn) */
+.root[data-world="beach"] .door {
+  background: repeating-linear-gradient(90deg, rgba(255, 236, 228, 0.8) 0 6px, rgba(255, 214, 204, 0.62) 6px 12px);
+  border: none;
+}
+.root[data-world="beach"] .light {
+  background: radial-gradient(80% 70% at 50% 80%, #fffbe6 0%, #ffd890 45%, #ff9e7a 100%);
+}
+.root[data-world="beach"] .lamp {
   display: none;
 }
 /* The beach arbor: sheer white curtains part instead of doors, and the

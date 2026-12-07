@@ -37,6 +37,8 @@ export type IntroId =
   | "backwatersGate"
   | "seasideArch"
   | "mughalGate"
+  // Beach Mandap 3D (same component): a flower-ring arch on the sand.
+  | "beachMandap"
   // Layout-style openings (components/invite/intros/LayoutIntros.tsx).
   | "gopuram"
   | "marigoldCurtain"
@@ -111,8 +113,9 @@ export interface TemplateConfig {
    * small "Made with InviteForYou" line) — no published link, RSVP or site.
    * Prices for everything else come from the tier in lib/pricing.ts. */
   free?: true;
-  /** Publishing price in ₹, overriding the tier price — only for special
-   * cases (e.g. a payment test). Leave out normally. */
+  /** Publishing price in ₹, overriding the tier price — for special cases
+   * (a payment test, or a design priced above its tier like Beach Mandap
+   * 3D). Leave out normally. */
   price?: number;
   /** "Was" price in ₹, shown struck through beside the price. Leave out to
    * use the default (LIST_PRICE_INR in lib/pricing.ts). */
@@ -137,6 +140,7 @@ export const PALACE_LAYOUTS = {
   backwaters3d: "backwaters",
   seaside3d: "seaside",
   mughal3d: "mughal",
+  beach3d: "beach",
 } as const;
 export type PalaceLayout = keyof typeof PALACE_LAYOUTS;
 
@@ -254,6 +258,23 @@ export const TEMPLATES: TemplateConfig[] = [
     eventNamesFrom: "nikah",
     seed: "kerala-muslim",
     badge: "premium",
+  },
+  // The top 3D design: a golden-hour beach mandap, 3D world with a painted
+  // 2D layer over it (BeachOverlay), at its own price.
+  {
+    id: "beach-mandap-3d",
+    addedAt: "2026-12-07",
+    category: "wedding",
+    defaultAccent: "#E8A33A",
+    defaultFont: "elegant-script",
+    cardGradient: "from-sky-900 via-rose-700 to-amber-300",
+    cardTextClass: "text-amber-50",
+    intro: "beachMandap",
+    pageLayout: "beach3d",
+    seed: "beach-boho",
+    badge: "premium",
+    price: 149,
+    listPrice: 999,
   },
   // ── Featured: its own page (components/invite/garden), first in the gallery ──
   {
@@ -1821,6 +1842,10 @@ export const EDITORS_PICKS = [
  * (ahead of the new-and-picks order below). */
 export const HOME_FIRST = ["madurai-meenakshi", "lilac-seal", "pastel-palace", "photo-story", "temple-photo-story", "pearl-curtain", "temple-journey", "living-temple"];
 
+/** The first cards of the Premium 3D group, in this order, ahead of newer
+ * 3D designs — these four have rendered preview cards. */
+export const PREMIUM_FIRST = ["royal-palace-3d", "sacred-temple-3d", "grand-cathedral-3d", "blossom-park-3d"];
+
 /** Designs listed at the end of the home page's list, in this order — the
  * printed-envelope cards and Cinematic Film, whose openings look alike in
  * a grid. */
@@ -1856,6 +1881,7 @@ export const INVITE_LINE: Record<string, { ns: string; key: string }> = {
   "kerala-backwaters-3d": { ns: "invite.palace.hero", key: "together" },
   "seaside-sunset-3d": { ns: "invite.palace.hero", key: "together" },
   "mughal-garden-3d": { ns: "invite.palace.hero", key: "together" },
+  "beach-mandap-3d": { ns: "invite.palace.hero", key: "together" },
 };
 
 /** Designs whose functions section has a kicker + title the couple can
@@ -1872,6 +1898,7 @@ export const EVENTS_HEADING: Record<string, { ns: string; kicker: string; title:
   "kerala-backwaters-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.backwaters.events", canHide: true },
   "seaside-sunset-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.seaside.events", canHide: true },
   "mughal-garden-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.mughal.events", canHide: true },
+  "beach-mandap-3d": { ns: "invite.palace.events", kicker: "eyebrow", title: "heading", titleNs: "invite.palace.worlds.beach.events", canHide: true },
   "temple-gopuram": { ns: "premium.pathirikai", kicker: "functionsKicker", title: "functions" },
   "birthday-balloon-party": { ns: "premium.party", kicker: "eventsKicker", title: "eventsTitle" },
   "anniversary-wine-roses": { ns: "premium.candlelight", kicker: "eventsKicker", title: "eventsTitle" },

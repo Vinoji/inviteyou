@@ -852,6 +852,19 @@
 .root[data-world="seaside"] .eventSeal {
   background: radial-gradient(circle at 35% 30%, #f8cdb8, #c05a4a);
 }
+.root[data-world="beach"] {
+  --pl-panel: rgba(34, 38, 74, 0.74);
+  background: #22264a;
+}
+.root[data-world="beach"] .eventCard,
+.root[data-world="beach"] .familyInner {
+  background:
+    radial-gradient(100% 60% at 50% 0%, rgba(255, 196, 120, 0.24), transparent 70%),
+    linear-gradient(180deg, rgba(70, 52, 96, 0.9), rgba(30, 40, 76, 0.94));
+}
+.root[data-world="beach"] .eventSeal {
+  background: radial-gradient(circle at 35% 30%, #ffd98a, #c8283c);
+}
 .root[data-world="mughal"] {
   --pl-panel: rgba(8, 26, 24, 0.8);
   background: #0a1a18;
@@ -864,4 +877,29 @@
 }
 .root[data-world="mughal"] .eventSeal {
   background: radial-gradient(circle at 35% 30%, #b4543a, #5a1a10);
+}
+
+/* Beach Mandap 3D's painted fallback: golden-hour sky, the beach running
+   edge to edge (the art draws past its frame), no dark floor */
+.root[data-world="beach"] .sky {
+  background:
+    radial-gradient(60% 40% at 50% 58%, rgba(255, 236, 190, 0.7), transparent 70%),
+    linear-gradient(180deg, #2e3a78 0%, #7a5a9a 24%, #e88a8a 42%, #ffc890 54%, #ffe0a8 62%, #d8b088 100%);
+}
+.root[data-world="beach"] .stars {
+  opacity: 0.3;
+}
+.root[data-world="beach"] .palaceSvg {
+  overflow: visible;
+}
+.root[data-world="beach"] .floorGlow {
+  display: none;
+}
+/* The painted couple walking up the runner (BeachOverlay.tsx) */
+.paintedCouple {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  aspect-ratio: 80 / 120;
+  filter: drop-shadow(0 6px 6px rgba(60, 30, 20, 0.35));
 }

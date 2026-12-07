@@ -65,6 +65,7 @@ const THEMES: Record<string, CardTheme> = {
   "kalyana-mandapam-3d": T(["#2a0a0e", "#6a1420"], "#2a0a0e", "#fff8ec", "#ecd2b8", "#d4a017", "#f2cf6b", "thoranam"),
   "kerala-backwaters-3d": T(["#0a2420", "#14453c"], "#0a2420", "#fbf6ea", "#d8e2d0", "#e0b04a", "#f4d88a", "kasavu"),
   "seaside-sunset-3d": T(["#1e1a3a", "#5a2e5a"], "#1e1a3a", "#fff8f2", "#e6d2d2", "#e8957a", "#f8cdb8", "waves"),
+  "beach-mandap-3d": T(["#22264a", "#6a3a62"], "#22264a", "#fff9f0", "#ecd8d0", "#e8a33a", "#ffd98a", "waves"),
   "mughal-garden-3d": T(["#0a1a18", "#173a32"], "#0a1a18", "#fbf7ee", "#d6dccf", "#d9b45a", "#f2da94", "moon"),
   "blossom-park-3d": T(["#2a2240", "#4a3460"], "#2a2240", "#fff8fa", "#e8d0dc", "#e8a0bf", "#f7d3e3", "leaves"),
   "grand-cathedral-3d": T(["#101a3a", "#2a2050"], "#101a3a", "#fbf8f1", "#c9cde3", "#c9a24a", "#ebd08a", "deco"),

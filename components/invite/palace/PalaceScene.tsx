@@ -15,6 +15,7 @@ import { mandapamWorld } from "./scene/MandapamWorld";
 import { backwatersWorld } from "./scene/BackwatersWorld";
 import { seasideWorld } from "./scene/SeasideWorld";
 import { mughalWorld } from "./scene/MughalWorld";
+import { beachWorld } from "./scene/BeachWorld";
 
 export type { Quality } from "./scene/kit";
 
@@ -27,6 +28,7 @@ const WORLDS: Record<WorldId, WorldDef> = {
   backwaters: backwatersWorld,
   seaside: seasideWorld,
   mughal: mughalWorld,
+  beach: beachWorld,
 };
 
 /** Normalised device coordinates of a tap on the scene. */

@@ -66,7 +66,7 @@ export interface ShotTrack {
 }
 
 /** Which 3D world a premium template walks through. */
-export type WorldId = "palace" | "temple" | "cathedral" | "park" | "mandapam" | "backwaters" | "seaside" | "mughal";
+export type WorldId = "palace" | "temple" | "cathedral" | "park" | "mandapam" | "backwaters" | "seaside" | "mughal" | "beach";
 
 type Overrides = Partial<Record<ShotId, Partial<Pose>>>;
 
@@ -166,6 +166,9 @@ WORLD_SHOTS.backwaters = sky(OUTDOOR_END, "#3A2E4E", { pos: [0, 2.4, 16], look: 
 WORLD_SHOTS.seaside = sky(OUTDOOR_END, "#5A3A62", { pos: [0, 2, 12], look: [0, 2.2, 0] }, { pos: [0, 4, 18], look: [0, 2.5, -40] });
 // Moonlit garden: deep teal-blue night.
 WORLD_SHOTS.mughal = sky(OUTDOOR_END, "#0E1E26", { pos: [0, 2.6, 22], look: [0, 5, 0] }, { pos: [0, 4, 30], look: [0, 6, 0] });
+
+// Golden hour on a beach mandap: rose-gold haze over the sea.
+WORLD_SHOTS.beach = sky(OUTDOOR_END, "#6A4A6E", { pos: [0, 2.1, 13], look: [0, 2.4, 0] }, { pos: [0, 5, 20], look: [0, 2.6, -42] });
 
 /** The poses for one world. */
 export function shotsFor(world: WorldId): Record<ShotId, Pose> {

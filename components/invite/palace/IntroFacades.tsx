@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import type { WorldId } from "./shots";
-import { Backwaters, Mandapam, Mughal, Seaside } from "./IntroFacades2";
+import { Backwaters, Beach, Mandapam, Mughal, Seaside } from "./IntroFacades2";
 
 /**
  * Illustrated fronts for the 3D templates' openings (PalaceIntro): an
@@ -32,6 +32,8 @@ export default function IntroFacade({ world, lit, className }: { world: WorldId;
         <Seaside {...props} />
       ) : world === "mughal" ? (
         <Mughal {...props} />
+      ) : world === "beach" ? (
+        <Beach {...props} />
       ) : (
         <Palace {...props} />
       )}

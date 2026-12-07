@@ -15,6 +15,9 @@ import TemplateGallery, { type GalleryTemplate } from "@/components/landing/Temp
 import Trending from "@/components/landing/Trending";
 import { trendingTemplateIds } from "@/lib/templates";
 import Pricing from "@/components/landing/Pricing";
+import AdSlot from "@/components/landing/AdSlot";
+import AdSenseScript from "@/components/landing/AdSenseScript";
+import { ADSENSE_CLIENT } from "@/lib/ads";
 import Hero from "@/components/landing/Hero";
 import paper from "@/components/landing/landing.module.css";
 import { KolamDivider, SideGarlands } from "@/components/site/festive";
@@ -33,6 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: { absolute: `${tSeo("homeTitle")} | InviteForYou` },
     description: tSeo("homeDescription"),
+    // AdSense's site check (lib/ads.ts)
+    ...(ADSENSE_CLIENT ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
     alternates: pageAlternates(locale, ""),
     // Social shares get their own line; the home keeps its drawn card
     // (app/[locale]/opengraph-image.tsx).
@@ -69,6 +74,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <main className={`flex-1 ${paper.paper}`}>
       <StructuredData locale={locale} />
+      <AdSenseScript />
       <Hero featured={featured} />
       <Proof stats={stats} />
 
@@ -92,12 +98,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
+      <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP} />
       <KolamDivider />
       <WhyDigital />
       <Features />
       <KolamDivider />
       <HowItWorks />
       <OccasionsGrid />
+      <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM} />
       <KolamDivider />
       <Reviews />
       <Examples />

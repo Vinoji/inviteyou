@@ -274,6 +274,124 @@ export function Seaside({ id, url, lit }: ArtProps) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Beach mandap at golden hour                                         */
+/* ------------------------------------------------------------------ */
+
+export function Beach({ id, url, lit }: ArtProps) {
+  const roses = ["#C8283C", "#F28C9A", "#FFFFFF", "#F8B4A0", "#E2475A"];
+  const rand = rng(31);
+  // The ring of roses round the doorway, fuller at the shoulders
+  const ring = Array.from({ length: 70 }, (_, i) => {
+    const a = -0.28 * Math.PI + (i / 69) * 1.56 * Math.PI;
+    const thick = 6 + 9 * Math.abs(Math.sin(a + 0.6));
+    const rr = 84 + (rand() - 0.5) * thick;
+    return { x: 200 + Math.cos(a) * rr, y: 432 - Math.sin(a) * rr, r: 4 + rand() * 4.5, c: roses[Math.floor(rand() * roses.length)] };
+  });
+  const leaves = Array.from({ length: 26 }, (_, i) => {
+    const a = -0.28 * Math.PI + (i / 25) * 1.56 * Math.PI;
+    const rr = 84 + (rand() - 0.5) * 18;
+    return leafPath(200 + Math.cos(a) * rr, 432 - Math.sin(a) * rr, -a + (rand() - 0.5), 12, 4);
+  });
+  // String lights swagging across the sky
+  const strands = [
+    { y: 250, sag: 40 },
+    { y: 300, sag: 30 },
+  ];
+  return (
+    <>
+      <defs>
+        <radialGradient id={id("sun")} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFFBE6" />
+          <stop offset="0.3" stopColor="#FFE2A0" />
+          <stop offset="0.7" stopColor="#FFB27A" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#FF9A7A" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={id("sea")} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFD9A0" />
+          <stop offset="0.25" stopColor="#4A9AB0" />
+          <stop offset="1" stopColor="#1E5E86" />
+        </linearGradient>
+        <linearGradient id={id("sand")} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#F2D6AE" />
+          <stop offset="1" stopColor="#C8A07A" />
+        </linearGradient>
+        <radialGradient id={id("bulb")} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFF6D0" />
+          <stop offset="0.4" stopColor="#FFD27A" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#FFB050" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* A big low sun, the sea with its gold path, the sand */}
+      <circle cx="200" cy="384" r={lit ? 120 : 100} fill={url("sun")} />
+      {/* Sea and sand run far past the frame, so a wide screen never sees an edge */}
+      <rect x="-1200" y="384" width="2800" height="90" fill={url("sea")} />
+      <path d="M186 386 L214 386 L236 474 L164 474 Z" fill="#FFE6B0" opacity="0.35" />
+      {Array.from({ length: 24 }, (_, i) => (
+        <path key={i} d={`M${-390 + i * 50} ${404 + (i % 3) * 18} q12 -4 24 0 t24 0`} fill="none" stroke="rgba(255,244,226,0.6)" strokeWidth="1.6" />
+      ))}
+      <path d="M-1200 476 L0 470 Q200 452 400 470 L1600 476 L1600 1400 L-1200 1400 Z" fill={url("sand")} />
+      <path d="M-1200 476 L0 470 Q200 452 400 470 L1600 476" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="2.5" />
+      {/* Palms leaning in from both sides */}
+      {[
+        { x: 30, dir: 1 },
+        { x: 370, dir: -1 },
+      ].map(({ x, dir }) => (
+        <g key={x}>
+          <path d={`M${x - 6} 520 Q${x + dir * 6} 420 ${x + dir * 34} 330 L${x + dir * 40} 332 Q${x + dir * 16} 424 ${x + 8} 520 Z`} fill="#6A4A32" />
+          {[-2.6, -2.1, -1.6, -1.1, -0.6, -0.2].map((a, k) => (
+            <path key={k} d={frondPath(x + dir * 37, 330, dir > 0 ? a : -Math.PI - a, 70, 9)} fill={k % 2 ? "#2E6A3E" : "#3E7A4A"} />
+          ))}
+        </g>
+      ))}
+      {/* String lights */}
+      {strands.map(({ y, sag }, s) => (
+        <g key={s}>
+          <path d={`M0 ${y} Q200 ${y + sag * 2} 400 ${y}`} fill="none" stroke="#3A2E2A" strokeWidth="1" />
+          {Array.from({ length: 17 }, (_, i) => {
+            const t = i / 16;
+            const bx = t * 400;
+            const by = y + sag * 2 * 2 * t * (1 - t) + 4;
+            return (
+              <g key={i}>
+                <circle cx={r1(bx)} cy={r1(by)} r={lit ? 9 : 6} fill={url("bulb")} />
+                <circle cx={r1(bx)} cy={r1(by)} r="1.8" fill={lit ? "#FFF6D0" : "#C8A070"} />
+              </g>
+            );
+          })}
+        </g>
+      ))}
+      {/* The aisle: a white runner edged with marigolds */}
+      <path d="M176 474 L224 474 L262 520 L138 520 Z" fill="#FFFDF8" />
+      {Array.from({ length: 10 }, (_, i) => {
+        const t = i / 9;
+        return (
+          <g key={i}>
+            <circle cx={r1(176 - t * 38)} cy={r1(474 + t * 46)} r={r1(2.5 + t * 2)} fill={i % 2 ? "#F28C1B" : "#F7C531"} />
+            <circle cx={r1(224 + t * 38)} cy={r1(474 + t * 46)} r={r1(2.5 + t * 2)} fill={i % 2 ? "#F7C531" : "#F28C1B"} />
+          </g>
+        );
+      })}
+      {/* The rose ring arch on two gold posts */}
+      {[128, 272].map((x) => (
+        <rect key={x} x={x - 2} y="468" width="4" height="52" fill="#E8A33A" />
+      ))}
+      <path
+        d={`M${r1(200 + Math.cos(-0.28 * Math.PI) * 84)} ${r1(432 - Math.sin(-0.28 * Math.PI) * 84)} A84 84 0 1 0 ${r1(200 + Math.cos(1.28 * Math.PI) * 84)} ${r1(432 - Math.sin(1.28 * Math.PI) * 84)}`}
+        fill="none"
+        stroke="#E8A33A"
+        strokeWidth="3"
+      />
+      {leaves.map((d, i) => (
+        <path key={i} d={d} fill={i % 2 ? "#3E7A4A" : "#5A9A5A"} />
+      ))}
+      {ring.map((b, i) => (
+        <circle key={i} cx={r1(b.x)} cy={r1(b.y)} r={r1(b.r)} fill={b.c} stroke="rgba(120,20,40,0.25)" strokeWidth="0.6" />
+      ))}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Mughal garden gateway                                               */
 /* ------------------------------------------------------------------ */
 

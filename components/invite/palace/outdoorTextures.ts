@@ -248,6 +248,55 @@ export function makeSeasideTextures(size: number) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Beach Mandap                                                        */
+/* ------------------------------------------------------------------ */
+
+/** Golden hour: blue overhead, lilac and rose, then a wide band of gold
+ * where a big sun sits just above the sea. */
+function goldenSky(size: number) {
+  const w = size;
+  const [c, g] = canvas(w, size);
+  const grad = g.createLinearGradient(0, 0, 0, size);
+  grad.addColorStop(0, "#2E4A8A");
+  grad.addColorStop(0.2, "#5A62A8");
+  grad.addColorStop(0.33, "#A87AAE");
+  grad.addColorStop(0.42, "#E890A0");
+  grad.addColorStop(0.47, "#FFB27A");
+  grad.addColorStop(0.5, "#FFE6A8");
+  grad.addColorStop(0.52, "#6A7AA8");
+  grad.addColorStop(1, "#2A3A6A");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, w, size);
+  const sx = w * 0.75;
+  const sy = size * 0.478;
+  const glow = g.createRadialGradient(sx, sy, 0, sx, sy, size * 0.12);
+  glow.addColorStop(0, "rgba(255,252,230,1)");
+  glow.addColorStop(0.14, "rgba(255,236,170,1)");
+  glow.addColorStop(0.4, "rgba(255,190,120,0.55)");
+  glow.addColorStop(1, "rgba(255,150,110,0)");
+  g.fillStyle = glow;
+  g.fillRect(0, 0, w, size);
+  // Long clouds, gold underneath, rose above
+  const rand = seeded(451);
+  for (let i = 0; i < 22; i++) {
+    const y = size * (0.24 + rand() * 0.2);
+    g.fillStyle = y > size * 0.38 ? `rgba(255,${200 + rand() * 40},${150 + rand() * 40},0.32)` : `rgba(${230 + rand() * 25},170,200,0.22)`;
+    g.beginPath();
+    g.ellipse(rand() * w, y, 30 + rand() * 90, 2.5 + rand() * 4, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  return toTexture(c, true);
+}
+
+export function makeBeachTextures(size: number) {
+  return {
+    sky: goldenSky(size),
+    sea: waterTexture(size, 453, ["#1E5E86", "#3A88A6"], "rgba(255,226,170,A)"),
+    sand: sand(size),
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Mughal Garden                                                       */
 /* ------------------------------------------------------------------ */
 

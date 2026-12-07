@@ -498,6 +498,16 @@ const THEMES: Record<string, MotionTheme> = {
     pageBg: "#1E1A3A",
     thread: null,
   },
+  "beach-mandap-3d": {
+    sectionEnter: "rise",
+    heading: "goldSweep",
+    divider: "none",
+    ambient: "sunGlints",
+    ambientAt: ["thanks"],
+    rsvpBurst: "marigold",
+    pageBg: "#22264A",
+    thread: null,
+  },
   "mughal-garden-3d": {
     sectionEnter: "rise",
     heading: "goldSweep",

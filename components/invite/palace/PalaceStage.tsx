@@ -10,6 +10,7 @@ import { INTRO_DONE_EVENT, INTRO_OPENED_EVENT } from "../intros/events";
 import { shotsFor, type Pose, type ShotId, type ShotTrack, type WorldId } from "./shots";
 import type { Quality, TapFn } from "./PalaceScene";
 import { PalaceBackdrop } from "./PalaceArt";
+import BeachOverlay from "./BeachOverlay";
 import p from "./palace.module.css";
 
 // WebGL never runs on the server, and the scene is its own chunk so the
@@ -191,6 +192,8 @@ export default function PalaceStage({ world, gold, preview }: { world: WorldId; 
           </SilentErrorBoundary>
         </div>
       )}
+      {/* Beach Mandap: painted garland, lights and fronds over the 3D beach */}
+      {world === "beach" && <BeachOverlay progress={progress} still={reduceMotion} />}
       {/* Vignette keeps text readable over the brightest parts of the scene. */}
       <div className={p.vignette} />
       <motion.div className={p.progress} style={{ scaleX: progress }} />

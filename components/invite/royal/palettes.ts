@@ -781,6 +781,21 @@ const PALETTES: Record<string, RoyalPalette> = {
     leaf: "#4E7A5A",
     leafLight: "#9CC2A0",
   },
+  // Beach Mandap 3D: golden hour — sea blue, coral rose, marigold gold, sand.
+  "beach-mandap-3d": {
+    deep: "#22264A",
+    mid: "#6A3A62",
+    gold: "#E8A33A",
+    goldLight: "#FFD98A",
+    goldDeep: "#A8601E",
+    ivory: "#FFF9F0",
+    ivory2: "#F8E8D8",
+    text: "#22264A",
+    muted: "#7A6A78",
+    flowers: ["#F7C531", "#F28C9A", "#FFFFFF"],
+    leaf: "#3E7A5A",
+    leafLight: "#9CCAA0",
+  },
   // Mughal Garden 3D: midnight emerald, red sandstone, marble and gold.
   "mughal-garden-3d": {
     deep: "#0A1A18",

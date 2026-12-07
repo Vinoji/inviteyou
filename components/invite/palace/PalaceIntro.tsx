@@ -140,6 +140,7 @@ export default function PalaceIntro({ names, dateLabel, fonts, templateId, onOpe
     if (world === "temple" || world === "mandapam") burst({ preset: "marigold", colors: ["#F28C1B", "#F7C531", "#FFF7E6"] });
     else if (world === "backwaters") burst({ preset: "jasmine", colors: ["#FFFFFF", "#F7C531", "#FFF7E6"] });
     else if (world === "seaside") burst({ preset: "pastelPetals", colors: ["#FFFFFF", "#F8CDB8", "#E8957A"] });
+    else if (world === "beach") burst({ preset: "marigold", colors: ["#F7C531", "#F28C9A", "#FFFFFF"] });
     else if (world === "mughal") burst({ preset: "pastelPetals", colors: ["#FFFFFF", "#C0392B", "#F2DA94"] });
     else if (world === "park") burst({ preset: "pastelPetals", colors: ["#F7C6D9", "#F2A7C3", "#FFFFFF"] });
     else if (world === "cathedral") burst({ preset: "pastelPetals", colors: ["#FFFFFF", "#F6D5DC", "#EBD08A"] });

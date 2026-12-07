@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight, ChevronDown, Crown, Gift, Sparkles, Star } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { EDITORS_PICKS, HOME_FIRST, HOME_LAST, isNewTemplate } from "@/lib/templates";
+import { EDITORS_PICKS, HOME_FIRST, HOME_LAST, PREMIUM_FIRST, isNewTemplate } from "@/lib/templates";
 import { activeFestival } from "@/lib/festivals";
 import { type Tier, templateListPriceInr, templatePriceInr, templateTier, tierPriceInr } from "@/lib/pricing";
 import DesignLink from "@/components/site/DesignLink";
@@ -109,11 +109,21 @@ export default function TemplateGallery({
       // Pinned designs (HOME_FIRST, in order), new designs, our picks, the rest.
       .sort((a, b) => rank(a.tpl.id) - rank(b.tpl.id) || a.i - b.i)
       .map(({ tpl }) => tpl);
+  // Premium 3D opens with PREMIUM_FIRST, in order, then the usual ranking.
+  const premiumFirst = (id: string) => {
+    const i = PREMIUM_FIRST.indexOf(id);
+    return i >= 0 ? i : PREMIUM_FIRST.length;
+  };
+  const rankedPremium = (list: GalleryTemplate[]) =>
+    ranked(list)
+      .map((tpl, i) => ({ tpl, i }))
+      .sort((a, b) => premiumFirst(a.tpl.id) - premiumFirst(b.tpl.id) || a.i - b.i)
+      .map(({ tpl }) => tpl);
   // Each design once (live designs also download free as a card — their
   // badge says so), grouped by price.
   const groups = TIERS.map((tier) => ({
     tier,
-    items: ranked(inOccasion.filter((tpl) => templateTier(tpl.id) === tier)).map((tpl) => ({ tpl, asFree: false })),
+    items: (tier === "premium" ? rankedPremium : ranked)(inOccasion.filter((tpl) => templateTier(tpl.id) === tier)).map((tpl) => ({ tpl, asFree: false })),
   })).filter((g) => g.items.length > 0);
   const top = preview ? ranked(inOccasion).slice(0, preview.limit) : [];
 

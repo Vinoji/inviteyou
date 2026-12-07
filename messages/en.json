@@ -401,6 +401,9 @@
         "title": "New this fortnight",
         "sub": "The latest designs, added in the last two weeks."
       }
+    },
+    "ads": {
+      "label": "Advertisement"
     }
   },
   "notFound": {
@@ -2548,6 +2551,50 @@
             "meant": "as endless as the sea."
           }
         },
+        "beach": {
+          "intro": {
+            "invited": "Join us on the shore",
+            "enter": "Walk down the aisle",
+            "dialogLabel": "Invitation — the beach mandap"
+          },
+          "entrance": {
+            "line1": "With the waves as our witness,",
+            "line2": "and the sunset as our light."
+          },
+          "hero": {
+            "eyebrow": "The beach wedding of"
+          },
+          "story": {
+            "heading": "Our Story, Tide by Tide"
+          },
+          "family": {
+            "heading": "Our Families",
+            "sub": "Two families, one shoreline"
+          },
+          "events": {
+            "heading": "At the Beach Mandap"
+          },
+          "countdown": {
+            "eyebrow": "As the sun dips into the sea",
+            "heading": "Until We Take Our Vows"
+          },
+          "gallery": {
+            "eyebrow": "Salt, sand and us"
+          },
+          "travel": {
+            "heading": "Your Way to the Shore"
+          },
+          "places": {
+            "heading": "Along the Coast"
+          },
+          "rsvp": {
+            "heading": "Will You Join Us on the Sand?",
+            "sub": "Your presence would make our golden hour complete."
+          },
+          "finale": {
+            "meant": "as endless as the tide."
+          }
+        },
         "mughal": {
           "intro": {
             "invited": "In the name of love, you are invited",
@@ -3546,6 +3593,11 @@
       "name": "Mughal Garden 3D",
       "tagline": "3D charbagh · fountains & lanterns · Premium",
       "description": "Through a red-sandstone gateway into a moonlit Mughal garden: a reflecting pool with fountains, cypress avenues, lantern-lit arcades and a white marble pavilion beneath a crescent moon, in cinematic 3D."
+    },
+    "beach-mandap-3d": {
+      "name": "Beach Mandap 3D",
+      "tagline": "3D + painted beach · flower mandap · Signature",
+      "description": "Sheer curtains part in a ring of roses on a golden-hour beach: a white aisle edged with marigolds, peach chairs and gold sashes, string lights swaying over the sand and a draped flower mandap at the water's edge, with painted palms, fairy lights and floating lanterns over the 3D scene. Tap to release a sky lantern."
     }
   },
   "defaultContent": {
