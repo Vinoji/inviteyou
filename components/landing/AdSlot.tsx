@@ -7,9 +7,8 @@ import { ADSENSE_CLIENT } from "@/lib/ads";
 /**
  * A Google AdSense display ad for the home page.
  *
- * Needs the publisher id (lib/ads.ts) and this box's ad unit id (from
- * NEXT_PUBLIC_ADSENSE_SLOT_* in page.tsx); without the unit id nothing is
- * drawn. The AdSense code itself is loaded once by <AdSenseScript />.
+ * Needs the publisher id and this box's ad unit id (both in lib/ads.ts);
+ * without the unit id nothing is drawn. The AdSense code itself is loaded once by <AdSenseScript />.
  *
  * The box keeps its height before the ad arrives (no jump as it loads),
  * folds away when Google has no ad for it, and is labelled "Advertisement"

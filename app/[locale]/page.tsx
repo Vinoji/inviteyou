@@ -17,7 +17,7 @@ import { trendingTemplateIds } from "@/lib/templates";
 import Pricing from "@/components/landing/Pricing";
 import AdSlot from "@/components/landing/AdSlot";
 import AdSenseScript from "@/components/landing/AdSenseScript";
-import { ADSENSE_CLIENT } from "@/lib/ads";
+import { ADSENSE_CLIENT, ADSENSE_SLOTS } from "@/lib/ads";
 import Hero from "@/components/landing/Hero";
 import paper from "@/components/landing/landing.module.css";
 import { KolamDivider, SideGarlands } from "@/components/site/festive";
@@ -98,14 +98,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP} />
+      <AdSlot slot={ADSENSE_SLOTS.top} />
       <KolamDivider />
       <WhyDigital />
       <Features />
       <KolamDivider />
       <HowItWorks />
       <OccasionsGrid />
-      <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BOTTOM} />
+      <AdSlot slot={ADSENSE_SLOTS.bottom} />
       <KolamDivider />
       <Reviews />
       <Examples />
