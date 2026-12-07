@@ -11,6 +11,7 @@
  */
 
 import { MORE_POSTS } from "./blogPostsMore";
+import { DEC_POSTS } from "./blogPostsDec";
 
 export type Block =
   | { t: "p"; text: string }
@@ -1368,6 +1369,7 @@ export const POSTS: Post[] = [
     ],
   },
   ...MORE_POSTS,
+  ...DEC_POSTS,
 ];
 
 export function getPost(slug: string): Post | undefined {
