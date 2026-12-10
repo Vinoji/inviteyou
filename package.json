@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "eslint",
     "lint:css": "stylelint \"**/*.css\"",
-    "thumbs": "node scripts/snap-thumbs.mjs"
+    "thumbs": "node scripts/snap-thumbs.mjs",
+    "smoke": "node scripts/smoke-templates.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

@@ -8,6 +8,7 @@ import { getFontPairing } from "@/lib/fontPairings";
 import { getThemeClasses } from "./theme";
 import SectionDivider from "./SectionDivider";
 import type { FaqItem } from "@/lib/types";
+import { visibleFaq } from "@/lib/faq";
 
 function AccordionRow({
   item,
@@ -23,6 +24,19 @@ function AccordionRow({
   fontPairing: string;
 }) {
   const font = getFontPairing(fontPairing);
+  const note = !item.question.trim() || !item.answer.trim();
+  if (note) {
+    return (
+      <div className="border-b border-neutral-200 py-4 last:border-b-0">
+        <p
+          className="text-base leading-relaxed whitespace-pre-line text-neutral-800"
+          style={{ fontFamily: font.bodyVar }}
+        >
+          {item.question.trim() || item.answer.trim()}
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="border-b border-neutral-200 last:border-b-0">
       <button
@@ -56,7 +70,7 @@ function AccordionRow({
             className="overflow-hidden"
           >
             <p
-              className="pb-4 text-sm leading-relaxed text-neutral-600"
+              className="pb-4 text-sm leading-relaxed whitespace-pre-line text-neutral-600"
               style={{ fontFamily: font.bodyVar }}
             >
               {item.answer}
@@ -80,7 +94,7 @@ export default function ThingsToKnow({
   templateId: string;
 }) {
   const t = useTranslations("invite.thingsToKnow");
-  const items = faq.filter((f) => f.question.trim() && f.answer.trim());
+  const items = visibleFaq(faq);
   const [openIndex, setOpenIndex] = useState<number | null>(items.length > 0 ? 0 : null);
   const theme = getThemeClasses(templateId);
 

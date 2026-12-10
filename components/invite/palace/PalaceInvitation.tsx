@@ -1,5 +1,7 @@
 "use client";
 
+import { visibleFaq } from "@/lib/faq";
+
 import { eventDates } from "@/lib/eventDates";
 import { isGroomFirst } from "@/lib/couple";
 import type { CSSProperties } from "react";
@@ -119,7 +121,7 @@ export default function PalaceInvitation({
     travel.airports.length > 0 ||
     (travel.stations ?? []).length > 0 ||
     travel.routes.some((r) => r.trains.length > 0);
-  const hasFaq = (data.faq ?? []).some((f) => f.question.trim() && f.answer.trim());
+  const hasFaq = visibleFaq(data.faq).length > 0;
   // The first two photos are the couple's portraits in the hall.
   const portraits = data.photos.slice(0, 2);
   const memories = data.photos.slice(2);

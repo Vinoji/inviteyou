@@ -1,5 +1,7 @@
 "use client";
 
+import { visibleFaq } from "@/lib/faq";
+
 import { eventDates } from "@/lib/eventDates";
 import { isGroomFirst } from "@/lib/couple";
 import type { CSSProperties } from "react";
@@ -100,7 +102,7 @@ export default function ChapelInvitation({
     travel.airports.length > 0 ||
     (travel.stations ?? []).length > 0 ||
     travel.routes.some((r) => r.trains.length > 0);
-  const hasFaq = (data.faq ?? []).some((f) => f.question.trim() && f.answer.trim());
+  const hasFaq = visibleFaq(data.faq).length > 0;
 
   const pages: BookPage[] = [
     {
