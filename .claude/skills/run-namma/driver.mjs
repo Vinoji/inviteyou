@@ -2,11 +2,8 @@
 /**
  * Drives the InviteYou Next.js app in headless Chromium via Playwright.
  *
- * This is the project's stand-in for `chromium-cli`, which isn't available
- * on this Windows dev machine (it's a container-only tool). `playwright` is
- * a devDependency of this project specifically so this script resolves it
- * via normal node_modules lookup — see Gotchas in SKILL.md for why a
- * one-off `npx playwright` script does NOT work here.
+ * `playwright` is a devDependency of this project so this script resolves
+ * it via normal node_modules lookup — run it from the project root.
  *
  * Usage (run from the project root, dev server already up — see SKILL.md):
  *   node .claude/skills/run-namma/driver.mjs <url-path> [url-path...]
@@ -19,7 +16,7 @@
  *
  * Examples:
  *   node .claude/skills/run-namma/driver.mjs "/"
- *   node .claude/skills/run-namma/driver.mjs "/create/traditional-gold" "/create/floral-pastel"
+ *   node .claude/skills/run-namma/driver.mjs "/create/madurai-meenakshi" "/sample/traditional-gold"
  *   BASE_URL=http://localhost:3001 node .claude/skills/run-namma/driver.mjs "/invite/some-slug"
  */
 import { chromium } from "playwright";

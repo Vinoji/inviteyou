@@ -5,7 +5,7 @@ description: Keep messages/en.json and messages/ta.json in sync whenever UI text
 
 # Keeping translations current
 
-This app (InviteYou) ships English + Tamil via `next-intl`. There is
+This app (InviteForYou) ships English + Tamil via `next-intl`. There is
 **no English fallback at runtime** — a key missing from `messages/ta.json`
 throws in Tamil, and a key missing from `messages/en.json` throws in
 English. Every UI change that touches text is an i18n change, not a
@@ -18,9 +18,14 @@ component or route:
 
 1. Add/update the same key in **both** `messages/en.json` and
    `messages/ta.json` — never just one. Match the existing namespace
-   structure (`common`, `landing`, `notFound`, `editor`, `invite.<component>`,
-   `rsvpsPage`, `invitePage`, `themeToggle`, `languageSwitcher`,
-   `categories.<id>`, `templates.<id>`, `defaultContent.<templateId>`).
+   structure. Current top-level namespaces: `common`, `site`, `settings`,
+   `landing`, `seo`, `seoPages`, `templatesPage`, `aboutPage`, `blog`,
+   `searchIndex`, `festivals`, `notFound`, `errorBoundary`, `editor`,
+   `storyPresets`, `invite.<component>`, `premium`, `invitePage`,
+   `rsvpsPage`, `host`, `notify`, `myInvitations`, `themeToggle`,
+   `languageSwitcher`, `categories.<id>`, `templates.<id>`,
+   `defaultContent.<templateId>`. List them with
+   `node -e "console.log(Object.keys(require('./messages/en.json')))"`.
 2. Write a **real Tamil translation** in `messages/ta.json` — not the
    English text left in place, not a placeholder, not a machine-literal
    transliteration. Match the tone of neighboring Tamil strings already in
@@ -70,7 +75,23 @@ Both arrays must print empty (`missing in ta: []` / `missing in en: []`)
 before the change is done. Also spot-check with `npx tsc --noEmit` — a
 component calling `t("someNewKey")` with a typo'd or unregistered key won't
 be caught by TypeScript (next-intl's typed messages aren't wired up in this
-project), so the array-diff check above is the real safety net.
+project), so the array-diff check above is the real safety net. For a
+rendered check, `npm run smoke` flags raw message keys on screen in both
+languages (see the `run-namma` skill).
+
+## Which messages reach the browser
+
+Server components can read any namespace. Client components only get the
+namespaces sent to them, so a new namespace used in a client component
+must also be added there, or it renders its raw key:
+
+- `lib/i18n/clientMessages.ts` — `CLIENT_BASE` (every page) plus
+  `EDITOR_EXTRA`, `HOST_EXTRA` for pages with their own client components.
+- `lib/i18n/contentMessages.ts` — `INVITATION_NAMESPACES`: what the
+  invitation renders with. The invitation has its own content language
+  (`ContentLocale`), separate from the site's UI language, so these load
+  per invitation, and `defaultContent` is narrowed to one template's seed
+  (`TemplateConfig.seed` lets a template share another's sample).
 
 ## Where new locales' data-driven content lives
 
@@ -80,7 +101,8 @@ Two kinds of text live in these files beyond simple UI labels:
   colors, `singlePerson`/`showCountdown` flags) lives in `lib/categories.ts`
   / `lib/templates.ts`; only the display strings live in the message files.
   See `lib/i18n/categories.ts` / `lib/i18n/templates.ts` for how they're
-  merged back together at render time.
+  merged back together at render time (`lib/i18n/showcase.ts` builds the
+  gallery samples from them).
 - `defaultContent.<templateId>.*` — the seed story/FAQ/venue/parent-name
   text shown in a fresh editor session, per template. Non-text seed values
   (dates, times) stay in `lib/defaultContent.ts`. See
@@ -94,5 +116,7 @@ config alone will throw a missing-translation error at render time.
 
 Update `i18n/routing.ts`'s `locales` array, add `messages/<locale>.json`
 with every key this skill's verify script would otherwise flag as missing,
-and add that locale to `components/LanguageSwitcher.tsx`'s option list and
-the `languageSwitcher` message namespace.
+and add that locale to the `LANGS` list in `components/site/SettingsMenu.tsx`
+and the `languageSwitcher` message namespace. The invitation's content
+language is a separate type, `ContentLocale` in `lib/types.ts`, and the
+sitemap's hreflang list in `app/sitemap.ts` needs the new locale too.
