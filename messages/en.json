@@ -6105,7 +6105,7 @@
       "metaTitle": "Privacy policy",
       "eyebrow": "Legal",
       "title": "Privacy policy",
-      "updated": "Last updated: 17 November 2026",
+      "updated": "Last updated: 20 December 2026",
       "intro": "InviteForYou (inviteforyou.in) helps you create and share invitations. This policy explains, in plain language, what information we handle, why, who helps us handle it, and the choices you have. It is written with India's Digital Personal Data Protection Act, 2023 in mind.",
       "collect": {
         "title": "What we collect",
@@ -6135,7 +6135,7 @@
         "body": [
           "To show your invitation to the people you share it with, record replies, let you manage your guest list, and send you your edit link.",
           "To keep the service safe — for example, limiting repeated submissions from the same device. For this, IP addresses are kept briefly in memory and not stored.",
-          "We do not sell your information, and we do not use it for advertising or profiling."
+          "We do not sell your information. Nothing you put in an invitation, and nothing about your guests, is used for advertising or profiling."
         ]
       },
       "maps": {
@@ -6179,6 +6179,16 @@
         "body": [
           "We use a few functional cookies and browser storage: your language, theme and motion preferences, an unsaved draft of the invitation you are creating (kept only on your device), and a note that you have already seen an invitation's opening so it does not replay on every visit.",
           "To improve the site we use PostHog, a product-analytics service: it counts which pages are visited and which buttons are tapped, and records anonymous replays of visits to our own pages — with everything you type (names, phone numbers) hidden before it leaves your browser. Guests' invitation pages are counted but never recorded. It is never used for advertising, and if your browser asks sites not to track you, we don't."
+        ]
+      },
+      "ads": {
+        "title": "Advertising",
+        "body": [
+          "Some of our public pages, such as the home page, show ads from Google AdSense. Invitations you create and the pages your guests open never show ads.",
+          "Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites.",
+          "Google's use of advertising cookies enables it and its partners to serve ads to our visitors based on their visits to this site and/or other sites on the Internet.",
+          "You may opt out of personalised advertising by visiting Google's Ads Settings (https://adssettings.google.com), or opt out of some third-party vendors' use of cookies for personalised advertising at www.aboutads.info.",
+          "Visitors from the European Economic Area, the UK and Switzerland are asked for consent before personalised ads are shown. You can read how Google uses information from sites that use its services at https://policies.google.com/technologies/partner-sites."
         ]
       },
       "support": {

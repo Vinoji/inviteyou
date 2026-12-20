@@ -25,6 +25,7 @@ const SECTIONS = [
   { id: "storage", key: "storage" },
   { id: "retention", key: "retention" },
   { id: "device", key: "device" },
+  { id: "advertising", key: "ads" },
   { id: "support", key: "support" },
   { id: "your-data", key: "yourData" },
   { id: "children", key: "children" },
