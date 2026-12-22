@@ -51,7 +51,8 @@ export default async function DemoPage({ params }: { params: Promise<{ locale: s
       thumbnailUrl: `https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg`,
       embedUrl: `https://www.youtube.com/embed/${v.youtubeId}`,
       contentUrl: `https://www.youtube.com/shorts/${v.youtubeId}`,
-      uploadDate: "2026-10-21",
+      // shortcut: all eight went up that evening; give each its own date when adding a later video.
+      uploadDate: "2026-10-21T21:30:00+05:30",
       publisher: { "@id": `${SITE_URL}/#org` },
     })),
   }).replace(/</g, "\\u003c");
