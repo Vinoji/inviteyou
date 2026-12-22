@@ -22,13 +22,13 @@
 /* Top: fairy lights and the flower garland */
 .top {
   position: absolute;
-  inset: 0 0 auto 0;
+  inset: 0 0 auto;
   height: 26%;
 }
 .lights,
 .garland {
   position: absolute;
-  inset: 0 0 auto 0;
+  inset: 0 0 auto;
   display: flex;
   justify-content: center;
 }
@@ -60,7 +60,7 @@
 /* Bottom corners: palm fronds that sway */
 .bottom {
   position: absolute;
-  inset: auto 0 0 0;
+  inset: auto 0 0;
   height: 42%;
 }
 .fronds {
@@ -139,7 +139,7 @@
   top: -4%;
   width: 9px;
   height: 6px;
-  border-radius: 60% 40% 60% 40%;
+  border-radius: 60% 40%;
   opacity: 0.85;
   animation-name: fall;
   animation-timing-function: linear;
