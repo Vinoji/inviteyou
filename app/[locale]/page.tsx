@@ -5,6 +5,7 @@ import { Examples, Features, HomeFaq, OccasionsGrid, WhyDigital } from "@/compon
 import StickyCta from "@/components/landing/StickyCta";
 import Reviews from "@/components/landing/Reviews";
 import Proof from "@/components/landing/Proof";
+import StudentNote from "@/components/landing/StudentNote";
 import { getSiteStats } from "@/lib/stats";
 import { standardPriceInr } from "@/lib/pricing";
 import StructuredData from "@/components/site/StructuredData";
@@ -77,6 +78,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <AdSenseScript />
       <Hero featured={featured} />
       <Proof stats={stats} />
+      <StudentNote />
 
       <div className="relative">
         <SideGarlands />

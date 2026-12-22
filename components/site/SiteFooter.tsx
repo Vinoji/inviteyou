@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Mail } from "lucide-react";
+import { Coffee, Mail } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { SITE } from "@/lib/site";
 import SocialIcons from "./SocialIcons";
@@ -86,6 +86,13 @@ export default async function SiteFooter() {
                 <li>
                   <a href={`mailto:${SITE.contact.email}`} className={`inline-flex items-center gap-2 ${s.footerLink}`}>
                     <Mail size={15} className="text-[#e8b04a]" aria-hidden /> {SITE.contact.email}
+                  </a>
+                </li>
+              )}
+              {SITE.chaiUrl && (
+                <li>
+                  <a href={SITE.chaiUrl} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 ${s.footerLink}`}>
+                    <Coffee size={15} className="text-[#e8b04a]" aria-hidden /> {t("footer.chai")}
                   </a>
                 </li>
               )}

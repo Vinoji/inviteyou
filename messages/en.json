@@ -82,6 +82,12 @@
     "openingDesign": "Opening your design…"
   },
   "landing": {
+    "students": {
+      "title": "Made by college students",
+      "body": "We build InviteForYou in our free time, and your feedback helps us improve. If you face any issue, feel free to reach us.",
+      "cta": "Message us",
+      "chai": "Buy us a chai"
+    },
     "eyebrow": "InviteForYou",
     "heading": "A beautiful invitation, live in minutes",
     "subheading": "Weddings, anniversaries, proposals, birthdays, house warmings — pick a template, add your story and photos, and share one link with every guest, with RSVPs, a countdown, directions, and a QR code built in.",
@@ -6011,7 +6017,8 @@
       "yourData": "Your data",
       "follow": "Follow us",
       "copyright": "© {years} {brand}. All rights reserved.",
-      "madeWith": "Made with love in Tamil Nadu",
+      "madeWith": "Made with love by college students in Tamil Nadu",
+      "chai": "Buy us a chai",
       "terms": "Terms & conditions",
       "invitations": "Invitations",
       "blog": "Blog",
@@ -6345,7 +6352,7 @@
     },
     "help": {
       "title": "Need help?",
-      "subtitle": "Talk to a real person — we're happy to help.",
+      "subtitle": "We're college students building this ourselves. Facing any issue? Feel free to reach us.",
       "email": "Email us",
       "form": "Open the support form",
       "fab": "Help",

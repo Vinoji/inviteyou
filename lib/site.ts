@@ -15,6 +15,8 @@ export const SITE = {
   contact: {
     email: "support.inviteforyou@gmail.com",
   },
+  /** Razorpay Payment Page for voluntary support (any amount); "" hides the button. */
+  chaiUrl: "https://pages.razorpay.com/inviteforyou-chai" as string,
   /** Profile URLs; "" hides that icon. */
   social: {
     instagram: "https://www.instagram.com/inviteforyouofficial/",
