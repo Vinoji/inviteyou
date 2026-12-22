@@ -23,7 +23,7 @@ export function isSitePage(pathname: string) {
 }
 
 /** Pages that open with a dark FestiveBanner / hero under the header. */
-const DARK_TOP = new Set(["/", "/demo", "/support", "/privacy", "/terms"]);
+const DARK_TOP = new Set(["/", "/demo", "/caricature", "/support", "/privacy", "/terms"]);
 
 /** Home-page sections the nav points into, top to bottom. */
 type HomeSection = "templates" | "pricing";

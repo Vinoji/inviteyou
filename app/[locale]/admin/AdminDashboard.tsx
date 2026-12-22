@@ -1,5 +1,6 @@
 "use client";
 
+import CaricatureOrders from "./CaricatureOrders";
 import OwnerLookup, { CopyButton, OwnerLinks, findOwner, type Found } from "./OwnerLookup";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
@@ -13,7 +14,7 @@ interface Stats {
   funnel: { freeCardMakers: number; paidAfterFreeCard: number; withCoupon: number };
   days: { day: string; sales: number; inr: number }[];
   designs: { id: string; sales: number; inr: number }[];
-  latest: { at: number; purpose: string; slug: string; templateId?: string; inr: number; coupon: string | null }[];
+  latest: { at: number; purpose: string; slug?: string; templateId?: string; inr: number; coupon: string | null }[];
 }
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -98,6 +99,7 @@ export default function AdminDashboard({ posthogUrl }: { posthogUrl: string }) {
       {error && <p className="text-sm text-red-600">{error}</p>}
       {!stats && !error && <p className="text-sm text-neutral-500">Loading the numbers…</p>}
 
+      {stats && <CaricatureOrders user={user} card={card} />}
       {stats && <OwnerLookup user={user} card={card} />}
 
       {stats && (
@@ -109,9 +111,10 @@ export default function AdminDashboard({ posthogUrl }: { posthogUrl: string }) {
             <Tile label="All time" value={rupees(stats.revenue.all)} sub={`${stats.sales.all} sales · ${stats.sales.tests} tests not counted`} />
           </section>
 
-          <section className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Tile label="Invitations live" value={stats.sales.byPurpose.publish.count} sub={rupees(stats.sales.byPurpose.publish.inr)} />
             <Tile label="WhatsApp videos" value={stats.sales.byPurpose.video.count} sub={rupees(stats.sales.byPurpose.video.inr)} />
+            <Tile label="Caricature postcards" value={stats.sales.byPurpose.caricature.count} sub={rupees(stats.sales.byPurpose.caricature.inr)} />
             <Tile label="Restores" value={stats.sales.byPurpose.restore.count} sub={rupees(stats.sales.byPurpose.restore.inr)} />
           </section>
 
@@ -169,7 +172,7 @@ export default function AdminDashboard({ posthogUrl }: { posthogUrl: string }) {
                     <td className="text-neutral-500">{new Date(p.at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
                     <td>{p.purpose}</td>
                     <td>
-                      <a className="break-all underline" href={`/invite/${p.slug}`} target="_blank" rel="noreferrer">{p.slug}</a>
+                      {p.slug && <a className="break-all underline" href={`/invite/${p.slug}`} target="_blank" rel="noreferrer">{p.slug}</a>}
                     </td>
                     <td className="max-sm:hidden">{p.templateId ?? ""}</td>
                     <td className="text-right tabular-nums">{rupees(p.inr)}{p.coupon ? ` · ${p.coupon}` : ""}</td>
@@ -180,7 +183,7 @@ export default function AdminDashboard({ posthogUrl }: { posthogUrl: string }) {
                       <td colSpan={5}>
                         <div className="flex gap-2 pb-1">
                           <CopyButton label="Copy link" text={`${window.location.origin}/invite/${p.slug}`} />
-                          <button type="button" aria-expanded={open?.row === i} onClick={() => toggleLinks(i, p.slug)} className="rounded-full border px-3 py-1.5 text-sm font-semibold">
+                          <button type="button" aria-expanded={open?.row === i} onClick={() => toggleLinks(i, p.slug!)} className="rounded-full border px-3 py-1.5 text-sm font-semibold">
                             Edit link
                           </button>
                         </div>

@@ -6,6 +6,7 @@ import {
   isRestoreOrder,
   publishPaidDraft,
 } from "@/lib/payments";
+import { applyCaricaturePayment, isCaricatureOrder } from "@/lib/caricature";
 import { applyVideoPayment, isVideoOrder } from "@/lib/video";
 
 /**
@@ -57,6 +58,14 @@ export async function POST(req: NextRequest) {
         test: order.notes.devPrice === "1",
       });
       return NextResponse.json({ video: found });
+    }
+    if (isCaricatureOrder(order)) {
+      const { found } = await applyCaricaturePayment(order.notes.caricatureId as string, orderEntity.id, paymentId, {
+        amountPaise: order.amount,
+        test: order.notes.devPrice === "1",
+      });
+      if (!found) console.error("razorpay-webhook: caricature order missing", orderEntity.id);
+      return NextResponse.json({ caricature: found });
     }
     if (isPublishOrder(order)) {
       const result = await publishPaidDraft(

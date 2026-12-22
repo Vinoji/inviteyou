@@ -23,7 +23,7 @@ export const VIDEO_PRICE_INR = VIDEO_PRICE_PAISE / 100;
 export const VIDEO_DEV_PRICE_PAISE = DEV_PRICE_INR * 100;
 const REGION = "asia-south1";
 const JOB = "invite-video";
-const BUCKET = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "vinoji-291fa.firebasestorage.app";
+export const BUCKET = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "vinoji-291fa.firebasestorage.app";
 /** A job that hasn't reported back in this long is started again (status). */
 const STALE_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 3;

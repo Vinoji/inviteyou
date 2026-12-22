@@ -23,7 +23,7 @@ interface Payment {
 /**
  * GET — the business numbers for /admin, admins only. Read straight from
  * Firestore: sales and revenue (the payments ledger: publish, restore,
- * video — tests excluded), invitations, drafts left unpaid, free cards,
+ * video, caricature — tests excluded), invitations, drafts left unpaid, free cards,
  * guest opens and RSVPs, per-design sales, the last 30 days by day, and
  * the latest sales.
  */
@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
   const inr = (ps: Payment[]) => Math.round(ps.reduce((s, p) => s + (p.amountPaise ?? 0), 0) / 100);
   const within = (ms: number) => real.filter((p) => (p.at ?? 0) >= now - ms);
   const byPurpose = (ps: Payment[]) =>
-    Object.fromEntries(["publish", "video", "restore"].map((k) => [k, { count: ps.filter((p) => (p.purpose ?? "publish") === k).length, inr: inr(ps.filter((p) => (p.purpose ?? "publish") === k)) }]));
+    Object.fromEntries(["publish", "video", "caricature", "restore"].map((k) => [k, { count: ps.filter((p) => (p.purpose ?? "publish") === k).length, inr: inr(ps.filter((p) => (p.purpose ?? "publish") === k)) }]));
 
   const days: { day: string; sales: number; inr: number }[] = [];
   for (let i = 29; i >= 0; i--) {

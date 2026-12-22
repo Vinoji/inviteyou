@@ -410,6 +410,13 @@
     },
     "ads": {
       "label": "Advertisement"
+    },
+    "caricature": {
+      "eyebrow": "New",
+      "title": "Your caricature on your wedding card",
+      "body": "Send us a photo and we'll draw the two of you as a fun caricature postcard, ready to share within 24 hours. Pick a design or send your own idea.",
+      "cta": "Make mine for ₹{price}",
+      "alt": "Sample caricature postcard of a smiling Tamil bride and groom in wedding garlands"
     }
   },
   "notFound": {
@@ -6022,7 +6029,8 @@
       "terms": "Terms & conditions",
       "invitations": "Invitations",
       "blog": "Blog",
-      "myInvitations": "My invitations"
+      "myInvitations": "My invitations",
+      "caricature": "Caricature cards"
     },
     "demo": {
       "metaTitle": "Demos",
@@ -6117,12 +6125,13 @@
       "metaTitle": "Privacy policy",
       "eyebrow": "Legal",
       "title": "Privacy policy",
-      "updated": "Last updated: 20 December 2026",
+      "updated": "Last updated: 22 December 2026",
       "intro": "InviteForYou (inviteforyou.in) helps you create and share invitations. This policy explains, in plain language, what information we handle, why, who helps us handle it, and the choices you have. It is written with India's Digital Personal Data Protection Act, 2023 in mind.",
       "collect": {
         "title": "What we collect",
         "body": [
           "Invitation content you enter: names, family names, dates, times, venues and their addresses, your story, FAQs, travel details, places nearby, and the photos and music you upload.",
+          "For a caricature postcard: the photos and any reference picture you upload, your card's details and wishes, and your mobile number or email so we can send it.",
           "We do not ask you to create an account or a password. Each published invitation has a private edit link that only you receive.",
           "Basic usage information: how many times an invitation was opened — a simple count, not who opened it."
         ]
@@ -6168,6 +6177,7 @@
         "title": "Who we share it with",
         "body": [
           "Only the service providers that run InviteForYou, each for its own part: Google Firebase (database and file storage), Vercel (hosting), Razorpay (payments), Twilio (WhatsApp and SMS messages to you), and OpenStreetMap, Wikipedia and Wikidata (map search and nearby places, as above).",
+          "For caricature postcards, we use an AI image tool to draw the caricature, so the pictures you upload for it are shared with that tool's provider. We don't use this for any other photos.",
           "We may also disclose information when the law requires it. We never sell or rent it to anyone."
         ]
       },
@@ -6183,6 +6193,7 @@
         "title": "How long we keep it",
         "body": [
           "A published invitation stays live until 10 days after its event date. After that it is kept, read-only, so you can renew it — until you ask us to delete it.",
+          "Pictures uploaded for a caricature postcard are deleted about 30 days after we send the card, or about a week after an order that was never paid for. Ask us if you want them deleted sooner.",
           "Invitations saved but never paid for may be deleted. Payment records are kept for as long as Indian tax and accounting laws require."
         ]
       },
@@ -6245,7 +6256,7 @@
       "metaTitle": "Terms & conditions",
       "eyebrow": "Legal",
       "title": "Terms & conditions",
-      "updated": "Last updated: 29 September 2026",
+      "updated": "Last updated: 22 December 2026",
       "intro": "These terms explain how InviteForYou (inviteforyou.in) works and what we each agree to when you create, publish or view an invitation. Please read them with our Privacy policy.",
       "agreement": {
         "title": "Agreeing to these terms",
@@ -6293,6 +6304,7 @@
         "title": "Price & payment",
         "body": [
           "Publishing an invitation costs the price shown for its design, paid once through Razorpay — no subscription. The price shown at checkout is the price you pay. Editing afterwards is free.",
+          "A caricature postcard is a one-time ₹99 purchase. We make it from your photo and send it by WhatsApp, email or SMS within 24 hours of payment.",
           "An invitation stays live until 10 days after its event date. You can renew an ended invitation for 30 more days for ₹50."
         ]
       },
@@ -6301,6 +6313,7 @@
         "body": [
           "Your invitation is created and delivered the moment you pay, so payments are generally not refundable once it is published.",
           "We give a full refund if you were charged twice, if you paid but your invitation was not published and we cannot fix it within 48 hours, or if a serious fault on our side we cannot fix stops your invitation from working. Ask within 7 days of paying, with your payment ID.",
+          "Because a caricature postcard is made for you, it is generally not refundable once we have sent it. If we can't make or send it, you get a full refund.",
           "Approved refunds go back to your original payment method within 5–7 working days. There is nothing to cancel later — you can simply stop using the service."
         ]
       },
@@ -8293,6 +8306,11 @@
         "t": "Payments & refunds",
         "d": "Refunds, failed payments and receipts",
         "k": "refund payment failed money back receipt razorpay upi"
+      },
+      "caricature": {
+        "t": "Caricature postcards",
+        "d": "Your photo turned into a caricature wedding card",
+        "k": "caricature cartoon photo postcard card drawing ai portrait"
       }
     }
   },
@@ -8323,5 +8341,88 @@
     },
     "askUs": "Still stuck? Message us on WhatsApp",
     "supportMessage": "Hi InviteForYou, I need help finding my invitation's edit link."
+  },
+  "caricature": {
+    "metaTitle": "Caricature wedding invitation card",
+    "eyebrow": "New",
+    "title": "Your caricature on your wedding card",
+    "intro": "Pick a design, send us your photo, and we'll turn the two of you into a fun caricature postcard. ₹{price}, sent within 24 hours of payment.",
+    "styleTitle": "Choose a design",
+    "sampleNote": "These are samples with made-up names. Your card will have your faces and your details.",
+    "customTitle": "My own idea",
+    "customBody": "Send us a reference picture or tell us what you'd like",
+    "styles": {
+      "matchbox": "Matchbox label",
+      "gopuram": "Temple gopuram",
+      "motorcycle": "Just married ride",
+      "auto": "Auto-rickshaw",
+      "cinema": "Cinema poster",
+      "oonjal": "Wedding oonjal",
+      "bullock-cart": "Village bullock cart",
+      "beach": "Beach sunset",
+      "toy-train": "Hill train",
+      "chettinad": "Chettinad mansion",
+      "tanjore": "Thanjavur painting",
+      "comic": "Superhero comic",
+      "cricket": "Cricket stadium",
+      "coffee": "Filter coffee",
+      "houseboat": "Kerala houseboat",
+      "boarding-pass": "Boarding pass",
+      "techies": "Techie couple",
+      "reception": "Grand reception",
+      "church": "Church wedding",
+      "nikah": "Nikah"
+    },
+    "photoTitle": "Add your photo",
+    "photoHint": "One clear photo of you both, or one photo of each of you. Bright light, facing the camera, no sunglasses or filters.",
+    "photoAdd": "Add photo",
+    "photoAlt": "Your photo",
+    "remove": "Remove this picture",
+    "photoError": "We couldn't use that picture. Please try a JPG or PNG, or a screenshot of it.",
+    "detailsTitle": "What should the card say?",
+    "names": "Names",
+    "namesPlaceholder": "Meera & Karthik",
+    "date": "Date",
+    "venue": "Time and venue",
+    "venuePlaceholder": "Muhurtham 7:30 to 9:00 AM, Sri Lakshmi Mahal, Madurai",
+    "notes": "Your own text and ideas (optional)",
+    "notesPlaceholder": "Extra words for the card, English or Tamil, clothes, colours, a pet, anything you'd like",
+    "reference": "Reference picture (optional)",
+    "referenceHint": "Seen a card or a look you like? Add it and we'll follow its style.",
+    "referenceAdd": "Add reference",
+    "sendTitle": "Where should we send it?",
+    "sendBy": {
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "sms": "SMS"
+    },
+    "smsHint": "SMS can't carry pictures, so we'll text you a link to download your card.",
+    "phone": "Mobile number",
+    "email": "Email",
+    "optional": "(optional)",
+    "consent": "Everyone in the photo is 18 or older and agrees to this. We make the caricature with an AI image tool, so your pictures are shared with that tool. <link>Privacy policy</link>",
+    "pay": "Pay ₹{price} and order",
+    "paying": "One moment…",
+    "payNote": "Secure payment by Razorpay. If we can't make your card, you get a full refund. <link>Refund terms</link>",
+    "needIdea": "Please describe your idea or add a reference picture.",
+    "needPhoto": "Please add a photo of the two of you.",
+    "needDetails": "Please fill in the names, date, and time and venue.",
+    "needDate": "Please choose today or a later date.",
+    "needPhone": "Please enter a valid mobile number.",
+    "needEmail": "Please enter your email address.",
+    "needConsent": "Please tick the box to confirm that everyone in the photo agrees.",
+    "tooMany": "Too many tries. Please wait a while, or message us on WhatsApp.",
+    "error": "Something went wrong and you haven't been charged. Please check your details and try again.",
+    "paymentFailed": "The payment didn't go through. Please try again.",
+    "verifyError": "We received your payment but couldn't confirm the order yet. Please don't pay again. Message us with this payment ID: {id}",
+    "doneTitle": "Thank you! Your order is in",
+    "doneBody": {
+      "whatsapp": "We'll make your caricature postcard and send it to you on WhatsApp within 24 hours.",
+      "email": "We'll make your caricature postcard and email it to you within 24 hours.",
+      "sms": "We'll make your caricature postcard and text you a link to it within 24 hours."
+    },
+    "doneRef": "Order number: {ref}",
+    "doneCta": "Say hello on WhatsApp",
+    "doneMessage": "Hi! I just ordered a caricature postcard. My order number is {ref}."
   }
 }

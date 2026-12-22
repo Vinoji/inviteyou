@@ -134,7 +134,7 @@ interface RazorpayOptions {
   name: string;
   description?: string;
   theme?: { color?: string };
-  prefill?: { contact?: string };
+  prefill?: { contact?: string; email?: string };
   handler: (response: RazorpayResponse) => void;
   modal?: { ondismiss?: () => void };
 }

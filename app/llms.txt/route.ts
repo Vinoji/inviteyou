@@ -1,6 +1,6 @@
 import { SITE } from "@/lib/site";
 import { SITE_URL } from "@/lib/seo";
-import { USUAL_PRICES, currentOffer, tierPriceInr } from "@/lib/pricing";
+import { CARICATURE_PRICE_INR, USUAL_PRICES, currentOffer, tierPriceInr } from "@/lib/pricing";
 import { CATEGORIES } from "@/lib/categories";
 import en from "@/messages/en.json";
 import { POSTS } from "@/lib/blog";
@@ -42,6 +42,7 @@ export function GET() {
     "## More",
     "",
     `- [Home](${SITE_URL}/): designs, features and pricing`,
+    `- [${en.caricature.metaTitle}](${SITE_URL}/caricature): ${en.caricature.intro.replace("{price}", String(CARICATURE_PRICE_INR))}`,
     `- [Live demos](${SITE_URL}/demo): every design's opening animation`,
     `- [Support and FAQ](${SITE_URL}/support)`,
     `- [Tamil version](${SITE_URL}/ta)`,

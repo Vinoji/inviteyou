@@ -4,22 +4,11 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Clapperboard, Download, Loader2, RotateCcw } from "lucide-react";
 import { track } from "@/lib/analytics";
+import { loadCheckout } from "@/lib/checkout";
 
 type Status = "loading" | "none" | "queued" | "rendering" | "ready" | "failed" | "error";
 
-const CHECKOUT_JS = "https://checkout.razorpay.com/v1/checkout.js";
 const POLL_MS = 10000;
-
-function loadCheckout(): Promise<void> {
-  if (window.Razorpay) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = CHECKOUT_JS;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error("checkout"));
-    document.head.appendChild(s);
-  });
-}
 
 /**
  * The owner's ₹99 WhatsApp video: buy it, wait while it's made (a couple of

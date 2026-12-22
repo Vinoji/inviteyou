@@ -28,6 +28,9 @@ export const OFFER_ENDS_AT = Date.parse("2026-12-31T23:59:59.999+05:30");
  */
 export const PREMIUM_PRICE_INR = 99;
 
+/** The caricature postcard (lib/caricature.ts): one price, offer or not. */
+export const CARICATURE_PRICE_INR = 99;
+
 export const TIER_PRICES: Record<Exclude<Tier, "free">, { offer: number; usual: number }> = {
   standard: { offer: 49, usual: 299 },
   premium: { offer: PREMIUM_PRICE_INR, usual: 599 },

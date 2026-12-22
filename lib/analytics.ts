@@ -23,6 +23,8 @@ export type FunnelEvent =
   | "video_payment_started"
   | "video_paid"
   | "video_downloaded"
+  | "caricature_payment_started"
+  | "caricature_paid"
   | "whatsapp_chat_clicked";
 
 export function track(event: FunnelEvent, props?: Record<string, string | number | boolean | undefined>) {

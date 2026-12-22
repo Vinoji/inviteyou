@@ -24,6 +24,7 @@ export default async function SiteFooter() {
       title: t("footer.product"),
       links: [
         { href: "/templates", label: t("nav.templates") },
+        { href: "/caricature", label: t("footer.caricature") },
         { href: "/#pricing", label: t("nav.pricing") },
         { href: "/demo", label: t("footer.demoVideos") },
         { href: "/blog", label: t("footer.blog") },

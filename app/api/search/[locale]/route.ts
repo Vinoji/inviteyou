@@ -29,6 +29,7 @@ const PAGES = [
   { key: "live", href: "/templates#value" },
   { key: "premium3d", href: "/templates#premium" },
   { key: "pricing", href: "/#pricing" },
+  { key: "caricature", href: "/caricature" },
   { key: "demo", href: "/demo" },
   { key: "blog", href: "/blog" },
   { key: "about", href: "/about" },
