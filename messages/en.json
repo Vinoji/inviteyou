@@ -501,6 +501,8 @@
     "groomParentsPlaceholder": "Mr. & Mrs. Rajendran Kumar",
     "brideParentsPlaceholder": "Mr. & Mrs. Suresh Rao",
     "familyHint": "Also hides automatically if both are left blank.",
+    "albumPartsTitle": "Sections in this design",
+    "albumPartsHint": "Switch off any section you don't want, so guests reach the venue sooner.",
     "photoGallery": "Photo gallery",
     "guestPhotosTitle": "Guest photos",
     "guestPhotosHint": "Lets guests upload their own photos from the published page — a shared carousel everyone can add to and see. Turn this off if you'd rather keep photos to just what you upload above.",

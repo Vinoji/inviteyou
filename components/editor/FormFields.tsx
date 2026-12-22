@@ -8,9 +8,12 @@ import { useTranslations } from "next-intl";
 export function SectionToggle({
   enabled,
   onChange,
+  labelledBy,
 }: {
   enabled: boolean;
   onChange: (value: boolean) => void;
+  /** Id of the text naming the section, where several switches are listed. */
+  labelledBy?: string;
 }) {
   const t = useTranslations("editor");
   return (
@@ -18,7 +21,8 @@ export function SectionToggle({
       type="button"
       role="switch"
       aria-checked={enabled}
-      aria-label={enabled ? t("hideSection") : t("showSection")}
+      aria-label={labelledBy ? undefined : enabled ? t("hideSection") : t("showSection")}
+      aria-labelledby={labelledBy}
       onClick={() => onChange(!enabled)}
       className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-neutral-400 hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300"
     >

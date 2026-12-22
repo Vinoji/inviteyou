@@ -224,7 +224,7 @@ export default function AlbumInvitation(props: PremiumProps) {
 
       {/* 2 · Swipe through our moments */}
       {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} />}
-      {showGallery && photos.length >= 3 && (
+      {showGallery && sections.swipe && photos.length >= 3 && (
         <Part kicker={t("swipeKicker")} title={t("swipeTitle")}>
           <SwipeStack photos={photos.slice(0, temple ? 10 : 8)} captions={captions} />
         </Part>
@@ -255,21 +255,21 @@ export default function AlbumInvitation(props: PremiumProps) {
       )}
 
       {/* Temple · Ring the bell, open the sanctum doors */}
-      {temple && photos.length >= 1 && (
+      {temple && sections.doors && photos.length >= 1 && (
         <Part kicker={t("doorsKicker")} title={t("doorsTitle")}>
           <SanctumDoors photo={at(4)} title={`${a} & ${b}`} sub={when.long} />
         </Part>
       )}
 
       {/* 4 · Tap to reveal */}
-      {showGallery && photos.length >= 1 && (
+      {showGallery && sections.tiles && photos.length >= 1 && (
         <Part kicker={t("tilesKicker")} title={t("tilesTitle")}>
           <RevealTiles photo={at(2)} glyphs={temple ? ["❁", "✺"] : pearl ? ["♥", "❦"] : undefined} />
         </Part>
       )}
 
       {/* 5 · Scratch to reveal the date */}
-      {data.weddingDate && (
+      {sections.scratch && data.weddingDate && (
         <Part kicker={t("scratchKicker")} title={t("scratchTitle")}>
           <ScratchCard
             photo={at(3)}
@@ -282,7 +282,7 @@ export default function AlbumInvitation(props: PremiumProps) {
       )}
 
       {/* Temple · Light the lamps */}
-      {temple && showGallery && photos.length >= 1 && (
+      {temple && showGallery && sections.lamps && photos.length >= 1 && (
         <Part kicker={t("lampsKicker")} title={t("lampsTitle")}>
           <LampLighting photo={at(5)} />
         </Part>
@@ -321,7 +321,7 @@ export default function AlbumInvitation(props: PremiumProps) {
       )}
 
       {/* Temple · A garland of photos */}
-      {temple && showGallery && photos.length >= 3 && (
+      {temple && showGallery && sections.garland && photos.length >= 3 && (
         <Part kicker={t("garlandKicker")} title={t("garlandTitle")}>
           <PhotoGarland photos={[at(6), at(7), at(8), at(9), at(10)]} />
           <p className={s.tapHint} style={{ display: "flex", justifyContent: "center" }}>
@@ -331,7 +331,7 @@ export default function AlbumInvitation(props: PremiumProps) {
       )}
 
       {/* 8 · Then & now */}
-      {showGallery && photos.length >= 2 && (
+      {showGallery && sections.compare && photos.length >= 2 && (
         <Part kicker={t("compareKicker")} title={t("compareTitle")}>
           <ThenNow before={at(photos.length - 1)} after={at(0)} />
           <p className={s.tapHint} style={{ display: "flex", justifyContent: "center" }}>
@@ -341,7 +341,7 @@ export default function AlbumInvitation(props: PremiumProps) {
       )}
 
       {/* 9 · Polaroid wall */}
-      {showGallery && photos.length >= 4 && (
+      {showGallery && sections.wall && photos.length >= 4 && (
         <Part kicker={t("wallKicker")} title={t("wallTitle")}>
           <PolaroidWall photos={photos.slice(0, 9)} captions={captions} />
           <p className={s.tapHint} style={{ display: "flex", justifyContent: "center" }}>
@@ -351,7 +351,7 @@ export default function AlbumInvitation(props: PremiumProps) {
       )}
 
       {/* 10 · Filmstrip */}
-      {showGallery && photos.length >= 2 && (
+      {showGallery && sections.strip && photos.length >= 2 && (
         <Part kicker={t("stripKicker")} title={t("stripTitle")}>
           <Filmstrip photos={photos} />
         </Part>

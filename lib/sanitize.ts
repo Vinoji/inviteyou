@@ -13,7 +13,7 @@ import type {
   FamilyRelation,
   ContentLocale,
 } from "./types";
-import { withDefaultSections, PLACE_SCENES, FAMILY_RELATIONS, MAX_FAMILY_MEMBERS, NAME_SIZE_MAX, NAME_SIZE_MIN } from "./types";
+import { withDefaultSections, DEFAULT_SECTIONS, PLACE_SCENES, FAMILY_RELATIONS, MAX_FAMILY_MEMBERS, NAME_SIZE_MAX, NAME_SIZE_MIN } from "./types";
 import { FONT_PAIRINGS } from "./fontPairings";
 import { isLibraryPhoto, isLibraryTrack } from "./mediaLibrary";
 import { maxPhotosFor } from "./photoPlan";
@@ -100,7 +100,7 @@ export function sanitizeSections(v: unknown): SectionToggles {
   // in the spread would otherwise overwrite the default with `undefined`
   // rather than being skipped.
   const partial: Partial<SectionToggles> = {};
-  for (const key of ["story", "family", "schedule", "gallery", "rsvp", "faq", "guestPhotos", "travel", "places"] as const) {
+  for (const key of Object.keys(DEFAULT_SECTIONS) as (keyof SectionToggles)[]) {
     if (typeof obj[key] === "boolean") partial[key] = obj[key] as boolean;
   }
   return withDefaultSections(partial);

@@ -55,6 +55,7 @@ import { isDateAllowed, todayIso } from "@/lib/dates";
 import { OWNER_PHONE_KEY } from "@/components/invite/WelcomeBanner";
 import {
   EMPTY_MONOGRAM,
+  ALBUM_PARTS,
   EMPTY_TRAVEL,
   NAME_SIZE_MAX,
   NAME_SIZE_MIN,
@@ -589,6 +590,13 @@ export default function Editor({
     } catch {
       return { kicker: "", title: "", canHide: false };
     }
+  }, [templateId, contentMessages, contentLocale]);
+  // The photo-album designs' pieces, named by the design's own headings.
+  const albumParts = useMemo(() => {
+    const ns = EVENTS_HEADING[templateId]?.ns;
+    if (!ns || !/^premium\.(album|templeAlbum|pearlAlbum)$/.test(ns)) return [];
+    const tt = contentT(contentMessages, contentLocale, ns);
+    return ALBUM_PARTS.filter((p) => !p.templeOnly || ns === "premium.templeAlbum").map((p) => ({ ...p, title: tt(`${p.key}Title`) }));
   }, [templateId, contentMessages, contentLocale]);
   // The 3D designs' section headings in their own world's words, as the
   // placeholders for the couple's (lib/headings.ts).
@@ -1968,6 +1976,27 @@ export default function Editor({
                     />
                   )}
                 </FormSection>
+
+                {albumParts.length > 0 && (
+                  <FormSection title={t("albumPartsTitle")}>
+                    <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{t("albumPartsHint")}</p>
+                    <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
+                      {albumParts
+                        .filter((p) => !p.gallery || data.sections.gallery)
+                        .map((p) => (
+                          <li key={p.key} className="flex min-h-11 items-center justify-between gap-3 text-sm text-neutral-800 dark:text-neutral-200">
+                            <span id={`part-${p.key}`} lang={contentLocale}>{p.title}</span>
+                            {/* Drafts saved before these switches have no value: on. */}
+                            <SectionToggle
+                              labelledBy={`part-${p.key}`}
+                              enabled={data.sections[p.key] ?? true}
+                              onChange={(v) => updateSection(p.key, v)}
+                            />
+                          </li>
+                        ))}
+                    </ul>
+                  </FormSection>
+                )}
 
                 {/* A YouTube video on the invitation (lib/youtube.ts). */}
                 <ExtraCard

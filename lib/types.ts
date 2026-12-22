@@ -30,7 +30,31 @@ export interface SectionToggles {
   guestPhotos: boolean;
   travel: boolean;
   places: boolean;
+  // The photo-album designs' own pieces (ALBUM_PARTS).
+  swipe: boolean;
+  doors: boolean;
+  tiles: boolean;
+  scratch: boolean;
+  lamps: boolean;
+  garland: boolean;
+  compare: boolean;
+  wall: boolean;
+  strip: boolean;
 }
+
+/** The album designs' interactive pieces, in page order; each heading is the
+ * design's `<key>Title` message. `gallery` ones also need the gallery on. */
+export const ALBUM_PARTS: { key: keyof SectionToggles; gallery?: boolean; templeOnly?: boolean }[] = [
+  { key: "swipe", gallery: true },
+  { key: "doors", templeOnly: true },
+  { key: "tiles", gallery: true },
+  { key: "scratch" },
+  { key: "lamps", gallery: true, templeOnly: true },
+  { key: "garland", gallery: true, templeOnly: true },
+  { key: "compare", gallery: true },
+  { key: "wall", gallery: true },
+  { key: "strip", gallery: true },
+];
 
 export const DEFAULT_SECTIONS: SectionToggles = {
   story: true,
@@ -42,6 +66,15 @@ export const DEFAULT_SECTIONS: SectionToggles = {
   guestPhotos: true,
   travel: true,
   places: true,
+  swipe: true,
+  doors: true,
+  tiles: true,
+  scratch: true,
+  lamps: true,
+  garland: true,
+  compare: true,
+  wall: true,
+  strip: true,
 };
 
 export interface FaqItem {
