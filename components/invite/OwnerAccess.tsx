@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Clapperboard, KeyRound, MessageCircle, Pencil, Users } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { whatsappUrl } from "@/lib/share";
 import { findMyInvitation, rememberInvitation } from "@/lib/myInvitations";
-import WelcomeBanner from "./WelcomeBanner";
+import WelcomeBanner, { type WelcomeStep } from "./WelcomeBanner";
 import VideoOffer from "./VideoOffer";
 
 /** sessionStorage key holding the owner's token for one invitation. */
@@ -19,9 +18,9 @@ interface OwnerSession {
 
 /**
  * Owner-only tools on the public invitation page:
- * - right after purchase, the edit-link popup (WelcomeBanner);
+ * - right after purchase, the save-then-share popup (WelcomeBanner);
  * - a small "Host tools" bar that stays available after the popup is
- *   closed: Edit, RSVPs, and reopen the edit-link popup.
+ *   closed: Edit, RSVPs, and reopen the popup at either step.
  *
  * The edit token arrives once, in the post-payment redirect URL. It's moved
  * straight into this tab's sessionStorage and removed from the address bar,
@@ -58,7 +57,8 @@ export default function OwnerAccess({
   const t = useTranslations("invite.ownerBar");
   const fromUrl = editToken && templateId ? { token: editToken, templateId } : null;
   const [owner, setOwner] = useState<OwnerSession | null>(fromUrl);
-  const [popupOpen, setPopupOpen] = useState(welcome && Boolean(fromUrl));
+  const [popup, setPopup] = useState<WelcomeStep | null>(welcome && fromUrl ? "keep" : null);
+  const closePopup = useCallback(() => setPopup(null), []);
   const [videoOpen, setVideoOpen] = useState(false);
 
   useEffect(() => {
@@ -93,7 +93,7 @@ export default function OwnerAccess({
 
   return (
     <>
-      {popupOpen && (
+      {popup && (
         <WelcomeBanner
           slug={slug}
           templateId={owner.templateId}
@@ -101,7 +101,8 @@ export default function OwnerAccess({
           accentColor={accentColor}
           sent={sent}
           guestMessage={guestMessage}
-          onClose={() => setPopupOpen(false)}
+          initialStep={popup}
+          onClose={closePopup}
         />
       )}
       <nav
@@ -120,11 +121,11 @@ export default function OwnerAccess({
           <Users size={13} aria-hidden />
           {t("rsvps")}
         </Link>
-        <a href={whatsappUrl(guestMessage)} target="_blank" rel="noopener noreferrer" className={pill}>
+        <button type="button" onClick={() => setPopup("share")} className={pill}>
           <MessageCircle size={13} aria-hidden />
           {t("share")}
-        </a>
-        <button type="button" onClick={() => setPopupOpen(true)} className={pill}>
+        </button>
+        <button type="button" onClick={() => setPopup("keep")} className={pill}>
           <KeyRound size={13} aria-hidden />
           {t("editLink")}
         </button>

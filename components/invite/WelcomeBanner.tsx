@@ -1,27 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Check, Copy, KeyRound, Link2, MessageCircle, MessageSquare, PartyPopper, Send, Users, X } from "lucide-react";
+import { Check, Copy, KeyRound, Link2, MessageSquare, PartyPopper, Send, Users, X } from "lucide-react";
 import { whatsappUrl, waPhone } from "@/lib/share";
+import ShareCardButton from "./ShareCardButton";
 import VideoOffer from "./VideoOffer";
 
 /** sessionStorage key the editor leaves the buyer's number under, just
  * before redirecting here — so it never travels in the URL. */
 export const OWNER_PHONE_KEY = "inviteyou:owner-phone";
 
+export type WelcomeStep = "keep" | "share";
+
 /**
- * Right after purchase (and again from the Host tools bar): what to do now,
- * in order.
- *   1. Share with guests — WhatsApp opens with the ready invitation message
- *      (names, date, times, venues, link); or copy the message / the link.
- *   2. Keep the edit link — send it to their own WhatsApp (their number is
- *      filled in when we have it) or copy it. It's also remembered on this
- *      device (lib/myInvitations), and can be recovered with the payment ID
- *      at /my-invitations.
- * The edit link (with its token) is only ever handed to the browser here,
- * via the one-time post-payment redirect, and by message to the buyer.
+ * Right after purchase (and again from the Host tools bar), one thing at a time:
+ *   1. "keep" — save the private edit link: to their own WhatsApp (their
+ *      number is filled in when we have it), or copy / SMS. Doing any of
+ *      them moves on. First, because people leave once they've shared.
+ *   2. "share" — the card image with the ready message, together.
+ * The edit link is also remembered on this device (lib/myInvitations), and
+ * can be recovered with the payment ID at /my-invitations. It (with its
+ * token) is only ever handed to the browser here, via the one-time
+ * post-payment redirect, and by message to the buyer.
  */
 export default function WelcomeBanner({
   slug,
@@ -30,6 +32,7 @@ export default function WelcomeBanner({
   accentColor,
   sent,
   guestMessage,
+  initialStep,
   onClose,
 }: {
   slug: string;
@@ -40,9 +43,14 @@ export default function WelcomeBanner({
   sent: "whatsapp" | "sms" | null;
   /** The ready WhatsApp invitation for guests (lib/guestMessage). */
   guestMessage: string;
+  initialStep: WelcomeStep;
   onClose: () => void;
 }) {
   const t = useTranslations("invite.welcomeBanner");
+  const tCard = useTranslations("invite.card");
+  const locale = useLocale();
+  const [step, setStep] = useState<WelcomeStep>(initialStep);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [copied, setCopied] = useState<"" | "message" | "link" | "edit">("");
   const [phone, setPhone] = useState("");
   const [editUrl, setEditUrl] = useState(`/create/${templateId}?edit=${slug}&token=${editToken}`);
@@ -59,10 +67,12 @@ export default function WelcomeBanner({
       } catch {
         // No sessionStorage — the send buttons just open without a number.
       }
-      closeRef.current?.focus();
     }, 0);
     return () => clearTimeout(id);
   }, [slug, templateId, editToken]);
+
+  // The button just used is gone on the next step: keep focus in the dialog.
+  useEffect(() => closeRef.current?.focus(), [step]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -77,14 +87,24 @@ export default function WelcomeBanner({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(what);
-      setTimeout(() => setCopied(""), 2000);
+      setTimeout(() => {
+        setCopied("");
+        if (what === "edit") setStep("share");
+      }, 1200);
     } catch {
-      // Clipboard unavailable — the edit link is still visible below.
+      // Clipboard unavailable: show the link to copy by hand.
+      if (what === "edit") setCopyFailed(true);
     }
   }
+  // After the tap has opened WhatsApp / SMS.
+  const next = () => setTimeout(() => setStep("share"), 400);
 
-  const step = "rounded-2xl border p-4";
-  const num = "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white";
+  // The same picture is previewed and shared, so it's fetched once. With
+  // the page's own language prefix: without it Tamil pages get a redirect.
+  const cardImage = `${locale === "en" ? "" : `/${locale}`}/invite/${slug}/card/image?w=1200`;
+  const primary =
+    "mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-base font-bold text-[#08331a] shadow-sm";
+  const foot = "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold hover:underline";
   const ghost =
     "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-neutral-300 px-3 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
@@ -114,109 +134,123 @@ export default function WelcomeBanner({
             <h2 id="welcome-title" className="font-serif text-xl font-bold text-neutral-900 dark:text-neutral-50">
               {t("title")}
             </h2>
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">{t("lead")}</p>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">{t("stepOf", { n: step === "keep" ? 1 : 2 })}</p>
           </div>
         </div>
 
-        {/* 1 · Share with guests */}
-        <section className={`${step} mt-4 border-emerald-200 bg-emerald-50/60 dark:border-emerald-900 dark:bg-emerald-950/30`}>
-          <h3 className="flex items-center gap-2 font-semibold text-neutral-900 dark:text-neutral-50">
-            <span className={`${num} bg-emerald-600`}>1</span>
-            {t("shareTitle")}
-          </h3>
-          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">{t("shareBody")}</p>
-          <a
-            href={whatsappUrl(guestMessage)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-base font-bold text-white shadow-sm"
-          >
-            <MessageCircle size={18} aria-hidden />
-            {t("shareWhatsapp")}
-          </a>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => copy(guestMessage, "message")} className={ghost}>
-              {copied === "message" ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
-              {copied === "message" ? t("copied") : t("copyMessage")}
-            </button>
-            <button type="button" onClick={() => copy(inviteUrl, "link")} className={ghost}>
-              {copied === "link" ? <Check size={15} aria-hidden /> : <Link2 size={15} aria-hidden />}
-              {copied === "link" ? t("copied") : t("copyLink")}
-            </button>
-          </div>
-          <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">{t("previewTip")}</p>
-        </section>
-
-        {/* 2 · Keep the edit link */}
-        <section className={`${step} mt-3 border-amber-200 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/30`}>
-          <h3 className="flex items-center gap-2 font-semibold text-neutral-900 dark:text-neutral-50">
-            <span className={`${num} bg-amber-600`}>2</span>
-            {t("keepTitle")}
-          </h3>
-          <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-300">{t("keepBody")}</p>
-          {sent && (
-            <p className="mt-2 flex items-start gap-2 text-sm font-medium text-emerald-800 dark:text-emerald-300" role="status">
-              <Check size={16} className="mt-0.5 shrink-0" aria-hidden />
-              {sent === "whatsapp" ? t("sentWhatsapp") : t("sentSms")}
-            </p>
-          )}
-          <a
-            href={whatsappUrl(selfMessage, digits || undefined)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#25D366] bg-white px-4 text-sm font-bold text-[#128C4A] dark:bg-neutral-900"
-          >
-            <Send size={16} aria-hidden />
-            {digits ? t("sendToMyWhatsapp") : t("sendWhatsapp")}
-          </a>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => copy(editUrl, "edit")} className={ghost}>
-              {copied === "edit" ? <Check size={15} aria-hidden /> : <KeyRound size={15} aria-hidden />}
-              {copied === "edit" ? t("copied") : t("copyEditLink")}
-            </button>
+        {step === "keep" ? (
+          <section className="mt-4">
+            <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">{t("keepTitle")}</h3>
+            <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-300">{t("keepBody")}</p>
+            {sent && (
+              <p className="mt-2 flex items-start gap-2 text-sm font-medium text-emerald-800 dark:text-emerald-300" role="status">
+                <Check size={16} className="mt-0.5 shrink-0" aria-hidden />
+                {sent === "whatsapp" ? t("sentWhatsapp") : t("sentSms")}
+              </p>
+            )}
             <a
-              // "?&body=" works on both iOS and Android SMS apps.
-              href={`sms:${digits ? `+${digits}` : ""}?&body=${encodeURIComponent(selfMessage)}`}
-              className={ghost}
+              href={whatsappUrl(selfMessage, digits || undefined)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={next}
+              className={primary}
             >
-              <MessageSquare size={15} aria-hidden />
-              {t("sendSms")}
+              <Send size={18} aria-hidden />
+              {digits ? t("sendToMyWhatsapp") : t("sendWhatsapp")}
             </a>
-          </div>
-          <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">
-            {t.rich("savedHere", {
-              link: (chunks) => (
-                <Link href="/my-invitations" className="font-semibold underline underline-offset-2">
-                  {chunks}
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => copy(editUrl, "edit")} className={ghost}>
+                {copied === "edit" ? <Check size={15} aria-hidden /> : <KeyRound size={15} aria-hidden />}
+                {copied === "edit" ? t("copied") : t("copyEditLink")}
+              </button>
+              <a
+                // "?&body=" works on both iOS and Android SMS apps.
+                href={`sms:${digits ? `+${digits}` : ""}?&body=${encodeURIComponent(selfMessage)}`}
+                onClick={next}
+                className={ghost}
+              >
+                <MessageSquare size={15} aria-hidden />
+                {t("sendSms")}
+              </a>
+            </div>
+            {copyFailed && (
+              <input
+                readOnly
+                aria-label={t("keepTitle")}
+                value={editUrl}
+                onFocus={(e) => e.currentTarget.select()}
+                className="mt-2 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-xs dark:border-neutral-700 dark:bg-neutral-800"
+              />
+            )}
+            <p className="mt-3 text-xs text-neutral-600 dark:text-neutral-400">
+              {t.rich("savedHere", {
+                link: (chunks) => (
+                  <Link href="/my-invitations" className="font-semibold underline underline-offset-2">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+            <button
+              type="button"
+              onClick={() => setStep("share")}
+              className="mt-2 min-h-11 w-full text-sm font-semibold text-neutral-600 hover:underline dark:text-neutral-300"
+            >
+              {sent ? t("next") : t("later")}
+            </button>
+          </section>
+        ) : (
+          <section className="mt-4">
+            <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">{t("shareTitle")}</h3>
+            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">{t("shareBody")}</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cardImage} alt={t("cardAlt")} className="mx-auto mt-3 aspect-[148/210] h-60 rounded-lg bg-neutral-100 object-contain shadow-md dark:bg-neutral-800" />
+            <ShareCardButton
+              imageUrl={cardImage}
+              fileName={`${slug}-invitation-card.png`}
+              text={guestMessage}
+              label={tCard("shareWa")}
+              preparing={t("preparing")}
+              hint={tCard("copiedHint")}
+              className={primary}
+            />
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => copy(guestMessage, "message")} className={ghost}>
+                {copied === "message" ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
+                {copied === "message" ? t("copied") : t("copyMessage")}
+              </button>
+              <button type="button" onClick={() => copy(inviteUrl, "link")} className={ghost}>
+                {copied === "link" ? <Check size={15} aria-hidden /> : <Link2 size={15} aria-hidden />}
+                {copied === "link" ? t("copied") : t("copyLink")}
+              </button>
+            </div>
+
+            <div className="mt-4">
+              <VideoOffer slug={slug} token={editToken} accentColor={accentColor} />
+            </div>
+            <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">{t("expiryNote")}</p>
+
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-x-4">
+                <button type="button" onClick={() => setStep("keep")} className={foot} style={{ color: accentColor }}>
+                  <KeyRound size={15} aria-hidden />
+                  {t("editLink")}
+                </button>
+                <Link href={`/rsvps/${slug}?token=${editToken}`} className={foot} style={{ color: accentColor }}>
+                  <Users size={15} aria-hidden />
+                  {t("viewRsvps")}
                 </Link>
-              ),
-            })}
-          </p>
-        </section>
-
-        <div className="mt-3">
-          <VideoOffer slug={slug} token={editToken} accentColor={accentColor} />
-        </div>
-
-        <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">{t("expiryNote")}</p>
-
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <Link
-            href={`/rsvps/${slug}?token=${editToken}`}
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold hover:underline"
-            style={{ color: accentColor }}
-          >
-            <Users size={15} aria-hidden />
-            {t("viewRsvps")}
-          </Link>
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-11 rounded-xl bg-neutral-900 px-5 text-sm font-semibold text-white dark:bg-neutral-100 dark:text-neutral-900"
-          >
-            {t("done")}
-          </button>
-        </div>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-11 rounded-xl bg-neutral-900 px-5 text-sm font-semibold text-white dark:bg-neutral-100 dark:text-neutral-900"
+              >
+                {t("done")}
+              </button>
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

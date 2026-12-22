@@ -1,7 +1,7 @@
 "use client";
 
-import OwnerLookup from "./OwnerLookup";
-import { useCallback, useEffect, useState } from "react";
+import OwnerLookup, { CopyButton, OwnerLinks, findOwner, type Found } from "./OwnerLookup";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
 import { app } from "@/lib/firebase";
 
@@ -34,6 +34,8 @@ export default function AdminDashboard({ posthogUrl }: { posthogUrl: string }) {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState("");
+  // The sale whose edit link is open in the table.
+  const [open, setOpen] = useState<{ row: number; found?: Found; error?: string } | null>(null);
 
   const load = useCallback(async (u: User) => {
     const res = await fetch("/api/admin/stats", { headers: { Authorization: `Bearer ${await u.getIdToken()}` }, cache: "no-store" });
@@ -42,6 +44,14 @@ export default function AdminDashboard({ posthogUrl }: { posthogUrl: string }) {
     if (!res.ok) return setError("Couldn't load the numbers.");
     setStats(await res.json());
   }, []);
+
+  async function toggleLinks(row: number, slug: string) {
+    if (open?.row === row) return setOpen(null);
+    setOpen({ row });
+    // Another row may have been opened while this one loaded.
+    const show = (r: { found?: Found; error?: string }) => setOpen((o) => (o?.row === row ? { row, ...r } : o));
+    await findOwner(user!, slug).then((found) => show({ found }), (e: Error) => show({ error: e.message }));
+  }
 
   // signed in (or out): load the numbers for an admin
   useEffect(
@@ -77,7 +87,7 @@ export default function AdminDashboard({ posthogUrl }: { posthogUrl: string }) {
         <h1 className="font-serif text-3xl font-bold">Dashboard</h1>
         <div className="flex items-center gap-3 text-sm">
           <span className="text-neutral-500">{user.email}</span>
-          <button type="button" onClick={() => load(user)} className="rounded-full border px-3 py-1">
+          <button type="button" onClick={() => (setOpen(null), load(user))} className="rounded-full border px-3 py-1">
             Refresh
           </button>
           <button type="button" onClick={() => signOut(auth)} className="rounded-full border px-3 py-1">
@@ -150,21 +160,45 @@ export default function AdminDashboard({ posthogUrl }: { posthogUrl: string }) {
 
           <section className={card}>
             <h2 className="font-semibold">Latest sales</h2>
+            <div className="overflow-x-auto">
             <table className="mt-2 w-full text-sm">
               <tbody className="[&_td]:py-1.5">
                 {stats.latest.map((p, i) => (
-                  <tr key={i} className="border-t border-neutral-100 dark:border-neutral-800">
+                  <Fragment key={i}>
+                  <tr className="border-t border-neutral-100 dark:border-neutral-800">
                     <td className="text-neutral-500">{new Date(p.at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}</td>
                     <td>{p.purpose}</td>
                     <td>
-                      <a className="underline" href={`/invite/${p.slug}`} target="_blank" rel="noreferrer">{p.slug}</a>
+                      <a className="break-all underline" href={`/invite/${p.slug}`} target="_blank" rel="noreferrer">{p.slug}</a>
                     </td>
-                    <td>{p.templateId ?? ""}</td>
+                    <td className="max-sm:hidden">{p.templateId ?? ""}</td>
                     <td className="text-right tabular-nums">{rupees(p.inr)}{p.coupon ? ` · ${p.coupon}` : ""}</td>
                   </tr>
+                  {/* Under the sale, not in a last column: that was off-screen on phones. */}
+                  {p.slug && (
+                    <tr>
+                      <td colSpan={5}>
+                        <div className="flex gap-2 pb-1">
+                          <CopyButton label="Copy link" text={`${window.location.origin}/invite/${p.slug}`} />
+                          <button type="button" aria-expanded={open?.row === i} onClick={() => toggleLinks(i, p.slug)} className="rounded-full border px-3 py-1.5 text-sm font-semibold">
+                            Edit link
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                  {open?.row === i && (
+                    <tr>
+                      <td colSpan={5}>
+                        {open.found ? <OwnerLinks found={open.found} /> : <p className={open.error ? "text-red-600" : "text-neutral-500"}>{open.error ?? "Loading…"}</p>}
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 ))}
               </tbody>
             </table>
+            </div>
           </section>
 
           <section className={card}>

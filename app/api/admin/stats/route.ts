@@ -67,7 +67,7 @@ export async function GET(req: NextRequest) {
 
   const latest = real
     .sort((a, b) => (b.at ?? 0) - (a.at ?? 0))
-    .slice(0, 15)
+    .slice(0, 50)
     .map((p) => ({ at: p.at, purpose: p.purpose ?? "publish", slug: p.slug, templateId: p.templateId, inr: Math.round((p.amountPaise ?? 0) / 100), coupon: p.coupon ?? null }));
 
   const publishes = real.filter((p) => (p.purpose ?? "publish") === "publish");
