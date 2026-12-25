@@ -2,9 +2,9 @@
 
 .root {
   --cream: #fffaf3;
-  --blush: #e8a4b2;
+  --blush: #c2566f;
   --blush-soft: #fde2e7;
-  --sage: #9fb49a;
+  --sage: #5f7a5a;
   --sky: #cfe3f0;
   --ink: #4a3b40;
   --soft: #7d6c72;
@@ -232,7 +232,7 @@
 .calendarHint {
   margin-top: 8px;
   font-size: 12.5px;
-  color: var(--soft);
+  color: var(--ink);
 }
 
 .note {
@@ -313,14 +313,11 @@
   border-bottom: 1px solid var(--edge);
 }
 .guideItem > p:first-child {
-  display: flex;
-  justify-content: space-between;
   gap: 12px;
   font-size: 15px;
 }
 .guideItem span {
   color: var(--soft);
-  white-space: nowrap;
 }
 .guideText {
   margin-top: 3px;

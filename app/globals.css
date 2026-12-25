@@ -104,6 +104,16 @@ body {
   animation-play-state: paused !important;
 }
 
+/* The guest's own "Reduce motion" choice (lib/motionPref.ts): every CSS
+   animation jumps to its end and nothing loops, except a loading spinner. */
+html[data-motion="reduced"] *:not(.animate-spin),
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+}
+
 /* Touch devices: no blur-behind. Re-blurring what moves underneath (the
    header over the animated hero, chips, overlays) every frame is one of
    the most expensive things a phone GPU can be asked to do; the elements
@@ -145,6 +155,31 @@ body {
 }
 .animate-fade-in {
   animation: fade-in 0.5s ease-out both;
+}
+
+/* The shared sections (questions, photos, wishes) are written in dark greys:
+   on a dark card they take the card's own light text colour. */
+.on-dark {
+  --color-neutral-900: currentcolor;
+  --color-neutral-800: currentcolor;
+  --color-neutral-700: currentcolor;
+  --color-neutral-600: color-mix(in srgb, currentcolor 80%, transparent);
+  --color-neutral-500: color-mix(in srgb, currentcolor 70%, transparent);
+  --color-neutral-400: color-mix(in srgb, currentcolor 60%, transparent);
+  --color-neutral-300: color-mix(in srgb, currentcolor 40%, transparent);
+  --color-neutral-200: color-mix(in srgb, currentcolor 25%, transparent);
+}
+
+/* What people type may hold a pasted link or a very long word: it breaks
+   instead of running off a phone's screen. Headings on an invitation get
+   smaller instead (NameFit); "anywhere" lets their box show its real width. */
+@layer base {
+  p {
+    overflow-wrap: break-word;
+  }
+  .name-fit :is(h1, h2, h3, h4, [data-fit]) {
+    overflow-wrap: anywhere;
+  }
 }
 
 /*

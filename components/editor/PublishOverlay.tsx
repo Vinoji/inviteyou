@@ -82,7 +82,7 @@ export default function PublishOverlay({
                       ? "font-semibold text-neutral-900 dark:text-neutral-50"
                       : done
                         ? "text-neutral-500 line-through decoration-neutral-300 dark:text-neutral-400"
-                        : "text-neutral-400 dark:text-neutral-500"
+                        : "text-neutral-500 dark:text-neutral-400"
                   }
                 >
                   {t(step)}

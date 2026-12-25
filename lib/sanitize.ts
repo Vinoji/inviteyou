@@ -1,7 +1,15 @@
 import "server-only";
+import { sanitizeCardWording } from "./cardWording";
+import { getCategoryConfig } from "./categories";
+import { earliestAllowedOnServer, isDateAllowed } from "./dates";
+import { sanitizeEventDate } from "./eventDates";
+import { isOurStorageFile } from "./media/viaSite";
+import { TEMPLATE_IDS, getTemplateConfig } from "./templates";
+import { sanitizeWording } from "./wording";
 import { normaliseYouTube } from "./youtube";
 import { SECTION_HEADINGS, type SectionHeading, type SectionHeadings } from "./headings";
 import type {
+  InvitationData,
   VenueInfo,
   SectionToggles,
   FaqItem,
@@ -18,18 +26,83 @@ import { FONT_PAIRINGS } from "./fontPairings";
 import { isLibraryPhoto, isLibraryTrack } from "./mediaLibrary";
 import { maxPhotosFor } from "./photoPlan";
 
-/** A download URL from this app's Firebase Storage — the only place photos
- * and music are uploaded to (lib/mediaLibrary paths are allowed separately).
- * Anything else is dropped: photo URLs are
- * fetched server-side (share preview images), so an arbitrary address
- * would let anyone make the server request it. */
-function isStorageUrl(v: string): boolean {
-  try {
-    const u = new URL(v);
-    return u.protocol === "https:" && u.hostname === "firebasestorage.googleapis.com";
-  } catch {
-    return false;
+/**
+ * An invitation from the editor, checked and cleaned for saving or drawing.
+ * The one list of its fields: a new draft, an owner's edit and the free card
+ * all go through here. What the browser didn't send is left out, so an edit
+ * keeps what's saved.
+ */
+export function cleanInvitation(
+  body: unknown,
+  {
+    savedDate,
+    anyDate = false,
+  }: {
+    /** The date the invitation already has, which may stay even once past. */
+    savedDate?: string;
+    /** For a card that isn't published: past dates are fine too. */
+    anyDate?: boolean;
+  } = {}
+): { ok: true; data: InvitationData } | { ok: false; error: string } {
+  const v = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
+  const templateId = str(v.templateId, 80);
+  if (!TEMPLATE_IDS.includes(templateId)) return { ok: false, error: "Invalid template." };
+
+  const category = getCategoryConfig(getTemplateConfig(templateId).category);
+  const brideName = str(v.brideName, 100).trim();
+  const groomName = str(v.groomName, 100).trim();
+  if (!brideName || (!category.singlePerson && !groomName)) {
+    return { ok: false, error: "Please fill in the name field(s)." };
   }
+
+  const weddingDate = str(v.weddingDate, 20);
+  const allowPast = anyDate || Boolean(category.allowPastDate);
+  if (!isDateAllowed(weddingDate, { allowPast, earliest: earliestAllowedOnServer(), saved: savedDate })) {
+    return { ok: false, error: "Please choose today or a future date." };
+  }
+
+  // Typed to name every field, so a new one can't be forgotten here.
+  const data: { [K in keyof Required<InvitationData>]: InvitationData[K] } = {
+    templateId,
+    groomName,
+    brideName,
+    weddingDate,
+    ceremonyTime: str(v.ceremonyTime, 60),
+    ceremonyVenue: sanitizeVenue(v.ceremonyVenue),
+    receptionTime: str(v.receptionTime, 60),
+    receptionVenue: sanitizeVenue(v.receptionVenue),
+    story: str(v.story, 4000),
+    groomParents: str(v.groomParents, 150),
+    brideParents: str(v.brideParents, 150),
+    accentColor: sanitizeAccentColor(v.accentColor),
+    fontPairing: sanitizeFontPairing(v.fontPairing),
+    photos: sanitizePhotos(v.photos, templateId),
+    backgroundMusic: sanitizeBackgroundMusic(v.backgroundMusic),
+    sections: sanitizeSections(v.sections),
+    faq: sanitizeFaq(v.faq),
+    travel: sanitizeTravel(v.travel),
+    places: sanitizePlaces(v.places),
+    monogram: sanitizeMonogram(v.monogram),
+    nameSize: sanitizeNameSize(v.nameSize),
+    nameOrder: sanitizeNameOrder(v.nameOrder),
+    receptionDate: sanitizeEventDate(v.receptionDate),
+    eventALabel: sanitizeLabel(v.eventALabel),
+    eventBLabel: sanitizeLabel(v.eventBLabel),
+    eventsKicker: sanitizeLabel(v.eventsKicker),
+    eventsTitle: sanitizeLabel(v.eventsTitle),
+    eventsTitleHidden: typeof v.eventsTitleHidden === "boolean" ? v.eventsTitleHidden : undefined,
+    inviteLine: sanitizeLine(v.inviteLine),
+    headings: sanitizeHeadings(v.headings),
+    wording: sanitizeWording(v.wording),
+    cardWording: sanitizeCardWording(v.cardWording),
+    videoUrl: sanitizeVideoUrl(v.videoUrl),
+    brideFamily: Array.isArray(v.brideFamily) ? sanitizeFamily(v.brideFamily) : undefined,
+    groomFamily: Array.isArray(v.groomFamily) ? sanitizeFamily(v.groomFamily) : undefined,
+    contentLocale: sanitizeContentLocale(v.contentLocale),
+  };
+  // Firestore refuses `undefined`.
+  const sent = Object.fromEntries(Object.entries(data).filter(([, x]) => x !== undefined));
+  return { ok: true, data: sent as unknown as InvitationData };
 }
 
 /** Only real web links for guests to click — no `javascript:` and the like. */
@@ -43,11 +116,11 @@ function webLink(v: unknown, max: number): string {
   }
 }
 
-export function sanitizeFontPairing(v: unknown): string {
+function sanitizeFontPairing(v: unknown): string {
   return FONT_PAIRINGS.some((f) => f.id === v) ? (v as string) : "classic-serif";
 }
 
-export function sanitizeVenue(v: unknown): VenueInfo {
+function sanitizeVenue(v: unknown): VenueInfo {
   if (!v || typeof v !== "object") return { name: "", address: "", mapsLink: "" };
   const obj = v as Record<string, unknown>;
   return {
@@ -70,31 +143,29 @@ function coords(lat: unknown, lng: unknown): { lat?: number; lng?: number } {
     : {};
 }
 
-export function sanitizeAccentColor(c: unknown): string {
+function sanitizeAccentColor(c: unknown): string {
   return typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c) ? c : "#b8860b";
 }
 
-export function sanitizePhotos(p: unknown, templateId: string): string[] {
+/** Our own uploads and library photos only: share pictures are fetched by the
+ * server, so any other address would let anyone make it request that. */
+function sanitizePhotos(p: unknown, templateId: string): string[] {
   if (!Array.isArray(p)) return [];
   return p
-    .filter((x): x is string => typeof x === "string" && x.length <= 1000 && (isStorageUrl(x) || isLibraryPhoto(x)))
+    .filter((x): x is string => typeof x === "string" && x.length <= 1000 && (isOurStorageFile(x) || isLibraryPhoto(x)))
     .slice(0, maxPhotosFor(templateId));
 }
 
-export function sanitizeParentsLine(v: unknown): string {
-  return typeof v === "string" ? v.slice(0, 150) : "";
-}
-
 /** A Storage download URL or a library track, or "" for no background track. */
-export function sanitizeBackgroundMusic(v: unknown): string {
-  return typeof v === "string" && v.length <= 1000 && (isStorageUrl(v) || isLibraryTrack(v)) ? v : "";
+function sanitizeBackgroundMusic(v: unknown): string {
+  return typeof v === "string" && v.length <= 1000 && (isOurStorageFile(v) || isLibraryTrack(v)) ? v : "";
 }
 
 export function sanitizeAttendingSide(v: unknown): "groom" | "bride" | "friend" | undefined {
   return v === "groom" || v === "bride" || v === "friend" ? v : undefined;
 }
 
-export function sanitizeSections(v: unknown): SectionToggles {
+function sanitizeSections(v: unknown): SectionToggles {
   const obj = v && typeof v === "object" ? (v as Record<string, unknown>) : {};
   // Only include keys that are genuinely booleans — an explicit `undefined`
   // in the spread would otherwise overwrite the default with `undefined`
@@ -110,21 +181,13 @@ export function sanitizeUploaderName(v: unknown): string {
   return typeof v === "string" ? v.trim().slice(0, 100) : "";
 }
 
-/** A Firebase Storage download URL a guest just uploaded to. Restricted to
- * that host specifically (not just "any string") so this route can't be
- * used to register arbitrary external image URLs into the gallery. */
+/** The photo a guest just uploaded to our Storage; any other address could
+ * put a stranger's picture in the gallery. */
 export function sanitizeGuestPhotoUrl(v: unknown): string {
-  if (typeof v !== "string" || v.length > 1000) return "";
-  try {
-    const parsed = new URL(v);
-    if (parsed.protocol !== "https:" || parsed.hostname !== "firebasestorage.googleapis.com") return "";
-    return v;
-  } catch {
-    return "";
-  }
+  return typeof v === "string" && v.length <= 1000 && isOurStorageFile(v) ? v : "";
 }
 
-export function sanitizeFaq(v: unknown): FaqItem[] {
+function sanitizeFaq(v: unknown): FaqItem[] {
   if (!Array.isArray(v)) return [];
   return v
     .filter((x): x is Record<string, unknown> => Boolean(x) && typeof x === "object")
@@ -146,7 +209,7 @@ function objects(v: unknown): Record<string, unknown>[] {
     : [];
 }
 
-export function sanitizeTravel(v: unknown): TravelInfo {
+function sanitizeTravel(v: unknown): TravelInfo {
   const obj = v && typeof v === "object" ? (v as Record<string, unknown>) : {};
   return {
     city: str(obj.city, 80),
@@ -180,33 +243,31 @@ export function sanitizeTravel(v: unknown): TravelInfo {
   };
 }
 
-/** A few characters each — room for a Tamil letter plus vowel sign, or
- * something like "Sr" — not a free-text field. */
 /** The names' size multiplier (1 = the design's own), or undefined if not
  * a number — 1 is kept, so going back to the default saves on an edit. */
-export function sanitizeNameSize(v: unknown): number | undefined {
+function sanitizeNameSize(v: unknown): number | undefined {
   if (typeof v !== "number" || !Number.isFinite(v)) return undefined;
   return Math.round(Math.min(NAME_SIZE_MAX, Math.max(NAME_SIZE_MIN, v)) * 100) / 100;
 }
 
 /** "bride-first" | "groom-first", or undefined for anything else. */
-export function sanitizeNameOrder(v: unknown): "bride-first" | "groom-first" | undefined {
+function sanitizeNameOrder(v: unknown): "bride-first" | "groom-first" | undefined {
   return v === "bride-first" || v === "groom-first" ? v : undefined;
 }
 
 /** A YouTube link, normalised; "" when it isn't one (lib/youtube.ts). */
-export function sanitizeVideoUrl(v: unknown): string | undefined {
+function sanitizeVideoUrl(v: unknown): string | undefined {
   return typeof v === "string" ? normaliseYouTube(v) : undefined;
 }
 
 /** A short custom label (function names, headings); undefined if not text. */
-export function sanitizeLabel(v: unknown): string | undefined {
+function sanitizeLabel(v: unknown): string | undefined {
   return typeof v === "string" ? str(v, 60).trim() : undefined;
 }
 
 /** The 3D designs' headings: known sections only, each line trimmed to 60
  * (the line below to 160); empty sections dropped. */
-export function sanitizeHeadings(v: unknown): SectionHeadings | undefined {
+function sanitizeHeadings(v: unknown): SectionHeadings | undefined {
   if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
   const out: SectionHeadings = {};
   for (const key of SECTION_HEADINGS) {
@@ -227,16 +288,18 @@ export function sanitizeHeadings(v: unknown): SectionHeadings | undefined {
 }
 
 /** A longer line of the couple's own (the invite line under the names). */
-export function sanitizeLine(v: unknown): string | undefined {
+function sanitizeLine(v: unknown): string | undefined {
   return typeof v === "string" ? str(v, 160).trim() : undefined;
 }
 
-export function sanitizeMonogram(v: unknown): MonogramInitials {
+/** A few characters each — room for a Tamil letter plus vowel sign, or
+ * something like "Sr" — not a free-text field. */
+function sanitizeMonogram(v: unknown): MonogramInitials {
   const obj = v && typeof v === "object" ? (v as Record<string, unknown>) : {};
   return { a: str(obj.a, 8).trim(), b: str(obj.b, 8).trim() };
 }
 
-export function sanitizePlaces(v: unknown): Place[] {
+function sanitizePlaces(v: unknown): Place[] {
   return objects(v)
     .map((p) => ({
       title: str(p.title, 80),
@@ -250,7 +313,7 @@ export function sanitizePlaces(v: unknown): Place[] {
     .slice(0, 6);
 }
 
-export function sanitizeFamily(v: unknown): FamilyMember[] {
+function sanitizeFamily(v: unknown): FamilyMember[] {
   return objects(v)
     .map((m) => ({
       relation: (FAMILY_RELATIONS as readonly string[]).includes(m.relation as string)
@@ -263,6 +326,6 @@ export function sanitizeFamily(v: unknown): FamilyMember[] {
     .slice(0, MAX_FAMILY_MEMBERS);
 }
 
-export function sanitizeContentLocale(v: unknown): ContentLocale | undefined {
+function sanitizeContentLocale(v: unknown): ContentLocale | undefined {
   return v === "en" || v === "ta" ? v : undefined;
 }

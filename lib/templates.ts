@@ -4,7 +4,6 @@ import type { LayoutStyleId } from "./layoutStyles";
 /** Which opening animation plays before the invitation — see
  * components/invite/intros/registry.ts. */
 export type IntroId =
-  | "door"
   | "envelope"
   | "kolam"
   | "split"
@@ -50,7 +49,6 @@ export type IntroId =
   | "foilCard"
   | "sunrise"
   | "candlelight"
-  | "balloonPop"
   | "cakeCandles"
   // Premium layouts' own openings (components/invite/premium).
   | "pathirikaiEnvelope"
@@ -118,7 +116,7 @@ export interface TemplateConfig {
    * 3D). Leave out normally. */
   price?: number;
   /** "Was" price in ₹, shown struck through beside the price. Leave out to
-   * use the default (LIST_PRICE_INR in lib/pricing.ts). */
+   * use the default (USUAL_PRICES in lib/pricing.ts). */
   listPrice?: number;
   /** Photo-led designs take more photos than the usual MAX_PHOTOS
    * (lib/photoPlan.ts). */

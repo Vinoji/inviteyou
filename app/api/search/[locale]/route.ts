@@ -4,7 +4,7 @@ import { CATEGORIES } from "@/lib/categories";
 import { COLLECTIONS } from "@/lib/collections";
 import { getTemplatesByCategory } from "@/lib/i18n/templates";
 import { getCategoryMeta } from "@/lib/i18n/categories";
-import { standardPriceInr, templatePriceInr, templateTier } from "@/lib/pricing";
+import { lowestPriceInr, standardPriceInr, templatePriceInr, templateTier } from "@/lib/pricing";
 import { POSTS } from "@/lib/blog";
 import type { SearchItem } from "@/lib/search";
 
@@ -12,10 +12,10 @@ import type { SearchItem } from "@/lib/search";
  * GET /api/search/<locale> — everything the site search can find, in that
  * language: every design, occasion and tradition page, guide, page and
  * feature, and the FAQ answers. Built once per language and cached; it
- * follows the price daily.
+ * follows the price hourly.
  */
 export const dynamic = "force-static";
-export const revalidate = 86400;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -61,10 +61,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
   ]);
   // On the Tamil index, the English words too — people type both.
   const en = (text: string) => (locale === "en" ? "" : ` ${text}`);
-  const price = standardPriceInr();
+  const from = lowestPriceInr();
   const items: SearchItem[] = [];
 
   for (const { key, href } of PAGES) {
+    const price = key === "live" ? standardPriceInr() : from;
     items.push({ kind: "page", title: tIndex(`pages.${key}.t`, { price }), sub: tIndex(`pages.${key}.d`, { price }), href, terms: tIndex(`pages.${key}.k`) + en(tEnIndex(`pages.${key}.t`, { price })) });
   }
   for (const k of Object.keys(tHome.raw("features.items") as Record<string, unknown>)) {
@@ -98,8 +99,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
     items.push({ kind: "help", title: tSupport(`faq.${q}Q`), sub: tSupport(`faq.${q}A`), href: "/support#faq", terms: "" });
   }
   for (const k of Object.keys(tHome.raw("faq.items") as Record<string, unknown>)) {
-    items.push({ kind: "help", title: tHome(`faq.items.${k}.q`), sub: tHome(`faq.items.${k}.a`, { price }), href: "/#faq", terms: "" });
+    items.push({ kind: "help", title: tHome(`faq.items.${k}.q`), sub: tHome(`faq.items.${k}.a`, { price: from }), href: "/#faq", terms: "" });
   }
 
-  return Response.json(items, { headers: { "Cache-Control": "public, max-age=300, s-maxage=86400, stale-while-revalidate=86400" } });
+  return Response.json(items, { headers: { "Cache-Control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400" } });
 }

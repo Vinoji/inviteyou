@@ -316,14 +316,11 @@
   border-bottom: 1px solid rgba(240, 194, 90, 0.12);
 }
 .guideItem > p:first-child {
-  display: flex;
-  justify-content: space-between;
   gap: 12px;
   font-size: 15px;
 }
 .guideItem span {
   color: var(--soft);
-  white-space: nowrap;
 }
 .guideText {
   margin-top: 3px;
@@ -454,11 +451,6 @@
 }
 
 /* ── Living Temple additions ── */
-.depthLayer {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
 .invocation {
   font-size: 12px;
   letter-spacing: 0.34em;
@@ -472,16 +464,4 @@
   line-height: 1;
   color: var(--candle);
   text-shadow: 0 0 24px rgba(240, 194, 90, 0.6);
-}
-.hint3d {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
-  font-size: 10.5px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: rgba(251, 241, 222, 0.6);
-  white-space: nowrap;
 }

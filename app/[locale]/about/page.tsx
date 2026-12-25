@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Mail } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { SITE } from "@/lib/site";
-import { standardPriceInr } from "@/lib/pricing";
+import { lowestPriceInr } from "@/lib/pricing";
 import { SITE_URL, pageAlternates, pageSocial } from "@/lib/seo";
 import FestiveBanner from "@/components/site/FestiveBanner";
 import paper from "@/components/landing/landing.module.css";
@@ -26,7 +26,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const t = await getTranslations("aboutPage");
   const tSeo = await getTranslations("seoPages");
   const tSite = await getTranslations("site");
-  const price = standardPriceInr();
+  const price = lowestPriceInr();
   const keys = Object.keys(t.raw("sections") as Record<string, unknown>);
   const base = locale === "ta" ? `${SITE_URL}/ta` : SITE_URL;
   const socials = Object.values(SITE.social).filter(Boolean);

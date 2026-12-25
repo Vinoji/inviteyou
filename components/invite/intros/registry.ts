@@ -16,7 +16,6 @@ import type { IntroProps } from "./types";
  * and point the template's `intro` at it.
  */
 export const INTROS: Record<IntroId, ComponentType<IntroProps>> = {
-  door: dynamic(() => import("./DoorIntro")),
   envelope: dynamic(() => import("./EnvelopeIntro")),
   kolam: dynamic(() => import("./KolamIntro")),
   split: dynamic(() => import("./SwissSplitIntro")),
@@ -55,7 +54,6 @@ export const INTROS: Record<IntroId, ComponentType<IntroProps>> = {
   foilCard: dynamic(() => import("./LayoutIntros").then((m) => m.FoilCardIntro)),
   sunrise: dynamic(() => import("./LayoutIntros").then((m) => m.SunriseIntro)),
   candlelight: dynamic(() => import("./LayoutIntros").then((m) => m.CandlelightIntro)),
-  balloonPop: dynamic(() => import("./LayoutIntros").then((m) => m.BalloonPopIntro)),
   cakeCandles: dynamic(() => import("./LayoutIntros").then((m) => m.CakeCandlesIntro)),
   pathirikaiEnvelope: dynamic(() => import("../premium/pathirikai/EnvelopeOpening")),
   photoParty: dynamic(() => import("../premium/cinema/PhotoIntros").then((m) => m.PartyIntro)),

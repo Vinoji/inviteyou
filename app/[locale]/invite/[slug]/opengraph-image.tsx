@@ -2,14 +2,14 @@ import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { isGroomFirst } from "@/lib/couple";
 import { getTranslations, getFormatter } from "next-intl/server";
-import { getAdminDb } from "@/lib/firebase-admin";
+import { getPublishedInvitation } from "@/lib/invitations";
+import { isOurStorageFile } from "@/lib/media/viaSite";
 import { getTemplateConfig } from "@/lib/templates";
 import { getCategoryMeta } from "@/lib/i18n/categories";
 import { getRoyalPalette } from "@/components/invite/royal/palettes";
 import { parseIsoDate } from "@/lib/calendar";
 import { resolveMonogram } from "@/lib/monogram";
 import { ogFonts, tamilVisualOrder as v } from "@/lib/ogFonts";
-import type { InvitationData } from "@/lib/types";
 import { isLibraryPhoto } from "@/lib/mediaLibrary";
 import { SITE } from "@/lib/site";
 
@@ -36,10 +36,7 @@ export default async function Image({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale: routeLocale, slug } = await params;
-  const snap = await getAdminDb().collection("invitations").doc(slug).get();
-  const data = (snap.exists && snap.data()?.status === "published" ? snap.data() : null) as
-    | InvitationData
-    | null;
+  const data = await getPublishedInvitation(slug);
   const locale =
     data?.contentLocale === "en" || data?.contentLocale === "ta" ? data.contentLocale : routeLocale;
 
@@ -74,8 +71,7 @@ export default async function Image({
   // only reads JPEG/PNG.)
   const first = data?.photos?.find(
     (u) =>
-      typeof u === "string" &&
-      (u.startsWith("https://firebasestorage.googleapis.com/") || (isLibraryPhoto(u) && u.endsWith(".jpg")))
+      typeof u === "string" && (isOurStorageFile(u) || (isLibraryPhoto(u) && u.endsWith(".jpg")))
   );
   const photo = first?.startsWith("/") ? `${SITE.url}${first}` : first;
 

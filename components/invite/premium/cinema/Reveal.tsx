@@ -40,6 +40,8 @@ export default function Reveal({
   return (
     <Tag
       ref={ref}
+      // Still hidden; the video shows these at once (render/record-invite.mjs).
+      data-reveal={shown ? undefined : ""}
       className={`${c.reveal} ${shown ? c.revealed : ""} ${className}`}
       style={{ ...style, ["--d" as string]: `${delay}s` }}
     >

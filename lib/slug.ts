@@ -21,8 +21,9 @@ export async function generateUniqueSlug(
   brideName: string
 ): Promise<string> {
   const db = getAdminDb();
+  // Kept short: the lost-link, admin and video tools take slugs of up to 80.
   const base =
-    slugify(`${brideName}-${groomName}`, { lower: true, strict: true }) ||
+    slugify(`${brideName}-${groomName}`, { lower: true, strict: true }).slice(0, 60).replace(/-+$/, "") ||
     "our-celebration";
 
   for (let attempt = 0; attempt < 8; attempt++) {

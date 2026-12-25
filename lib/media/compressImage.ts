@@ -49,9 +49,11 @@ export function loadImage(file: Blob): Promise<HTMLImageElement | null> {
 }
 
 /**
- * The whole photo, compressed. Returns the original file when the browser
- * can't decode it (e.g. HEIC outside Safari) or when compressing wouldn't
- * make it smaller.
+ * The whole photo, compressed. Returns the original file only when the
+ * browser can't decode it (e.g. HEIC outside Safari), or for a PNG that is
+ * smaller as it is (it may be see-through). Any other photo is re-encoded
+ * even if that makes it bigger: the original can carry its GPS location, or
+ * be a HEIC most phones can't show.
  */
 export async function compressPhoto(file: File, maxSide = PHOTO_MAX_SIDE): Promise<Blob> {
   const img = await loadImage(file);
@@ -59,7 +61,7 @@ export async function compressPhoto(file: File, maxSide = PHOTO_MAX_SIDE): Promi
   try {
     const canvas = drawScaled(img, 0, 0, img.naturalWidth, img.naturalHeight, maxSide);
     const blob = canvas && (await canvasToJpeg(canvas));
-    return blob && blob.size < file.size ? blob : file;
+    return blob && (blob.size < file.size || file.type !== "image/png") ? blob : file;
   } finally {
     URL.revokeObjectURL(img.src);
   }

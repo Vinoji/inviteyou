@@ -283,13 +283,15 @@
   color: var(--soft);
   font-family: var(--font-poppins), system-ui, sans-serif;
 }
+/* Set large and pressed together sideways. (Stretched upwards instead, a
+   credit that needs a second row would run into the lines around it.) */
 .billing p {
-  display: block;
-  font-size: 10.5px;
+  width: 155%;
+  margin: 0 -27.5%;
+  font-size: 16.3px;
   line-height: 1.5;
   letter-spacing: 0.02em;
-  transform: scaleY(1.55);
-  margin: 9px 0;
+  transform: scaleX(0.645);
 }
 .billing i {
   font-style: normal;
@@ -297,7 +299,7 @@
   letter-spacing: 0.12em;
 }
 .billing b {
-  margin: 0 3px;
+  margin: 0 0.29em;
   font-weight: 700;
   color: var(--ink);
 }
@@ -564,14 +566,11 @@
   border-bottom: 1px solid rgba(243, 237, 226, 0.08);
 }
 .guideItem > p:first-child {
-  display: flex;
-  justify-content: space-between;
   gap: 12px;
   font-size: 15px;
 }
 .guideItem span {
   color: var(--soft);
-  white-space: nowrap;
 }
 .guideText {
   margin-top: 3px;
@@ -734,6 +733,15 @@
 :global(html[data-perf="low"]) .grainFixed,
 :global(html[data-perf="low"]) .leader {
   animation: none !important;
+}
+/* The end credits stand still, all of them in view. */
+:global(html[data-motion="reduced"]) .creditsRoll {
+  position: static;
+}
+:global(html[data-motion="reduced"]) .creditsWindow {
+  height: auto;
+  -webkit-mask: none;
+  mask: none;
 }
 :global(html[data-motion="reduced"]) .credit,
 :global(html[data-motion="reduced"]) .titleCard,

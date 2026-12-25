@@ -36,10 +36,6 @@ export const TIER_PRICES: Record<Exclude<Tier, "free">, { offer: number; usual: 
   premium: { offer: PREMIUM_PRICE_INR, usual: 599 },
 };
 
-/** The standard tier's prices, for copy that names one price. */
-export const OFFER_PRICE_INR = TIER_PRICES.standard.offer;
-export const LIST_PRICE_INR = TIER_PRICES.standard.usual;
-
 /** Each paid tier's price outside any offer. */
 export const USUAL_PRICES = { standard: TIER_PRICES.standard.usual, premium: TIER_PRICES.premium.usual };
 
@@ -55,7 +51,8 @@ export interface ActiveOffer {
   endsAt: number;
 }
 
-/** The offer in force now (the lower-priced one if two overlap), or null. */
+/** The offer in force now, or null. If two overlap: the lower-priced one, and
+ * at the same price the one that ends later (that's when the price changes). */
 export function currentOffer(now = Date.now()): ActiveOffer | null {
   const festival = activeFestival(now);
   const options = [
@@ -65,7 +62,7 @@ export function currentOffer(now = Date.now()): ActiveOffer | null {
     ...(festival ? [{ id: festival.id, prices: festival.prices, endsAt: festivalWindow(festival).end }] : []),
   ].filter((o) => o.prices.standard < USUAL_PRICES.standard);
   if (!options.length) return null;
-  const best = options.reduce((a, b) => (b.prices.standard < a.prices.standard ? b : a));
+  const best = options.reduce((a, b) => (b.prices.standard - a.prices.standard || a.endsAt - b.endsAt) < 0 ? b : a);
   return { ...best, festival, theme: festival?.theme ?? "launch" };
 }
 
@@ -123,17 +120,6 @@ export function templateListPriceInr(templateId: string, now = Date.now()): numb
   return usual > templatePriceInr(templateId, now) ? usual : null;
 }
 
-/** Same, in paise — what Razorpay charges. */
-export function templatePricePaise(templateId: string, now = Date.now()): number {
-  return templatePriceInr(templateId, now) * 100;
-}
-
-/** The least a confirmed payment must cover: today's price, or the offer
- * price for payments confirmed within a day of the offer ending. */
-export function minAcceptedPaise(templateId: string, now = Date.now()): number {
-  return Math.min(templatePricePaise(templateId, now), templatePricePaise(templateId, now - OFFER_GRACE_MS));
-}
-
 // Tier prices of the paid designs on offer — not one-off `price` overrides
 // (e.g. a payment test), which shouldn't become the advertised price.
 const paidPrices = (now: number) =>
@@ -142,5 +128,3 @@ const paidPrices = (now: number) =>
 export const lowestPriceInr = (now = Date.now()) => Math.min(...paidPrices(now));
 /** Dearest design, for the structured-data price range. */
 export const highestPriceInr = (now = Date.now()) => Math.max(...paidPrices(now));
-/** Whether paid designs differ in price (so "from" is needed). */
-export const pricesVary = (now = Date.now()) => paidPrices(now).some((p) => p !== lowestPriceInr(now));

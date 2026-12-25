@@ -20,7 +20,7 @@ export default function AppToolbar() {
   if (pathname.startsWith("/invite/") || pathname.startsWith("/sample/")) return null;
   return (
     // Fixed height: the editor fills exactly the rest of the screen (Editor.tsx).
-    <div className="flex h-11 items-center justify-between gap-3 border-b-2 border-[#c98f3a] bg-gradient-to-r from-[#22091f] via-[#3d1236] to-[#22091f] px-4">
+    <div className="flex h-11 items-center justify-between gap-2 border-b-2 border-[#c98f3a] bg-gradient-to-r from-[#22091f] via-[#3d1236] to-[#22091f] px-3 sm:px-4">
       <div className="flex min-w-0 items-center gap-2">
         {/* In the editor: a plain way back to the designs (the draft is
             already saved on this device). */}

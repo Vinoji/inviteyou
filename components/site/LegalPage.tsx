@@ -27,7 +27,7 @@ export default async function LegalPage({
         <p className="leading-relaxed text-neutral-700 dark:text-neutral-300">{t("intro")}</p>
 
         <nav aria-label={tLegal("contents")} className={`mt-8 p-5 ${paper.festiveCard}`}>
-          <p className="text-xs font-semibold tracking-widest text-neutral-400 uppercase">{tLegal("contents")}</p>
+          <p className="text-xs font-semibold tracking-widest text-neutral-500 uppercase dark:text-neutral-400">{tLegal("contents")}</p>
           <ol className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
             {sections.map((sec, i) => (
               <li key={sec.id}>

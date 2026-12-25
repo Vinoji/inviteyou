@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { isRecolor, recolor } from "@/lib/color";
+import { inkOn, isRecolor, recolor } from "@/lib/color";
 import { getTemplateConfig } from "@/lib/templates";
 
 /**
@@ -1024,5 +1024,6 @@ export function royalCssVars(p: RoyalPalette, accentColor: string): CSSPropertie
     "--rp-text": p.text,
     "--rp-muted": p.muted,
     "--rp-accent": accentColor,
+    "--rp-on-accent": inkOn(accentColor),
   } as CSSProperties;
 }

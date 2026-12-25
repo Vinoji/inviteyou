@@ -24,7 +24,7 @@ export function SectionToggle({
       aria-label={labelledBy ? undefined : enabled ? t("hideSection") : t("showSection")}
       aria-labelledby={labelledBy}
       onClick={() => onChange(!enabled)}
-      className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-neutral-400 hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300"
+      className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-600 dark:text-neutral-400 dark:hover:text-neutral-300"
     >
       {enabled ? t("shown") : t("hidden")}
       <span

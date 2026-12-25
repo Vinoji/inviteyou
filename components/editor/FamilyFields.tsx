@@ -32,9 +32,9 @@ function SideFields({
 
   return (
     <div className="space-y-2">
-      <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">{heading}</p>
+      <p className="ph-no-capture text-sm font-semibold text-neutral-800 dark:text-neutral-200">{heading}</p>
       {members.length === 0 && (
-        <p className="text-xs text-neutral-400 dark:text-neutral-500">{t("familyEmpty")}</p>
+        <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("familyEmpty")}</p>
       )}
       {members.map((m, i) => (
         <div
@@ -136,7 +136,7 @@ export default function FamilyFields({
   const t = useTranslations("editor");
   return (
     <div className="space-y-5">
-      <p className="text-xs text-neutral-400 dark:text-neutral-500">
+      <p className="text-xs text-neutral-500 dark:text-neutral-400">
         {t("familyGuide")} {t("familyLimit", { max: MAX_FAMILY_MEMBERS })}
       </p>
       <SideFields

@@ -14,7 +14,8 @@
  * (warm plum-to-rose tint, gold hairline, soft glow) everywhere else. */
 .capsule {
   position: relative;
-  max-width: 72rem;
+  /* Wide enough for the whole menu on one line, in Tamil too. */
+  max-width: 78rem;
   margin: 0 auto;
   border-radius: 999px;
   border: 1px solid transparent;
@@ -203,6 +204,7 @@ a:hover .petals {
   padding: 9px 18px;
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
   color: #fff;
   background: linear-gradient(135deg, #b45309, #e8862a);
   box-shadow: 0 6px 18px -6px rgba(180, 83, 9, 0.6);
@@ -226,25 +228,10 @@ a:hover .petals {
   transform: translateX(120%);
 }
 
-/* Footer: a thin animated kolam-dot border along its top edge. */
-.footerEdge {
-  height: 6px;
-  background-image: radial-gradient(circle, #e8862a 1.6px, transparent 2px);
-  background-size: 16px 6px;
-  animation: drift 20s linear infinite;
-  opacity: 0.7;
-}
-@keyframes drift {
-  to {
-    background-position: 160px 0;
-  }
-}
-
 /* Guest chose "Reduce motion" (lib/motionPref). */
 :global(html[data-motion="reduced"]) .petals,
 :global(html[data-motion="reduced"]) .core,
-:global(html[data-motion="reduced"]) .wordmark,
-:global(html[data-motion="reduced"]) .footerEdge {
+:global(html[data-motion="reduced"]) .wordmark {
     animation: none;
 }
 :global(html[data-motion="reduced"]) .header,

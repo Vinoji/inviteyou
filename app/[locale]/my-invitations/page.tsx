@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { NextIntlClientProvider } from "next-intl";
-import { CLIENT_BASE, pickMessages } from "@/lib/i18n/clientMessages";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import PageMessages from "@/components/site/PageMessages";
 import MyInvitations from "./MyInvitations";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -20,10 +19,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function MyInvitationsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const messages = await getMessages();
   return (
-    <NextIntlClientProvider messages={pickMessages(messages, [...CLIENT_BASE, "myInvitations"])}>
+    <PageMessages groups={["myInvitations"]}>
       <MyInvitations />
-    </NextIntlClientProvider>
+    </PageMessages>
   );
 }

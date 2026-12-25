@@ -127,7 +127,7 @@ export default function Hero({
         </motion.p>
         <motion.h1
           variants={item}
-          className="mt-4 text-4xl leading-tight font-bold text-balance sm:text-6xl"
+          className="mt-4 text-[length:calc(2.25rem*var(--name-size,1)*var(--name-auto,1))] leading-tight font-bold text-balance sm:text-[length:calc(3.75rem*var(--name-size,1)*var(--name-auto,1))]"
           style={{ fontFamily: font.headingVar }}
         >
           {brideName || (category.singlePerson ? tCommon("youFallback") : tCommon("brideFallback"))}

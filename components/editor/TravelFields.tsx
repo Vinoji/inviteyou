@@ -24,7 +24,7 @@ const smallInput = `${inputClass} !px-2 !py-1.5 !text-xs`;
 const addButton =
   "inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100";
 const removeButton =
-  "text-neutral-400 hover:text-red-600 dark:text-neutral-500 dark:hover:text-red-400";
+  "text-neutral-500 hover:text-red-600 dark:text-neutral-400 dark:hover:text-red-400";
 
 /** Editor inputs for the royal layout's Travel Guide section. */
 export default function TravelFields({

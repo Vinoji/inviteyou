@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, Hand, MoveHorizontal, X } from "lucide-react";
+import { useModal } from "@/lib/useModal";
 import useSafeReducedMotion from "../../useSafeReducedMotion";
 import s from "./album.module.css";
 
@@ -380,12 +381,12 @@ export function PolaroidWall({ photos, captions }: { photos: string[]; captions:
 export function Filmstrip({ photos }: { photos: string[] }) {
   const t = useTranslations("premium.album");
   const [open, setOpen] = useState<number | null>(null);
+  const viewer = useModal(() => setOpen(null));
   const n = photos.length;
   const go = useCallback((d: number) => setOpen((o) => (o === null ? o : (o + d + n) % n)), [n]);
   useEffect(() => {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     };
@@ -409,6 +410,8 @@ export function Filmstrip({ photos }: { photos: string[] }) {
       <AnimatePresence>
         {open !== null && (
           <motion.div
+            ref={viewer}
+            tabIndex={-1}
             className={s.lightbox}
             role="dialog"
             aria-modal="true"

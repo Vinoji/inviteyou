@@ -2,6 +2,7 @@
 
 import { useTranslations, useFormatter } from "next-intl";
 import { Hourglass } from "lucide-react";
+import { inkOn } from "@/lib/color";
 
 /**
  * What guests see once an invitation has expired (lib/expiry.ts): who it
@@ -33,8 +34,8 @@ export default function ExpiredInvite({
     <main className="flex min-h-[80vh] items-center justify-center px-6 py-16">
       <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-8 text-center shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
         <span
-          className="mx-auto flex h-12 w-12 items-center justify-center rounded-full text-white"
-          style={{ backgroundColor: accentColor }}
+          className="mx-auto flex h-12 w-12 items-center justify-center rounded-full"
+          style={{ backgroundColor: accentColor, color: inkOn(accentColor) }}
         >
           <Hourglass size={20} aria-hidden />
         </span>

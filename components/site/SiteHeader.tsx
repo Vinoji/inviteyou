@@ -92,7 +92,7 @@ export function LogoMark({ size = 34 }: { size?: number }) {
  * banner, then a floating glass capsule in warm plum-to-rose with a gold
  * hairline and a few marigold tassels dangling from its ends. Marigold logo with a
  * shimmering wordmark, a gold pill that glides to the current page, and a
- * slide-down menu on phones. The editor keeps its compact toolbar and
+ * slide-down menu on narrower screens. The editor keeps its compact toolbar and
  * invitation pages stay chrome-free (see isSitePage).
  */
 export default function SiteHeader() {
@@ -108,6 +108,7 @@ export default function SiteHeader() {
   const [openFor, setOpenFor] = useState<string | null>(null);
   // The menu belongs to the page it was opened on — navigating closes it.
   const open = openFor === pathname;
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -146,7 +147,14 @@ export default function SiteHeader() {
   if (!isSitePage(pathname)) return <AppToolbar />;
 
   return (
-    <header className={`${s.header} ${solid ? s.headerFloating : ""}`}>
+    <header
+      className={`${s.header} ${solid ? s.headerFloating : ""}`}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open) return;
+        setOpenFor(null);
+        menuButton.current?.focus();
+      }}
+    >
       <div className={`${s.capsule} ${solid ? s.capsuleSolid : ""} ${open ? s.capsuleOpen : ""}`}>
       {/* Small phones (320–375px): tighter gaps, and the name gives way
           (truncates) before the search, music and menu buttons do. */}
@@ -158,7 +166,7 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="ml-6 hidden items-center gap-1 md:flex" aria-label={t("mainNav")}>
+        <nav className="ml-4 hidden items-center gap-1 xl:flex" aria-label={t("mainNav")}>
           <InvitationsMenu active={pathname.startsWith("/invitations")} />
           {NAV.map((item) => {
             const active = item.match(pathname, section);
@@ -167,7 +175,7 @@ export default function SiteHeader() {
                 key={item.key}
                 href={item.href}
                 onClick={() => onNavClick(item.key)}
-                className={`${s.navLink} ${active ? s.navActive : ""} relative rounded-full px-3.5 py-2 text-sm font-medium transition ${
+                className={`${s.navLink} ${active ? s.navActive : ""} relative rounded-full px-3 py-2 text-sm font-medium transition ${
                   active ? "text-[#ffe9b8]" : "text-[#fff6e6]/80 hover:text-white"
                 }`}
               >
@@ -179,7 +187,7 @@ export default function SiteHeader() {
 
         <GlobalSearch className="ml-auto shrink-0" />
 
-        <div className="ml-2 hidden items-center gap-2 md:flex">
+        <div className="ml-2 hidden shrink-0 items-center gap-2 xl:flex">
           <SettingsMenu />
           <Link href="/templates" className={s.cta}>
             <Sparkles size={15} aria-hidden />
@@ -190,9 +198,10 @@ export default function SiteHeader() {
         <SiteMusic className="ml-1 shrink-0 sm:ml-2" />
 
         <button
+          ref={menuButton}
           type="button"
           onClick={() => setOpenFor(open ? null : pathname)}
-          className="ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e8b04a]/50 text-[#ffe9b8] sm:ml-2 md:hidden"
+          className="ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#e8b04a]/50 text-[#ffe9b8] sm:ml-2 xl:hidden"
           aria-expanded={open}
           aria-controls="site-menu"
           aria-label={open ? t("closeMenu") : t("openMenu")}
@@ -218,9 +227,14 @@ export default function SiteHeader() {
             animate={{ height: "auto", opacity: 1 }}
             exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="overflow-hidden md:hidden"
+            className="overflow-hidden xl:hidden"
           >
-            <nav className="flex flex-col gap-1 px-4 pt-2 pb-8" aria-label={t("mainNav")}>
+            {/* Taller than a phone, and the header stays put while the page
+                scrolls: so the menu scrolls by itself, below the bar. */}
+            <nav
+              className="flex max-h-[calc(100dvh-8rem)] flex-col gap-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-8"
+              aria-label={t("mainNav")}
+            >
               {NAV.map((item, i) => (
                 <motion.div
                   key={item.key}
@@ -284,7 +298,7 @@ function InvitationLinks({ onPick, compact }: { onPick?: () => void; compact?: b
     ? "px-3 pb-1 text-[11px] font-semibold tracking-wider text-[#b0791f] uppercase dark:text-[#ffd35c]"
     : "px-4 pt-3 pb-1 text-xs font-semibold tracking-wider text-[#ffd35c] uppercase";
   return (
-    <div className={compact ? "grid grid-cols-2 gap-4" : "mt-1"}>
+    <div className={compact ? "grid grid-cols-2 gap-4" : "mt-1 sm:grid sm:grid-cols-2"}>
       <div>
         <p className={head}>{t("nav.occasionsHead")}</p>
         {OCCASIONS.map((id) => (
@@ -335,7 +349,7 @@ function InvitationsMenu({ active }: { active: boolean }) {
         // hover already opened it, so a mouse click keeps it open; Enter/Space toggles
         onClick={(e) => setOpen((o) => (e.detail === 0 ? !o : true))}
         onMouseEnter={() => setOpen(true)}
-        className={`flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium transition ${
+        className={`flex items-center gap-1 rounded-full px-3 py-2 text-sm font-medium transition ${
           active || open ? "text-[#ffe9b8]" : "text-[#fff6e6]/80 hover:text-white"
         }`}
       >

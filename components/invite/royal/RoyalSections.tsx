@@ -12,16 +12,9 @@ import EventRows from "./EventRows";
 import { Palms, Sky } from "../motion/scenery";
 import { FamilyBlock, TempleMandala, TemplePaisleys, Thali } from "../motion/moments";
 import MotionHeading from "../motion/MotionHeading";
+import { parseIsoDate } from "@/lib/calendar";
 import { directionsUrl } from "@/lib/maps";
 import s from "./royal.module.css";
-
-/** Parses an ISO yyyy-mm-dd as a local-noon date so the day never shifts
- * across time zones when formatted. */
-function parseDate(iso: string): Date | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d, 12);
-}
 
 export function RoyalHero({
   palette,
@@ -40,7 +33,7 @@ export function RoyalHero({
   const tHero = useTranslations("invite.hero");
   const tCommon = useTranslations("common");
   const format = useFormatter();
-  const date = parseDate(weddingDate);
+  const date = parseIsoDate(weddingDate);
 
   return (
     <section className={s.hero}>
@@ -86,6 +79,7 @@ export function RoyalFamilies({
   brideFamily,
   groomFamily,
   groomFirst = false,
+  hostsTitle,
 }: {
   palette: RoyalPalette;
   brideName: string;
@@ -94,6 +88,8 @@ export function RoyalFamilies({
   groomFamily: FamilyMember[];
   /** The groom's side first (the couple's name order). */
   groomFirst?: boolean;
+  /** A one-person occasion (a baby shower): only the hosting family, under this heading. */
+  hostsTitle?: string;
 }) {
   const t = useTranslations("invite.royal.family");
   const tCommon = useTranslations("common");
@@ -109,26 +105,30 @@ export function RoyalFamilies({
     >
       <div className={s.archTop}>
         <TemplePaisleys color={palette.goldLight} />
-        <div className={s.eyebrow}>{t("eyebrow")}</div>
-        <MotionHeading>{t("heading")}</MotionHeading>
+        {!hostsTitle && <div className={s.eyebrow}>{t("eyebrow")}</div>}
+        <MotionHeading>{hostsTitle ?? t("heading")}</MotionHeading>
         <Flourish color={palette.goldLight} className={s.flourish} />
-        <p className={s.introLine}>{t("intro")}</p>
+        {!hostsTitle && <p className={s.introLine}>{t("intro")}</p>}
         <FamilyBlock side="left">
           <div className={s.person}>
-            <div className={s.role}>{t(first.side)}</div>
+            {!hostsTitle && <div className={s.role}>{t(first.side)}</div>}
             <h3>{first.name}</h3>
             <FamilyLines members={first.members} side={first.side} lineClassName={s.kin} nameClassName={s.parents} />
           </div>
         </FamilyBlock>
-        <Thali color={palette.goldLight} />
-        <div className={s.and}>{t("and")}</div>
-        <FamilyBlock side="right">
-          <div className={s.person} style={{ marginTop: 8 }}>
-            <div className={s.role}>{t(second.side)}</div>
-            <h3>{second.name}</h3>
-            <FamilyLines members={second.members} side={second.side} lineClassName={s.kin} nameClassName={s.parents} />
-          </div>
-        </FamilyBlock>
+        {!hostsTitle && (
+          <>
+            <Thali color={palette.goldLight} />
+            <div className={s.and}>{t("and")}</div>
+            <FamilyBlock side="right">
+              <div className={s.person} style={{ marginTop: 8 }}>
+                <div className={s.role}>{t(second.side)}</div>
+                <h3>{second.name}</h3>
+                <FamilyLines members={second.members} side={second.side} lineClassName={s.kin} nameClassName={s.parents} />
+              </div>
+            </FamilyBlock>
+          </>
+        )}
       </div>
     </section>
   );
@@ -183,7 +183,7 @@ export function RoyalEvents({
 }) {
   const t = useTranslations("invite.royal.events");
   const format = useFormatter();
-  const date = parseDate(weddingDate);
+  const date = parseIsoDate(weddingDate);
 
   const events = [
     { key: "a", label: eventALabel, time: ceremonyTime, venue: ceremonyVenue, own: ceremonyDate },
@@ -212,7 +212,7 @@ export function RoyalEvents({
       )}
       <EventRows
         rows={events.map(({ key, label, time, own }) => {
-          const day = (own ? parseDate(own) : null) ?? date;
+          const day = (own ? parseIsoDate(own) : null) ?? date;
           return {
             key,
             label,

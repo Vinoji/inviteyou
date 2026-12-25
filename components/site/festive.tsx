@@ -144,29 +144,6 @@ export function Hills() {
   );
 }
 
-/**
- * A garland of mango leaves and marigolds hanging from a bar's bottom edge
- * (header, toolbars). A repeating SVG pattern, so it spans any width.
- */
-export function Garland({ id, className = "" }: { id: string; className?: string }) {
-  return (
-    <div className={`${s.garland} ${className}`} aria-hidden>
-      <svg width="100%" height="30">
-        <defs>
-          <pattern id={id} width="56" height="30" patternUnits="userSpaceOnUse">
-            <path d="M0 2 Q14 9 28 2 T56 2" fill="none" stroke="#e8b04a" strokeWidth="1.5" />
-            <path d="M14 6 C8 12 10 22 14 26 C18 22 20 12 14 6Z" fill="#3f9a4a" stroke="#1f5a28" strokeWidth="0.8" />
-            <line x1="42" y1="4" x2="42" y2="12" stroke="#e8b04a" strokeWidth="1" />
-            <circle cx="42" cy="17" r="5.5" fill="#ff9f1c" />
-            <circle cx="42" cy="17" r="2.6" fill="#ffd166" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="30" fill={`url(#${id})`} />
-      </svg>
-    </div>
-  );
-}
-
 /** A dotted-kolam divider with a small lamp at its centre, between sections. */
 export function KolamDivider() {
   return (

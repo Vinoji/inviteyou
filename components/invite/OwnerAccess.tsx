@@ -135,7 +135,7 @@ export default function OwnerAccess({
         </button>
       </nav>
       {videoOpen && (
-        <div className="fixed inset-x-0 top-16 z-[66] mx-auto w-[min(22rem,calc(100%-2rem))] rounded-2xl bg-white p-2 shadow-2xl dark:bg-neutral-900">
+        <div className="fixed inset-x-0 top-16 z-[66] mx-auto max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100%-2rem))] overflow-y-auto rounded-2xl bg-white p-2 shadow-2xl dark:bg-neutral-900">
           <VideoOffer slug={slug} token={owner.token} accentColor={accentColor} />
         </div>
       )}

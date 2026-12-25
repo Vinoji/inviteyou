@@ -8,7 +8,7 @@ import paper from "@/components/landing/landing.module.css";
 import { Link } from "@/i18n/navigation";
 import { track } from "@/lib/analytics";
 import { CUSTOM_STYLE, type CaricatureStyle } from "@/lib/caricatureStyles";
-import { loadCheckout } from "@/lib/checkout";
+import { confirmPayment, loadCheckout } from "@/lib/checkout";
 import { todayIso } from "@/lib/dates";
 import { compressPhoto } from "@/lib/media/compressImage";
 import { CARICATURE_PRICE_INR } from "@/lib/pricing";
@@ -79,7 +79,7 @@ export default function CaricatureForm({ styles }: { styles: CaricatureStyle[] }
     requestAnimationFrame(() => errorRef.current?.scrollIntoView({ block: "center" }));
   }
 
-  /** Shrinks chosen files to JPEG; null (with a message) when one can't be used. */
+  /** Shrinks the chosen files to JPEG; one that can't be used is left out, with a message. */
   async function read(files: FileList | null): Promise<Picture[]> {
     setError("");
     const out: Picture[] = [];
@@ -133,13 +133,9 @@ export default function CaricatureForm({ styles }: { styles: CaricatureStyle[] }
         theme: { color: "#7a1f3d" },
         prefill: { contact: `+${waPhone(text("phone"))}`, ...(text("email") ? { email: text("email") } : {}) },
         handler: async (response) => {
-          const res = await fetch("/api/caricature/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: o.id, ...response }),
-          }).catch(() => null);
+          const done = await confirmPayment("/api/caricature/verify", { id: o.id, ...response });
           // The money is taken either way; the webhook confirms it if this didn't.
-          if (!res?.ok) return fail(t("verifyError", { id: response.razorpay_payment_id }));
+          if (!done) return fail(t("verifyError", { id: response.razorpay_payment_id }));
           track("caricature_paid", { test: devPrice, style });
           setBusy(false);
           setPaid(o.id.slice(0, 6).toUpperCase());

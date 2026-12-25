@@ -55,7 +55,7 @@ export default function MyInvitations() {
     "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-neutral-300 px-3 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-12">
+    <main className="ph-no-capture mx-auto w-full max-w-2xl px-4 py-8 sm:py-12">
       <h1 className="font-serif text-3xl font-bold text-neutral-900 dark:text-neutral-50">{t("title")}</h1>
       <p className="mt-2 text-neutral-600 dark:text-neutral-300">{t("lead")}</p>
 

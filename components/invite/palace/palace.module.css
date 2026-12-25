@@ -146,6 +146,23 @@
   text-align: center;
 }
 
+/* Words straight on the scene, which can be a pale evening sky or a stained-
+   glass window: a dark edge keeps them readable, and the small ones are bold. */
+.eyebrow,
+.heading,
+.sub,
+.whisper,
+.scrollCue,
+.heroDate,
+.thanks {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 14px rgba(0, 0, 0, 0.6);
+}
+.eyebrow,
+.scrollCue,
+.heroDate,
+.thanks {
+  font-weight: 600;
+}
 .eyebrow {
   font-size: 11px;
   letter-spacing: 0.38em;
@@ -159,7 +176,6 @@
   font-weight: 400;
   line-height: 1.08;
   color: var(--pl-ink);
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
 }
 .sub {
   max-width: 34ch;
@@ -191,7 +207,6 @@
   font-size: clamp(20px, 5.4vw, 30px);
   line-height: 1.45;
   color: var(--pl-gold-light);
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
 }
 .namesXL {
   margin-top: 18px;
@@ -537,6 +552,15 @@
 }
 .calendar {
   margin-top: 24px;
+}
+/* Straight on the moving scene: the cards' dark panel behind the text. */
+.calendar .ghostBtn:not(:hover, :focus-visible) {
+  background: var(--pl-panel);
+}
+.calendarHint {
+  margin-top: 10px;
+  font-size: 13px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
 }
 
 /* Countdown: four palace columns */

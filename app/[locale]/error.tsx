@@ -8,16 +8,16 @@ import { Link } from "@/i18n/navigation";
  * Catches any uncaught client-side error thrown while rendering this
  * segment (landing, editor, invite, rsvps) and shows a recoverable screen
  * instead of leaving a blank page — without this, React 19 just unmounts
- * the tree on an uncaught error and nothing renders at all. `reset()` lets
- * the user retry without a full page reload; "Go home" is the fallback for
- * errors `reset()` can't clear (e.g. bad state that would just recur).
+ * the tree on an uncaught error and nothing renders at all. `retry()` asks
+ * the server for the page again (after a database hiccup, say); "Go home" is
+ * the fallback for errors that would just recur.
  */
 export default function LocaleError({
   error,
-  reset,
+  retry,
 }: {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: unknown;
+  retry: () => void;
 }) {
   const t = useTranslations("errorBoundary");
 
@@ -34,7 +34,7 @@ export default function LocaleError({
       <div className="mt-8 flex items-center gap-3">
         <button
           type="button"
-          onClick={reset}
+          onClick={() => retry()}
           className="rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white dark:bg-white dark:text-neutral-900"
         >
           {t("retry")}

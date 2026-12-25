@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import { eventDates } from "@/lib/eventDates";
 import { isGroomFirst } from "@/lib/couple";
 import { getFamily } from "@/lib/family";
+import { isDark } from "@/lib/color";
+import { galleryPhotos } from "@/lib/photoPlan";
 import { useTranslations } from "next-intl";
 import {
   EMPTY_TRAVEL,
@@ -81,13 +83,7 @@ export default function RoyalInvitation({
   const names = [first, second].filter(Boolean).join(" & ");
   const brideFamily = getFamily(data, "bride");
   const groomFamily = getFamily(data, "groom");
-  // Both families, as a couple's invitation lists them; one-person occasions
-  // (a baby shower) name their hosts in their own designs.
-  const familyShown =
-    sections.family &&
-    Boolean(category.familyTitle) &&
-    !category.singlePerson &&
-    brideFamily.length + groomFamily.length > 0;
+  const familyShown = sections.family && Boolean(category.familyTitle) && brideFamily.length + groomFamily.length > 0;
   // Weddings always have a second event (a reception by default); other
   // occasions only when their category names one.
   const eventBLabel = category.eventBLabel || (category.id === "wedding" ? tView("defaultReception") : "");
@@ -192,6 +188,7 @@ export default function RoyalInvitation({
             groomName={data.groomName}
             brideFamily={brideFamily}
             groomFamily={groomFamily}
+            hostsTitle={category.singlePerson ? category.familyTitle : undefined}
           />
         </Section>
       )}
@@ -222,11 +219,10 @@ export default function RoyalInvitation({
         </Section>
       )}
 
-      {/* The first photo is the portrait in the grateful-note section. */}
-      {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} />}
+      {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} dark={isDark(theme.pageBg)} />}
       {sections.gallery && (
         <Section index={nextSection()}>
-          <MemoryStack photos={data.photos.slice(1)} />
+          <MemoryStack photos={galleryPhotos(data)} />
         </Section>
       )}
 

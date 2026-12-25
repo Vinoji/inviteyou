@@ -1,7 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/lib/site";
-
-const BASE = (process.env.NEXT_PUBLIC_SITE_URL || SITE.url).replace(/\/+$/, "");
+import { SITE_URL } from "@/lib/seo";
 
 /**
  * /robots.txt — the marketing pages are open to search engines. The API,
@@ -20,7 +18,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: ["/", "/api/og"],
       disallow: ["/api/", ...privatePaths, ...privatePaths.map((p) => `/ta${p}`)],
     },
-    sitemap: `${BASE}/sitemap.xml`,
-    host: BASE,
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

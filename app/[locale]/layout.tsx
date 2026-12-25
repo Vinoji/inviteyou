@@ -24,6 +24,7 @@ import { routing } from "@/i18n/routing";
 import SiteHeader from "@/components/site/SiteHeader";
 import RefCapture from "@/components/site/RefCapture";
 import OfferBar from "@/components/site/OfferBar";
+import { lowestPriceInr } from "@/lib/pricing";
 import { SITE } from "@/lib/site";
 import { SITE_URL } from "@/lib/seo";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -141,6 +142,10 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+// Pages are served from the CDN and rebuilt hourly: every one of them shows
+// the running offer or a price (lib/pricing.ts), and both change by date.
+export const revalidate = 3600;
+
 export async function generateMetadata({
   params,
 }: {
@@ -151,7 +156,7 @@ export async function generateMetadata({
   const tSeo = await getTranslations({ locale, namespace: "seo" });
   // Lead with what people search for ("online wedding invitation…").
   const title = `${tSeo("homeTitle")} | ${t("eyebrow")}`;
-  const description = tSeo("homeDescription");
+  const description = tSeo("homeDescription", { price: lowestPriceInr() });
   // Defaults for every page; pages add their own title, description and
   // canonical (lib/seo.ts), and the site share image comes from
   // opengraph-image.tsx next to this file.
@@ -175,7 +180,6 @@ export async function generateMetadata({
     },
     twitter: { card: "summary_large_image", title, description },
     robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-    // Search Console ownership, once the site is added there.
     // Search Console / Bing Webmaster ownership, once the site is added there.
     verification: {
       ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),

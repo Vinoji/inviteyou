@@ -32,6 +32,18 @@ export async function fetchOrder(orderId: string) {
   return { amount: Number(order.amount), notes: (order.notes ?? {}) as OrderNotes };
 }
 
+/** The payment that settled an order, or null while there is none. */
+export async function paymentFor(orderId: string): Promise<string | null> {
+  try {
+    const payments = await getRazorpay()?.instance.orders.fetchPayments(orderId);
+    return payments?.items.find((p) => p.status === "captured" || p.status === "authorized")?.id ?? null;
+  } catch (err) {
+    // Not an order of this Razorpay account (test keys, say): nobody paid it here.
+    if ((err as { statusCode?: number })?.statusCode === 400) return null;
+    throw err;
+  }
+}
+
 /** An order made by create-order. Whether its amount covers the draft's
  * template is checked in publishPaidDraft, against the draft itself. */
 export function isPublishOrder(order: { amount: number; notes: OrderNotes }, draftId?: string) {
@@ -75,12 +87,10 @@ export async function publishPaidDraft(
   const ownerRef = draftRef.collection("private").doc("owner");
 
   const existing = await paymentRef.get();
-  if (!existing.exists) {
-    const draftSnap = await draftRef.get();
-    if (!draftSnap.exists) {
-      return { ok: false, status: 404, error: "Draft not found or already published." };
-    }
-    const draft = draftSnap.data()!;
+  // No draft: the other caller may have published it between these two
+  // reads, so it's looked up again below before giving up.
+  const draft = existing.exists ? undefined : (await draftRef.get()).data();
+  if (draft) {
     // The amount must cover this draft's template (so a cheap template's
     // order can't publish a dearer one after switching designs).
     if (isFreeTemplate(draft.templateId ?? "") || paidPaise < minAcceptedPayablePaise(draft.templateId ?? "", draft.coupon, draft.devPrice === true)) {

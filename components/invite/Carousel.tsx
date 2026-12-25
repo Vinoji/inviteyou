@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useModal } from "@/lib/useModal";
 
 /**
  * A swipeable photo carousel — native CSS scroll-snap for the actual
@@ -26,6 +27,7 @@ export default function Carousel({
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const lightbox = useModal(() => setLightboxIndex(null));
 
   function scrollToIndex(i: number) {
     const track = trackRef.current;
@@ -64,7 +66,6 @@ export default function Carousel({
   useEffect(() => {
     if (lightboxIndex === null) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setLightboxIndex(null);
       if (e.key === "ArrowRight") setLightboxIndex((i) => (i === null ? i : Math.min(images.length - 1, i + 1)));
       if (e.key === "ArrowLeft") setLightboxIndex((i) => (i === null ? i : Math.max(0, i - 1)));
     }
@@ -143,7 +144,12 @@ export default function Carousel({
 
       {lightboxIndex !== null && (
         <div
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4"
+          ref={lightbox}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${altPrefix} ${lightboxIndex + 1}`}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4 outline-none"
           onClick={() => setLightboxIndex(null)}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -156,6 +162,7 @@ export default function Carousel({
             <p className="mt-3 text-sm text-white/80">{captions[lightboxIndex]}</p>
           )}
           <button
+            type="button"
             className="absolute top-5 right-5 text-2xl text-white"
             onClick={() => setLightboxIndex(null)}
             aria-label={t("close")}

@@ -42,7 +42,7 @@ export default function StoryPicker({
           {t("storyWriteOwn")}
         </button>
       </div>
-      <p className="text-xs text-neutral-400 dark:text-neutral-500">{t("storyPickerHint")}</p>
+      <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("storyPickerHint")}</p>
       <div className="-mx-5 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-5 px-5 pt-1 pb-2">
         {options.map((o) => {
           const selected = o.id === selectedId;
@@ -73,7 +73,7 @@ export default function StoryPicker({
               </span>
               <span
                 lang={scriptLang(o.preview)}
-                className="line-clamp-3 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400"
+                className="ph-no-capture line-clamp-3 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400"
               >
                 {o.preview}
               </span>

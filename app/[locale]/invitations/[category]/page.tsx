@@ -13,6 +13,8 @@ import { SITE_URL, pageAlternates, pageSocial } from "@/lib/seo";
 import { COLLECTIONS, collectionTemplateIds, collectionsFor, getCollection } from "@/lib/collections";
 import TemplateGallery, { type GalleryTemplate } from "@/components/landing/TemplateGallery";
 import FestiveBanner from "@/components/site/FestiveBanner";
+import PageMessages from "@/components/site/PageMessages";
+import { SHOWCASE_EXTRA } from "@/lib/i18n/clientMessages";
 import { KolamDivider } from "@/components/site/festive";
 import paper from "@/components/landing/landing.module.css";
 
@@ -199,7 +201,9 @@ export default async function InvitationCategoryPage({
         <h2 className="text-center font-serif text-3xl font-bold text-neutral-900 dark:text-neutral-50">{tc("designsTitle")}</h2>
         <p className="mt-2 text-center text-neutral-600 dark:text-neutral-400">{tc("designsSub")}</p>
         <div className="mt-8">
-          <TemplateGallery categories={[]} templates={templates} />
+          <PageMessages groups={SHOWCASE_EXTRA}>
+            <TemplateGallery categories={[]} templates={templates} />
+          </PageMessages>
         </div>
       </section>
 

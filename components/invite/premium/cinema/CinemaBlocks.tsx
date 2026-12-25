@@ -1,16 +1,20 @@
 import type { ReactNode } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { MapPin } from "lucide-react";
+import { parseIsoDate } from "@/lib/calendar";
+import { inOrder } from "@/lib/couple";
+import { getFamily } from "@/lib/family";
 import { directionsUrl } from "@/lib/maps";
 import { scriptLang } from "@/lib/monogram";
 import { EMPTY_TRAVEL, withDefaultSections, type VenueInfo } from "@/lib/types";
 import RsvpForm from "../../RsvpForm";
 import AddToCalendar from "../../AddToCalendar";
+import FamilyLines from "../../FamilyLines";
 import GuestGallery from "../../GuestGallery";
 import ThingsToKnow from "../../ThingsToKnow";
 import BlessingsWall from "../../BlessingsWall";
 import ArtImage from "../ArtImage";
-import { parseDate, type PremiumProps } from "../types";
+import type { PremiumProps } from "../types";
 import { eventDates } from "@/lib/eventDates";
 import { useWhen } from "@/components/invite/useWhen";
 import Reveal from "./Reveal";
@@ -48,7 +52,7 @@ export function useEvents({ data, category }: Pick<PremiumProps, "data" | "categ
 export function useLongDate(iso: string) {
   const format = useFormatter();
   const t = useTranslations("premium.cinema");
-  const date = parseDate(iso);
+  const date = parseIsoDate(iso);
   return {
     date,
     long: date ? format.dateTime(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : t("dateTba"),
@@ -88,12 +92,14 @@ export function PhotoLayer({
   );
 }
 
-export function Heading({ s, kicker, title }: { s: Styles; kicker: string; title: string }) {
+export function Heading({ s, kicker, title }: { s: Styles; kicker?: string; title: string }) {
   return (
     <header className={s.heading}>
-      <Reveal as="p" className={s.kicker}>
-        {kicker}
-      </Reveal>
+      {kicker && (
+        <Reveal as="p" className={s.kicker}>
+          {kicker}
+        </Reveal>
+      )}
       <Reveal as="h2" delay={0.12} className={s.title}>
         <span lang={scriptLang(title)}>{title}</span>
       </Reveal>
@@ -123,7 +129,7 @@ export function EventCards({
           const href = directionsUrl(e.venue);
           return (
             <Reveal key={i} delay={i * 0.15} className={s.card}>
-              <p className={s.cardLabel} lang={scriptLang(e.label)}>
+              <p data-fit className={s.cardLabel} lang={scriptLang(e.label)}>
                 {e.label}
               </p>
               {(e.time || e.date) && <p className={s.cardTime}>{when(e.time, e.date)}</p>}
@@ -174,6 +180,36 @@ export function Story({ s, text, photo, signoff }: { s: Styles; text: string; ph
   );
 }
 
+/** Both families in the couple's order, or the one hosting a one-person occasion. */
+export function Families({ s, props }: { s: Styles; props: Pick<PremiumProps, "data" | "category"> }) {
+  const { data, category } = props;
+  const t = useTranslations("common");
+  const sides = inOrder(
+    data.nameOrder,
+    data.templateId,
+    { side: "bride" as const, name: data.brideName || t("brideFallback"), members: getFamily(data, "bride") },
+    { side: "groom" as const, name: data.groomName || t("groomFallback"), members: category.singlePerson ? [] : getFamily(data, "groom") }
+  ).filter((x) => x.members.length > 0);
+  if (!withDefaultSections(data.sections).family || !sides.length) return null;
+  return (
+    <section className={s.section}>
+      <div className={s.inner}>
+        <Heading s={s} title={category.familyTitle} />
+        <div className={s.cards}>
+          {sides.map((x, i) => (
+            <Reveal key={x.side} delay={i * 0.15} className={s.card}>
+              <p data-fit className={s.cardLabel} lang={scriptLang(x.name)}>
+                {x.name}
+              </p>
+              <FamilyLines members={x.members} side={x.side} lineClassName={s.cardAddress} nameClassName={s.cardVenue} />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Their photos, as the theme lays them out (grid, prints, film strip…). */
 export function Photos({ s, photos }: { s: Styles; photos: string[] }) {
   return (
@@ -184,6 +220,20 @@ export function Photos({ s, photos }: { s: Styles; photos: string[] }) {
           <img src={src} alt="" loading="lazy" />
         </Reveal>
       ))}
+    </div>
+  );
+}
+
+/** One line of a guide: a place and how far it is. The distance stays on one
+ * line while the name can still wrap; long ones (in Tamil) wrap as well. */
+export function GuideItem({ s, name, meta, text }: { s: Styles; name: string; meta?: string; text?: string }) {
+  return (
+    <div className={s.guideItem}>
+      <p className="grid grid-cols-[1fr_auto]">
+        <b lang={scriptLang(name)}>{name}</b>
+        {meta && <span className="text-right">{meta}</span>}
+      </p>
+      {text && <p className={s.guideText}>{text}</p>}
     </div>
   );
 }
@@ -211,13 +261,7 @@ export function Guide({ s, data }: { s: Styles; data: PremiumProps["data"] }) {
         <Reveal key={r.head} className={s.guideCol}>
           <p className={s.guideHead}>{r.head}</p>
           {r.items.map((it, i) => (
-            <div key={i} className={s.guideItem}>
-              <p>
-                <b lang={scriptLang(it.name)}>{it.name}</b>
-                {it.meta && <span>{it.meta}</span>}
-              </p>
-              {it.text && <p className={s.guideText}>{it.text}</p>}
-            </div>
+            <GuideItem key={i} s={s} {...it} />
           ))}
         </Reveal>
       ))}
@@ -239,23 +283,27 @@ export function Working({
   s,
   props,
   replyHead,
+  dark = false,
 }: {
   s: Styles;
   props: PremiumProps;
   replyHead: ReactNode;
+  /** The design's cards are dark, with light text. */
+  dark?: boolean;
 }) {
   const { data, slug, mode, rsvpMessages, guestPhotos, guestGreeting } = props;
   const sections = withDefaultSections(data.sections);
   const id = data.templateId;
+  const shared = `${s.shared} ${dark ? "on-dark" : ""}`;
   return (
     <>
       {sections.faq && (data.faq ?? []).length > 0 && (
-        <div className={s.shared}>
+        <div className={shared}>
           <ThingsToKnow faq={data.faq ?? []} accentColor={data.accentColor} fontPairing={data.fontPairing} templateId={id} />
         </div>
       )}
       {sections.guestPhotos && (
-        <div className={s.shared}>
+        <div className={shared}>
           <GuestGallery
             slug={slug}
             photos={guestPhotos}
@@ -291,7 +339,7 @@ export function Working({
         </section>
       )}
       {sections.rsvp && mode === "public" && rsvpMessages.length > 0 && (
-        <div className={s.shared}>
+        <div className={shared}>
           <BlessingsWall messages={rsvpMessages} accentColor={data.accentColor} fontPairing={data.fontPairing} templateId={id} />
         </div>
       )}

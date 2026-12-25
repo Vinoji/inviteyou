@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/lib/site";
 import { CATEGORIES } from "@/lib/categories";
 import { POSTS } from "@/lib/blog";
 import { COLLECTIONS } from "@/lib/collections";
+import { SITE_URL } from "@/lib/seo";
 
-const BASE = (process.env.NEXT_PUBLIC_SITE_URL || SITE.url).replace(/\/+$/, "");
 const PAGES = [
   { path: "", priority: 1, changeFrequency: "weekly" as const },
   // One landing page per occasion (app/[locale]/invitations/[category]).
@@ -31,7 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
   // Blog posts are written in English; the English page is canonical.
   const posts: MetadataRoute.Sitemap = POSTS.map((p) => ({
-    url: `${BASE}/blog/${p.slug}`,
+    url: `${SITE_URL}/blog/${p.slug}`,
     lastModified: new Date(`${p.updated}T00:00:00+05:30`),
     changeFrequency: "monthly",
     priority: 0.7,
@@ -41,8 +40,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
 function pagesWithLanguages(lastModified: Date): MetadataRoute.Sitemap {
   return PAGES.flatMap(({ path, priority, changeFrequency }) => {
-    const en = `${BASE}${path || "/"}`;
-    const ta = `${BASE}/ta${path}`;
+    const en = `${SITE_URL}${path || "/"}`;
+    const ta = `${SITE_URL}/ta${path}`;
     const alternates = { languages: { en, ta, "x-default": en } };
     return [
       { url: en, lastModified, changeFrequency, priority, alternates },

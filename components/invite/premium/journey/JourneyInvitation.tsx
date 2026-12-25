@@ -18,7 +18,7 @@ import { scrollParent } from "../../motion/scroll";
 import type { PremiumProps } from "../types";
 import CinemaCountdown from "../cinema/CinemaCountdown";
 import Reveal from "../cinema/Reveal";
-import { EventCards, Guide, Heading, Working, hasGuide, useEvents, useLongDate } from "../cinema/CinemaBlocks";
+import { EventCards, Guide, Heading, Story, Working, hasGuide, useEvents, useLongDate } from "../cinema/CinemaBlocks";
 import { Cloud, Garland, LotusCorner } from "./JourneyArt";
 import s from "./journey.module.css";
 import InviteVideo from "@/components/invite/InviteVideo";
@@ -128,6 +128,22 @@ function useViewportHeight(root: RefObject<HTMLElement | null>) {
   }, [root]);
 }
 
+/** The card grows with the words and relatives on it, its stage doesn't: a
+ * card that is too tall gets smaller (`--fit`) instead of losing its end. */
+function useFitStage(card: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = card.current;
+    const stage = el?.parentElement;
+    if (!el || !stage) return;
+    const ro = new ResizeObserver(() =>
+      el.style.setProperty("--fit", String(Math.min(1, (stage.clientHeight * 0.92) / el.offsetHeight)))
+    );
+    ro.observe(el);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, [card]);
+}
+
 /** A pinned scene `screens` viewports tall (one, with reduced motion). */
 function Pin({ screens, reduce, pinRef, children }: { screens: number; reduce: boolean; pinRef: RefObject<HTMLElement | null>; children: React.ReactNode }) {
   return (
@@ -172,13 +188,14 @@ export default function JourneyInvitation(props: PremiumProps) {
   const groomShown = data.groomName || tCommon("groomFallback");
   // the couple's chosen order (lib/couple.ts); each family stays with its own name
   const groomFirst = isGroomFirst(data.nameOrder, data.templateId) && Boolean(data.groomName?.trim());
-  const [a, b] = groomFirst ? [groomShown, brideShown] : [brideShown, groomShown];
+  const bride = { side: "bride" as const, name: brideShown, members: getFamily(data, "bride") };
+  const groom = { side: "groom" as const, name: groomShown, members: getFamily(data, "groom") };
+  const [first, second] = groomFirst ? [groom, bride] : [bride, groom];
+  const [a, b] = [first.name, second.name];
   const own = (data.photos ?? []).filter(Boolean);
   const photos = mode === "preview" && own.length < SAMPLES.length ? [...own, ...SAMPLES.slice(own.length)] : own;
   // Each scene takes its own photos, repeating only when there are few.
   const at = (i: number) => photos[i % Math.max(1, photos.length)];
-  const brideFamily = getFamily(data, "bride");
-  const groomFamily = getFamily(data, "groom");
   const venue = events.shown[0]?.venue;
 
   const root = useRef<HTMLDivElement>(null);
@@ -186,7 +203,9 @@ export default function JourneyInvitation(props: PremiumProps) {
   const gateRef = useRef<HTMLElement>(null);
   const archRef = useRef<HTMLElement>(null);
   const venueRef = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   useViewportHeight(root);
+  useFitStage(cardRef);
   // Fetch the scenes' photos up front, so no scene waits on a download
   // (and shows the bare page) when the guest scrolls into it.
   useEffect(() => {
@@ -269,8 +288,8 @@ export default function JourneyInvitation(props: PremiumProps) {
             <Cloud key={i} n={c.n} className={s.cloud} style={{ left: `${c.x}%`, top: `${c.y}%`, width: `${c.w}%` }} />
           ))}
         </motion.div>
-        <motion.div className={s.names} style={{ y: namesY, opacity: namesO }}>
-          <span className={s.namesBig} lang={scriptLang(a)} style={{ ["--name-fit" as string]: nameFitScale(a, b) }}>
+        <motion.div className={s.names} style={{ y: namesY, opacity: namesO, ["--name-fit" as string]: nameFitScale(a, b) }}>
+          <span className={s.namesBig} lang={scriptLang(a)}>
             {a}
           </span>
           {!category.singlePerson && (
@@ -303,7 +322,7 @@ export default function JourneyInvitation(props: PremiumProps) {
         <div className={s.corridorShade} />
         {photos.length > 1 &&
           PRINTS.map((_, i) => <Print key={i} p={gateV} i={i} src={at(i + 1)} caption={t(`cap${i + 1}` as "cap1")} />)}
-        <motion.div className={s.inviteCard} style={{ y: cardY, scale: cardS }}>
+        <motion.div ref={cardRef} className={s.inviteCard} style={{ y: cardY, scale: cardS }}>
           <span className={s.om} aria-hidden>
             ॐ
           </span>
@@ -315,7 +334,7 @@ export default function JourneyInvitation(props: PremiumProps) {
             <span className={s.bigName} lang={scriptLang(a)}>
               {a}
             </span>
-            {sections.family && <FamilyLines members={brideFamily} side="bride" lineClassName={s.kin} nameClassName={s.kinNames} />}
+            {sections.family && <FamilyLines members={first.members} side={first.side} lineClassName={s.kin} nameClassName={s.kinNames} />}
             {!category.singlePerson && (
               <>
                 <span className={s.amp}>&amp;</span>
@@ -326,14 +345,14 @@ export default function JourneyInvitation(props: PremiumProps) {
             )}
           </h1>
           {sections.family && !category.singlePerson && (
-            <FamilyLines members={groomFamily} side="groom" lineClassName={s.kin} nameClassName={s.kinNames} />
+            <FamilyLines members={second.members} side={second.side} lineClassName={s.kin} nameClassName={s.kinNames} />
           )}
           <p className={s.inviteDate}>{when.long}</p>
         </motion.div>
       </Pin>
 
       {/* 3 · The functions, in temple frames */}
-      {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} dark />}
+      {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} />}
       {sections.schedule && events.shown.length > 0 && (
         <section className={s.templeBand}>
           <svg className={s.bandGarland} viewBox="0 0 1000 110" preserveAspectRatio="none" aria-hidden>
@@ -374,24 +393,30 @@ export default function JourneyInvitation(props: PremiumProps) {
             {t("meetTitle")}
           </Reveal>
           <div className={s.pair}>
-            {[
-              { side: "bride" as const, role: t("bride"), name: a, photo: photos.length ? at(5) : undefined, members: brideFamily },
-              { side: "groom" as const, role: t("groom"), name: b, photo: photos.length ? at(6) : undefined, members: groomFamily },
-            ].map((p, i) => (
-              <Reveal key={p.side} delay={i * 0.15} className={s.scallop} style={p.photo ? undefined : { paddingTop: 90 }}>
-                {p.photo && (
+            {[first, second].map((p, i) => (
+              <Reveal key={p.side} delay={i * 0.15} className={s.scallop} style={photos.length ? undefined : { paddingTop: 90 }}>
+                {photos.length > 0 && (
                   <span className={s.scallopPhoto}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.photo} alt="" loading="lazy" />
+                    <img src={at(5 + i)} alt="" loading="lazy" />
                   </span>
                 )}
-                <p className={s.role}>{p.role}</p>
+                <p className={s.role}>{t(p.side)}</p>
                 <h3 className={s.pairName} lang={scriptLang(p.name)}>
                   {p.name}
                 </h3>
                 {sections.family && <FamilyLines members={p.members} side={p.side} lineClassName={s.kin} nameClassName={s.kinNames} />}
               </Reveal>
             ))}
+          </div>
+        </section>
+      )}
+
+      {sections.story && data.story && (
+        <section className={s.paper}>
+          <div className={s.inner}>
+            <Heading s={s} title={category.storyTitle} />
+            <Story s={s} text={data.story} />
           </div>
         </section>
       )}

@@ -14,6 +14,7 @@ import {
 } from "@/lib/types";
 import { getFontPairing } from "@/lib/fontPairings";
 import { getTemplateConfig } from "@/lib/templates";
+import { galleryPhotos } from "@/lib/photoPlan";
 import type { CategoryMeta } from "@/lib/i18n/categories";
 import GuestGallery from "../GuestGallery";
 import ThingsToKnow from "../ThingsToKnow";
@@ -83,6 +84,7 @@ export default function GardenInvitation({
   const sections = withDefaultSections(data.sections);
   const travel = data.travel ?? EMPTY_TRAVEL;
   const places = data.places ?? [];
+  const album = galleryPhotos(data);
   // the couple's chosen order (lib/couple.ts); bride/groom wording stays with its side
   const groomFirst = isGroomFirst(data.nameOrder, data.templateId);
   const [first, second] = groomFirst ? [data.groomName, data.brideName] : [data.brideName, data.groomName];
@@ -146,9 +148,8 @@ export default function GardenInvitation({
   if (data.videoUrl) {
     add("video", GARDEN.cream, <InviteVideo url={data.videoUrl} accent={data.accentColor} />);
   }
-  // The first photo is the portrait in the story section.
-  if (sections.gallery && data.photos.length > 1) {
-    add("album", GARDEN.leaf, <GardenAlbum photos={data.photos.slice(1)} />);
+  if (sections.gallery && album.length > 0) {
+    add("album", GARDEN.leaf, <GardenAlbum photos={album} />);
   }
   if (sections.travel) {
     add("travel", GARDEN.cream, <TravelGuide travel={travel} />);

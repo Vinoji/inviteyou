@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, Pause, Play, Scissors, X } from "lucide-react";
 import { decode, peaks, trimAudio } from "@/lib/media/compressAudio";
+import { useModal } from "@/lib/useModal";
 
 /** The shortest part we'll keep. */
 const MIN_S = 10;
@@ -34,6 +35,7 @@ export default function AudioTrimmer({
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const player = useRef<HTMLAudioElement | null>(null);
+  const dialog = useModal(onCancel);
   const url = useMemo(() => URL.createObjectURL(file), [file]);
 
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
@@ -86,16 +88,14 @@ export default function AudioTrimmer({
     // The whole song: no cut, the usual upload (which compresses it if that helps).
     if (start < 0.5 && end > duration - 0.5) return onDone(file, false);
     setProgress(0);
-    try {
-      onDone(await trimAudio(audio, start, end, setProgress), true);
-    } catch {
-      onDone(file, false);
-    }
+    const part = await trimAudio(audio, start, end, setProgress).catch(() => null);
+    // Cancelled while it was being cut (the player went with the sheet).
+    if (player.current) onDone(part ?? file, part !== null);
   }
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/50 sm:items-center" role="dialog" aria-modal aria-label={t("title")}>
-      <div className="w-full max-w-md rounded-t-3xl bg-[#fffaf2] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl dark:bg-[#1c1220]">
+    <div ref={dialog} tabIndex={-1} className="fixed inset-0 z-[90] flex items-end justify-center bg-black/50 outline-none sm:items-center" role="dialog" aria-modal aria-label={t("title")}>
+      <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-[#fffaf2] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl dark:bg-[#1c1220]">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-neutral-900 dark:text-neutral-50">

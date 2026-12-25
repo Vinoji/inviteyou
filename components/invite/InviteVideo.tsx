@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Play } from "lucide-react";
 import { parseYouTube } from "@/lib/youtube";
+import { inkOn } from "@/lib/color";
+import { VIDEO_PLAYED_EVENT } from "./intros/events";
 
 /**
  * The couple's YouTube video on the invitation: the video's own thumbnail
@@ -29,7 +31,7 @@ export default function InviteVideo({
   if (!ref) return null;
   return (
     <section className={`mx-auto w-full px-5 py-10 ${ref.vertical ? "max-w-xs" : "max-w-2xl"} ${className}`}>
-      <h2 className={`mb-4 text-center font-serif text-2xl font-semibold ${dark ? "text-white" : "text-neutral-900"}`} style={{ fontFamily: "var(--inv-heading, inherit)" }}>
+      <h2 className={`mb-4 text-center font-serif text-2xl font-semibold ${dark ? "text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.75)]" : "text-neutral-900"}`} style={{ fontFamily: "var(--inv-heading, inherit)" }}>
         {t("videoTitle")}
       </h2>
       <div
@@ -44,7 +46,15 @@ export default function InviteVideo({
             className="absolute inset-0 h-full w-full border-0"
           />
         ) : (
-          <button type="button" onClick={() => setPlaying(true)} aria-label={t("videoPlay")} className="group absolute inset-0 h-full w-full">
+          <button
+            type="button"
+            onClick={() => {
+              setPlaying(true);
+              window.dispatchEvent(new Event(VIDEO_PLAYED_EVENT));
+            }}
+            aria-label={t("videoPlay")}
+            className="group absolute inset-0 h-full w-full"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`https://i.ytimg.com/vi/${ref.id}/hqdefault.jpg`}
@@ -54,10 +64,10 @@ export default function InviteVideo({
             />
             <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-black/20" />
             <span
-              className="absolute top-1/2 left-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-white shadow-xl ring-4 ring-white/30 transition group-hover:scale-110"
-              style={{ background: accent }}
+              className="absolute top-1/2 left-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full shadow-xl ring-4 ring-white/30 transition group-hover:scale-110"
+              style={{ background: accent, color: inkOn(accent) }}
             >
-              <Play size={26} className="ml-1 fill-white" aria-hidden />
+              <Play size={26} className="ml-1 fill-current" aria-hidden />
             </span>
           </button>
         )}

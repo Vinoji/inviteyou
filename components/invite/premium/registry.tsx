@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import dynamic from "next/dynamic";
 import type { PremiumProps } from "./types";
 
@@ -27,170 +28,85 @@ const Album = dynamic(() => import("./album/AlbumInvitation"));
 // A scroll journey through a painted temple (./journey).
 const Journey = dynamic(() => import("./journey/JourneyInvitation"));
 
-const PREMIUM_IDS = new Set([
-  "temple-gopuram",
-  "luxe-editorial",
-  "birthday-balloon-party",
-  "anniversary-wine-roses",
-  "baby-shower-balloons",
-  "living-temple",
-  "lilac-seal",
-  "pastel-palace",
-  "madurai-meenakshi",
-  "cinematic-film",
-  "telugu-subhalekha",
-  "bengali-alpana",
-  "marathi-paithani",
-  "kerala-muslim-nikah",
-  "letterpress-ivory",
-  "art-deco-noir",
-  "kolam-pathirikai",
-  "paisley-silk-vivah",
-  "jaali-velvet-nikah",
-  "kerala-christian-kasavu",
-  "blush-lace",
-  "lilac-seal-proposal",
-  "cinematic-film-proposal",
-  "lilac-seal-valentine",
-  "pastel-palace-valentine",
-  "cinematic-film-housewarming",
-  "house-blessing-card",
-  "corporate-formal-card",
-  "milestone-birthday-card",
-  "nichayathartham-pathirikai",
-  "meenakshi-nichayathartham",
-  "lilac-seal-engagement",
-  "griha-pravesam-pathirikai",
-  "namakaranam-card",
-  "valaikaappu-card",
-  "pastel-palace-baby-shower",
-  "velum-mayilum-valaikappu",
-  "mangala-thirumanam",
-  "pudhumanai-puguvizha",
-  "kannan-valaikaappu",
-  "kerala-kalyanam",
-  "minnu-kettu",
-  "mylanchi-nikah",
-  "kerala-gruhapravesham",
-  "noolukettu",
-  "choroonu",
-  "shashtiabdapoorthi-card",
-  "lilac-seal-anniversary",
-  "cinematic-film-anniversary",
-  "first-birthday-card",
-  "pastel-palace-birthday",
-  "cinematic-film-birthday",
-  "cinematic-film-launch",
-  "kalyanam-rituals",
-  "kerala-sadya",
-  "manjal-pathirikai",
-  "maroon-pathirikai",
-  "kerala-sumuhurtham",
-  "emerald-nikah",
-  "ivory-nikah",
-  "ivory-holy-matrimony",
-  "royal-blue-matrimony",
-  "anand-karaj-ivory",
-  "phulkari-anand-karaj",
-  "jain-namokar-maroon",
-  "jain-kesar-ivory",
-  "photo-story",
-  "temple-photo-story",
-  "pearl-curtain",
-  "temple-journey",
-]);
+/** The page each of these designs uses. */
+const PAGES: Record<string, ComponentType<PremiumProps>> = {
+  "temple-gopuram": Pathirikai,
+  "luxe-editorial": Editorial,
+  "birthday-balloon-party": Party,
+  "anniversary-wine-roses": Candlelight,
+  "baby-shower-balloons": Fresh,
+  "pastel-palace": PastelPalace,
+  "pastel-palace-baby-shower": PastelPalace,
+  "pastel-palace-birthday": PastelPalace,
+  "pastel-palace-valentine": PastelPalace,
+  "velum-mayilum-valaikappu": Valaikappu,
+  "mangala-thirumanam": Valaikappu,
+  "pudhumanai-puguvizha": Valaikappu,
+  "kannan-valaikaappu": Valaikappu,
+  "kerala-kalyanam": Valaikappu,
+  "minnu-kettu": Valaikappu,
+  "mylanchi-nikah": Valaikappu,
+  "kerala-gruhapravesham": Valaikappu,
+  "noolukettu": Valaikappu,
+  "choroonu": Valaikappu,
+  "madurai-meenakshi": MaduraiMeenakshi,
+  "meenakshi-nichayathartham": MaduraiMeenakshi,
+  "cinematic-film": CinematicFilm,
+  "cinematic-film-anniversary": CinematicFilm,
+  "cinematic-film-birthday": CinematicFilm,
+  "cinematic-film-launch": CinematicFilm,
+  "cinematic-film-proposal": CinematicFilm,
+  "cinematic-film-housewarming": CinematicFilm,
+  "kalyanam-rituals": PrintedCard,
+  "kerala-sadya": PrintedCard,
+  "manjal-pathirikai": PrintedCard,
+  "maroon-pathirikai": PrintedCard,
+  "kerala-sumuhurtham": PrintedCard,
+  "emerald-nikah": PrintedCard,
+  "ivory-nikah": PrintedCard,
+  "ivory-holy-matrimony": PrintedCard,
+  "royal-blue-matrimony": PrintedCard,
+  "anand-karaj-ivory": PrintedCard,
+  "phulkari-anand-karaj": PrintedCard,
+  "jain-namokar-maroon": PrintedCard,
+  "jain-kesar-ivory": PrintedCard,
+  "nichayathartham-pathirikai": PrintedCard,
+  "griha-pravesam-pathirikai": PrintedCard,
+  "namakaranam-card": PrintedCard,
+  "valaikaappu-card": PrintedCard,
+  "shashtiabdapoorthi-card": PrintedCard,
+  "first-birthday-card": PrintedCard,
+  "house-blessing-card": PrintedCard,
+  "corporate-formal-card": PrintedCard,
+  "milestone-birthday-card": PrintedCard,
+  "letterpress-ivory": PrintedCard,
+  "art-deco-noir": PrintedCard,
+  "kolam-pathirikai": PrintedCard,
+  "paisley-silk-vivah": PrintedCard,
+  "jaali-velvet-nikah": PrintedCard,
+  "kerala-christian-kasavu": PrintedCard,
+  "blush-lace": PrintedCard,
+  "telugu-subhalekha": PrintedCard,
+  "bengali-alpana": PrintedCard,
+  "marathi-paithani": PrintedCard,
+  "kerala-muslim-nikah": PrintedCard,
+  "lilac-seal": LilacSeal,
+  "lilac-seal-engagement": LilacSeal,
+  "lilac-seal-anniversary": LilacSeal,
+  "lilac-seal-proposal": LilacSeal,
+  "lilac-seal-valentine": LilacSeal,
+  "living-temple": LivingTemple,
+  "photo-story": Album,
+  "temple-photo-story": Album,
+  "pearl-curtain": Album,
+  "temple-journey": Journey,
+};
 
 export function hasPremiumLayout(templateId: string): boolean {
-  return PREMIUM_IDS.has(templateId);
+  return templateId in PAGES;
 }
 
 export default function PremiumInvitation(props: PremiumProps) {
-  switch (props.data.templateId) {
-    case "temple-gopuram":
-      return <Pathirikai {...props} />;
-    case "luxe-editorial":
-      return <Editorial {...props} />;
-    case "birthday-balloon-party":
-      return <Party {...props} />;
-    case "anniversary-wine-roses":
-      return <Candlelight {...props} />;
-    case "baby-shower-balloons":
-      return <Fresh {...props} />;
-    case "pastel-palace":
-    case "pastel-palace-baby-shower":
-    case "pastel-palace-birthday":
-    case "pastel-palace-valentine":
-      return <PastelPalace {...props} />;
-    case "velum-mayilum-valaikappu":
-    case "mangala-thirumanam":
-    case "pudhumanai-puguvizha":
-    case "kannan-valaikaappu":
-    case "kerala-kalyanam":
-    case "minnu-kettu":
-    case "mylanchi-nikah":
-    case "kerala-gruhapravesham":
-    case "noolukettu":
-    case "choroonu":
-      return <Valaikappu {...props} />;
-    case "madurai-meenakshi":
-    case "meenakshi-nichayathartham":
-      return <MaduraiMeenakshi {...props} />;
-    case "cinematic-film":
-    case "cinematic-film-anniversary":
-    case "cinematic-film-birthday":
-    case "cinematic-film-launch":
-    case "cinematic-film-proposal":
-    case "cinematic-film-housewarming":
-      return <CinematicFilm {...props} />;
-    case "kalyanam-rituals":
-    case "kerala-sadya":
-    case "manjal-pathirikai":
-    case "maroon-pathirikai":
-    case "kerala-sumuhurtham":
-    case "emerald-nikah":
-    case "ivory-nikah":
-    case "ivory-holy-matrimony":
-    case "royal-blue-matrimony":
-    case "anand-karaj-ivory":
-    case "phulkari-anand-karaj":
-    case "jain-namokar-maroon":
-    case "jain-kesar-ivory":
-    case "nichayathartham-pathirikai":
-    case "griha-pravesam-pathirikai":
-    case "namakaranam-card":
-    case "valaikaappu-card":
-    case "shashtiabdapoorthi-card":
-    case "first-birthday-card":
-    case "house-blessing-card":
-    case "corporate-formal-card":
-    case "milestone-birthday-card":
-    case "letterpress-ivory":
-    case "art-deco-noir":
-    case "kolam-pathirikai":
-    case "paisley-silk-vivah":
-    case "jaali-velvet-nikah":
-    case "kerala-christian-kasavu":
-    case "blush-lace":
-    case "telugu-subhalekha":
-    case "bengali-alpana":
-    case "marathi-paithani":
-    case "kerala-muslim-nikah":
-      return <PrintedCard {...props} />;
-    case "lilac-seal":
-    case "lilac-seal-engagement":
-    case "lilac-seal-anniversary":
-    case "lilac-seal-proposal":
-    case "lilac-seal-valentine":
-      return <LilacSeal {...props} />;
-    case "living-temple":
-      return <LivingTemple {...props} />;
-    case "photo-story":
-    case "temple-photo-story":
-    case "pearl-curtain":
-      return <Album {...props} />;
-    case "temple-journey":
-      return <Journey {...props} />;
-    default:
-      return null;
-  }
+  const Page = PAGES[props.data.templateId];
+  return <Page {...props} />;
 }

@@ -47,7 +47,7 @@ import { compressPhoto } from "@/lib/media/compressImage";
 import { viaSite } from "@/lib/media/viaSite";
 import { maxPhotosFor, photoShape, type PhotoShape } from "@/lib/photoPlan";
 import { getTemplateMeta, getTemplatesByCategory } from "@/lib/i18n/templates";
-import { TEMPLATE_STYLE_KEYS, changedFields, clearDraft, loadDraft, saveDraft } from "@/lib/draftStore";
+import { TEMPLATE_STYLE_KEYS, changedFields, clearDraft, lastOrder, loadDraft, saveDraft, saveOrder, stashEdits, takeEdits } from "@/lib/draftStore";
 import { getCategoryMeta } from "@/lib/i18n/categories";
 import { getDefaultInvitationData } from "@/lib/i18n/defaultContent";
 import { SITE } from "@/lib/site";
@@ -68,8 +68,8 @@ import { getFamily, legacyParentsLine } from "@/lib/family";
 import { STORY_PRESETS } from "@/lib/storyPresets";
 import { followNames } from "@/lib/seedNames";
 import { parseYouTube } from "@/lib/youtube";
-import { devPriceEnabled, isFreeTemplate, templateListPriceInr, templatePriceInr } from "@/lib/pricing";
-import { autoCoupon, payableInr } from "@/lib/coupons";
+import { devPriceEnabled, isFreeTemplate, templateListPriceInr, templateTier } from "@/lib/pricing";
+import { payableInr } from "@/lib/coupons";
 import { waPhone } from "@/lib/share";
 import { savedRef } from "@/lib/referral";
 import CheckoutSheet from "@/components/editor/CheckoutSheet";
@@ -120,6 +120,7 @@ import { Thoranam } from "@/components/site/festive";
 import festive from "@/components/landing/landing.module.css";
 import ed from "@/components/editor/editor.module.css";
 import { track } from "@/lib/analytics";
+import { confirmPayment } from "@/lib/checkout";
 
 interface RazorpayResponse {
   razorpay_order_id: string;
@@ -337,6 +338,8 @@ export default function Editor({
   // the visitor's clock, so server and client render the same HTML.
   const [today, setToday] = useState("");
   const [savedDate, setSavedDate] = useState<string | undefined>(undefined);
+  // …and everything it has saved, to tell whether there are unsaved edits.
+  const savedJson = useRef("");
   const dateRef = useRef<HTMLInputElement>(null);
   // Edit mode: whether the invitation has expired (lib/expiry.ts).
   const [expiry, setExpiry] = useState<{ expiresAt: number | null; expired: boolean } | null>(null);
@@ -378,14 +381,25 @@ export default function Editor({
           title: orderedNames(loaded).filter(Boolean).join(" & "),
           date: loaded.weddingDate,
         });
-        if (loaded.templateId !== templateId) {
+        savedJson.current = JSON.stringify(loaded);
+        // Edits not saved yet, when this is the same invitation reopened on
+        // another design or in the other language.
+        const unsaved = takeEdits(editSlug);
+        const content = unsaved ?? loaded;
+        if (content.templateId !== templateId) {
           // Opened through the design switcher: keep the content, take the
-          // new template's colours, fonts and card wording.
+          // new template's colours, fonts and card wording (or, back on the
+          // saved design, the ones saved with it).
           const next = getTemplateMeta(templateId, tTemplates);
-          setDraftNotice({ kind: "carried", from: getTemplateMeta(loaded.templateId, tTemplates).name });
-          setData({ ...loaded, templateId, accentColor: next.defaultAccent, fontPairing: next.defaultFont, cardWording: {} });
+          const style =
+            loaded.templateId === templateId
+              ? { accentColor: loaded.accentColor, fontPairing: loaded.fontPairing, cardWording: loaded.cardWording }
+              : { accentColor: next.defaultAccent, fontPairing: next.defaultFont, cardWording: {} };
+          setDraftNotice({ kind: "carried", from: getTemplateMeta(content.templateId, tTemplates).name });
+          setData({ ...content, templateId, ...style });
         } else {
-          setData(loaded);
+          if (unsaved) setDraftNotice({ kind: "restored" });
+          setData(content);
         }
       } catch (err) {
         if (!cancelled) {
@@ -440,7 +454,11 @@ export default function Editor({
   }, []);
 
   function persistDraft() {
-    if (isEditMode || !draftReady) return;
+    if (isEditMode) {
+      if (editSlug && savedJson.current) stashEdits(editSlug, JSON.stringify(data) === savedJson.current ? null : data);
+      return;
+    }
+    if (!draftReady) return;
     saveDraft(template.category, {
       templateId,
       draftId,
@@ -458,12 +476,15 @@ export default function Editor({
     const id = setTimeout(() => persistRef.current(), 500);
     return () => clearTimeout(id);
   }, [data, storyPreset, draftReady, isEditMode]);
-  // Don't lose the last half-second of typing when the tab closes.
+  // Don't lose the last half-second of typing when the tab closes; or, in
+  // edit mode, unsaved edits when the editor reopens on another design or in
+  // the other language (reloading the page goes back to what's saved).
   useEffect(() => {
     const flush = () => persistRef.current();
+    if (isEditMode) return flush;
     window.addEventListener("pagehide", flush);
     return () => window.removeEventListener("pagehide", flush);
-  }, []);
+  }, [isEditMode]);
 
   // "Start fresh" asks in the notice itself — a window.confirm() is
   // silently blocked by some phone in-app browsers, so the tap did nothing.
@@ -769,7 +790,7 @@ export default function Editor({
         );
         if (!res.ok) throw new Error();
         result = (await res.json()) as NearbyResult;
-        nearbyCache.current = { key, value: result };
+        if (result.complete) nearbyCache.current = { key, value: result };
       }
       const tRoyal = contentT(contentMessages, contentLocale, "invite.royal");
       const km = (n: number) => tRoyal("travel.km", { km: n });
@@ -837,7 +858,7 @@ export default function Editor({
     if (images.length > room) alert(t("errTooManyPhotos", { max }));
     const batch = images.slice(0, room);
     if (batch.length === 1) {
-      setCrop({ file: batch[0], shape: photoShape(data.templateId, max - room) });
+      setCrop({ file: batch[0], shape: photoShape(data, max - room) });
     } else if (batch.length > 1) {
       void uploadPhotos(batch);
     }
@@ -925,7 +946,7 @@ export default function Editor({
         return;
       }
     }
-    setCrop({ file, shape: photoShape(data.templateId, index), replace: url });
+    setCrop({ file, shape: photoShape(data, index), replace: url });
   }
 
   // Files stay in Storage (the rules don't allow client deletes); the
@@ -987,7 +1008,8 @@ export default function Editor({
     }
   }
 
-  const initials = resolveMonogram(data.brideName, data.groomName, data.monogram, false);
+  const [firstName, secondName] = orderedNames(data);
+  const initials = resolveMonogram(firstName, secondName, data.monogram, false);
   const monogramText = [initials.a, initials.b].filter(Boolean).join(" & ");
   const photos = data.photos.filter(Boolean);
   const fontSample = category.singlePerson
@@ -1063,6 +1085,7 @@ export default function Editor({
         const j = await res.json().catch(() => ({}));
         throw new Error(j.error ?? t("errSaveFailed"));
       }
+      savedJson.current = JSON.stringify(data);
       showProgress("opening", SAVE_STEPS);
       rememberInvitation({
         slug: editSlug,
@@ -1106,24 +1129,11 @@ export default function Editor({
         theme: { color: data.accentColor },
         handler: async (response) => {
           showProgress("verifying", RESTORE_STEPS);
-          try {
-            const res = await fetch("/api/verify-restore", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ slug: editSlug, token: editToken, ...response }),
-            });
-            if (!res.ok) {
-              const j = await res.json().catch(() => ({}));
-              throw new Error(j.error ?? t("errPaymentVerifyFailed"));
-            }
-            const { expiresAt } = await res.json();
-            setExpiry({ expiresAt, expired: false });
-          } catch (err) {
-            setPublishError(err instanceof Error ? err.message : t("errPaymentVerifyFailed"));
-          } finally {
-            setRestoring(false);
-            setProgress(null);
-          }
+          const done = await confirmPayment("/api/verify-restore", { slug: editSlug, token: editToken, ...response });
+          if (done) setExpiry({ expiresAt: done.expiresAt, expired: false });
+          else setPublishError(t("errPaymentVerifyFailed", { id: response.razorpay_payment_id }));
+          setRestoring(false);
+          setProgress(null);
         },
         modal: { ondismiss: () => setRestoring(false) },
       });
@@ -1141,9 +1151,6 @@ export default function Editor({
   /** Checks what Publish needs and says what's missing, instead of a
    * silently disabled button. */
   const free = isFreeTemplate(templateId);
-  // Opened from the Free group (?card=free): a live design whose card image
-  // is free — downloading is the main action, going live the step up.
-  const cardMode = free || searchParams.get("card") === "free";
   const designName = designs.find((d) => d.id === templateId)?.name ?? "";
   const [downloading, setDownloading] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
@@ -1156,11 +1163,7 @@ export default function Editor({
   }, []);
   // Payment test: ?dev_option=1 charges ₹1 (only where lib/pricing.ts allows).
   const devOption = searchParams.get("dev_option") === "1" && devPriceEnabled();
-  // While an offer runs, an `auto` code (lib/coupons.ts) applies by
-  // itself unless the buyer typed another or removed it.
-  const [autoOff, setAutoOff] = useState(false);
-  const appliedCoupon = coupon || (autoOff ? "" : autoCoupon(templateId));
-  const payable = payableInr(templateId, appliedCoupon, devOption);
+  const payable = payableInr(templateId, coupon, devOption);
 
   /** Free designs: the card image, drawn on the server from the details as
    * they are now (nothing saved) — shared straight from the phone where it
@@ -1216,8 +1219,33 @@ export default function Editor({
     }
   }
 
-  function tryPublish() {
+  /** Opens the invitation if this draft's last order was paid after all.
+   * Null when that couldn't be checked. */
+  async function openIfPaid(orderId: string) {
+    const done = await confirmPayment("/api/verify-payment", { draftId, razorpay_order_id: orderId });
+    if (done?.slug) openInvitation(done);
+    return done && Boolean(done.slug);
+  }
+  useEffect(() => {
+    const orderId = draftReady && lastOrder(draftId);
+    if (orderId) void openIfPaid(orderId);
+    // Once, when the draft is back.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftReady]);
+
+  async function tryPublish() {
     setPublishError(null);
+    const orderId = lastOrder(draftId);
+    if (orderId) {
+      setPublishing(true);
+      const paid = await openIfPaid(orderId);
+      if (paid) return;
+      setPublishing(false);
+      if (paid === null) {
+        setPublishError(t("errPaymentCheck"));
+        return;
+      }
+    }
     if (!data.brideName.trim() || (!category.singlePerson && !data.groomName.trim())) {
       setPublishError(t("errNamesRequired"));
       setMobileView("edit");
@@ -1243,20 +1271,46 @@ export default function Editor({
     handlePublish();
   }
 
+  function stopPublishing(message: string) {
+    setPublishError(message);
+    setPublishing(false);
+    setProgress(null);
+  }
+
+  /** Paid: confirming it also publishes and sends the edit link, which can
+   * take a few seconds. */
+  async function confirmPublish(payment: RazorpayResponse) {
+    showProgress("verifying");
+    const done = await confirmPayment("/api/verify-payment", { draftId, ...payment });
+    if (done) openInvitation(done);
+    else stopPublishing(t("errPaymentVerifyFailed", { id: payment.razorpay_payment_id }));
+  }
+
+  function openInvitation({ slug, editToken: newToken, sent }: { slug: string; editToken: string; sent: string | null }) {
+    clearDraft(template.category);
+    try {
+      // For the popup's "send to myself" buttons; never put in the URL.
+      sessionStorage.setItem(OWNER_PHONE_KEY, ownerPhone);
+    } catch {
+      // Not critical — the buttons just open without a number.
+    }
+    track("invitation_published", { templateId });
+    // Stays up until the invitation page replaces the editor.
+    showProgress("opening");
+    router.push(
+      `/invite/${slug}?welcome=1&editToken=${encodeURIComponent(newToken)}&templateId=${encodeURIComponent(templateId)}${sent ? `&sent=${sent}` : ""}`
+    );
+  }
+
   async function handlePublish() {
     setPublishing(true);
     setPublishError(null);
     showProgress("saving");
-    const stop = (message: string) => {
-      setPublishError(message);
-      setPublishing(false);
-      setProgress(null);
-    };
     try {
       const draftRes = await fetch("/api/draft", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ draftId, ...withoutSamples(data), ownerPhone, ownerLocale: uiLocale, coupon: appliedCoupon, fromFreeCard: madeFreeCard(), devOption }),
+        body: JSON.stringify({ draftId, ...withoutSamples(data), ownerPhone, ownerLocale: uiLocale, coupon, fromFreeCard: madeFreeCard(), devOption }),
       });
       if (!draftRes.ok) {
         const j = await draftRes.json().catch(() => ({}));
@@ -1290,38 +1344,7 @@ export default function Editor({
         theme: { color: data.accentColor },
         // The number from our checkout sheet, so Razorpay doesn't ask again.
         prefill: { contact: `+${waPhone(ownerPhone)}` },
-        handler: async (response) => {
-          // Paid: confirming it also publishes and sends the edit link,
-          // which can take a few seconds.
-          showProgress("verifying");
-          try {
-            const verifyRes = await fetch("/api/verify-payment", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ draftId, ...response }),
-            });
-            if (!verifyRes.ok) {
-              const j = await verifyRes.json().catch(() => ({}));
-              throw new Error(j.error ?? t("errPaymentVerifyFailed"));
-            }
-            const { slug, editToken: newToken, sent } = await verifyRes.json();
-            clearDraft(template.category);
-            try {
-              // For the popup's "send to myself" buttons; never put in the URL.
-              sessionStorage.setItem(OWNER_PHONE_KEY, ownerPhone);
-            } catch {
-              // Not critical — the buttons just open without a number.
-            }
-            track("invitation_published", { templateId });
-            // Stays up until the invitation page replaces the editor.
-            showProgress("opening");
-            router.push(
-              `/invite/${slug}?welcome=1&editToken=${encodeURIComponent(newToken)}&templateId=${encodeURIComponent(templateId)}${sent ? `&sent=${sent}` : ""}`
-            );
-          } catch (err) {
-            stop(err instanceof Error ? err.message : t("errPaymentVerifyFailed"));
-          }
-        },
+        handler: confirmPublish,
         modal: {
           ondismiss: () => {
             // User closed the checkout without paying — stay on the editor.
@@ -1332,14 +1355,15 @@ export default function Editor({
       });
       rz.on("payment.failed", () => {
         track("payment_failed", { templateId });
-        stop(t("errPaymentFailed"));
+        stopPublishing(t("errPaymentFailed"));
       });
       // Razorpay's own window takes over the screen from here.
       showProgress("checkout");
+      saveOrder(draftId, order.orderId);
       track("payment_started", { templateId });
       rz.open();
     } catch (err) {
-      stop(err instanceof Error ? err.message : t("errGeneric"));
+      stopPublishing(err instanceof Error ? err.message : t("errGeneric"));
     }
   }
 
@@ -1389,11 +1413,8 @@ export default function Editor({
         <CheckoutSheet
           templateId={templateId}
           designName={template.name}
-          coupon={appliedCoupon}
-          onCoupon={(code) => {
-            setCoupon(code);
-            if (!code) setAutoOff(true);
-          }}
+          coupon={coupon}
+          onCoupon={setCoupon}
           devPrice={devOption}
           phone={ownerPhone}
           onPhone={setOwnerPhone}
@@ -1460,8 +1481,10 @@ export default function Editor({
         <div className="hidden lg:block">
           <Thoranam compact />
         </div>
-        <header className={`items-center justify-between gap-3 px-4 pt-2 pb-1 lg:-mt-3 ${isEditMode ? "flex" : "hidden lg:flex"} lg:px-5 lg:pt-1 lg:pb-2`}>
-          <div className="min-w-0">
+        <header className={`flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pt-2 pb-1 lg:-mt-3 ${isEditMode ? "flex" : "hidden lg:flex"} lg:px-5 lg:pt-1 lg:pb-2`}>
+          {/* The basis keeps the heading readable: too little room, and the
+              buttons take a row of their own. */}
+          <div className="min-w-0 flex-1 basis-36">
             <p className={`truncate text-[11px] font-semibold tracking-[0.2em] uppercase ${ed.eyebrow}`}>
               {template.name}
             </p>
@@ -1469,7 +1492,7 @@ export default function Editor({
               {isEditMode ? t("editHeading") : t("createHeading")}
             </h1>
           </div>
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {isEditMode && editSlug && editToken && (
               <Link
                 href={`/rsvps/${editSlug}?token=${editToken}`}
@@ -1565,7 +1588,7 @@ export default function Editor({
                 <Link
                   href="/templates"
                   onClick={persistDraft}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-[#e8b04a]/40 bg-[#fff6e0] px-4 py-3 text-sm text-[#5a3a12] dark:border-[#e8b04a]/30 dark:bg-[#2a0c27] dark:text-[#ffe9b8]"
+                  className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl border border-[#e8b04a]/40 bg-[#fff6e0] px-4 py-3 text-sm text-[#5a3a12] dark:border-[#e8b04a]/30 dark:bg-[#2a0c27] dark:text-[#ffe9b8]"
                 >
                   <span>{t("browseAllQ")}</span>
                   <span className="inline-flex shrink-0 items-center gap-1 font-semibold underline underline-offset-2">
@@ -1649,7 +1672,7 @@ export default function Editor({
                                 : "border-neutral-300 text-neutral-700 hover:border-[#c98f3a]/60 dark:border-neutral-700 dark:text-neutral-300"
                             }`}
                           >
-                            <span className="line-clamp-2 break-words">{order === "groom-first" ? `${b} & ${a}` : `${a} & ${b}`}</span>
+                            <span className="ph-no-capture line-clamp-2 break-words">{order === "groom-first" ? `${b} & ${a}` : `${a} & ${b}`}</span>
                           </button>
                         );
                       })}
@@ -1734,7 +1757,7 @@ export default function Editor({
                           value={data.monogram?.a ?? ""}
                           maxLength={8}
                           onChange={(e) => updateMonogram("a", e.target.value)}
-                          placeholder={firstGrapheme(data.brideName)}
+                          placeholder={firstGrapheme(firstName)}
                         />
                       </Field>
                       <Field label={t("monogramSecond")}>
@@ -1743,11 +1766,11 @@ export default function Editor({
                           value={data.monogram?.b ?? ""}
                           maxLength={8}
                           onChange={(e) => updateMonogram("b", e.target.value)}
-                          placeholder={firstGrapheme(data.groomName)}
+                          placeholder={firstGrapheme(secondName)}
                         />
                       </Field>
                     </div>
-                    <p className="text-xs text-neutral-400 dark:text-neutral-500">{t("monogramHint")}</p>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("monogramHint")}</p>
                   </ExtraCard>
                 )}
 
@@ -1757,7 +1780,7 @@ export default function Editor({
                     title={t("cardWordingTitle")}
                     summary={data.cardWording?.title?.trim() || cardWordingDefaults.title}
                   >
-                    <p className="text-xs text-neutral-400 dark:text-neutral-500">{t("cardWordingHint")}</p>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("cardWordingHint")}</p>
                     {CARD_WORDING_KEYS.map((k) => {
                       const long = CARD_WORDING_MAX[k] > 120;
                       const props = {
@@ -1936,9 +1959,8 @@ export default function Editor({
                     {t("photoPlanHint")}
                   </p>
                   <PhotoList
-                    templateId={data.templateId}
+                    data={data}
                     photos={photos}
-                    galleryShown={data.sections.gallery}
                     onReorder={(next) => setData((d) => ({ ...d, photos: next }))}
                     onRemove={removePhoto}
                     onMove={movePhoto}
@@ -2142,7 +2164,7 @@ export default function Editor({
                 type="button"
                 onClick={handleRestore}
                 disabled={restoring || !razorpayReady}
-                className="mt-2 w-full rounded-lg bg-amber-600 py-2 text-sm font-semibold text-white transition disabled:opacity-50"
+                className="mt-2 w-full rounded-lg bg-amber-700 py-2 text-sm font-semibold text-white transition disabled:opacity-50"
               >
                 {restoring ? t("processing") : t("restoreCta")}
               </button>
@@ -2161,26 +2183,10 @@ export default function Editor({
             </p>
           )}
           {publishError && <p className="mb-2 hidden text-sm text-red-600 lg:block">{publishError}</p>}
-          {!isEditMode && !cardMode && !getTemplateConfig(templateId).price && (
-            <OfferCountdown
-              compact
-              price={templatePriceInr(templateId)}
-              was={templateListPriceInr(templateId) ?? undefined}
-              className="mb-2 hidden lg:flex"
-            />
+          {!isEditMode && templateTier(templateId) === "standard" && !getTemplateConfig(templateId).price && (
+            <OfferCountdown compact className="mb-2 hidden lg:flex" />
           )}
           {!isEditMode && free && <p className="mb-2 hidden text-center text-xs text-neutral-500 lg:block dark:text-neutral-400">{t("freeUpsell")}</p>}
-          {!isEditMode && cardMode && !free && (
-            <button
-              type="button"
-              onClick={tryPublish}
-              disabled={publishing}
-              className="mb-2 hidden w-full items-center justify-center gap-1.5 rounded-full border border-[#e8b04a] px-3 py-2.5 text-[13px] font-semibold text-[#7a4a12] hover:bg-[#e8b04a]/10 lg:flex dark:text-[#ffd35c]"
-            >
-              <Sparkles size={14} aria-hidden />
-              {t("goLiveLine", { price: payable })}
-            </button>
-          )}
           <div className="hidden lg:block">
           {isEditMode ? (
             <button
@@ -2192,11 +2198,11 @@ export default function Editor({
             </button>
           ) : (
             <button
-              onClick={cardMode ? downloadCard : tryPublish}
+              onClick={free ? downloadCard : tryPublish}
               disabled={publishing || downloading}
               className={`flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-bold ${ed.gold}`}
             >
-              {cardMode ? (
+              {free ? (
                 <>
                   <Download size={16} aria-hidden />
                   {downloading ? t("preparingCard") : t("downloadCardFree")}
@@ -2209,7 +2215,7 @@ export default function Editor({
               )}
             </button>
           )}
-          {!isEditMode && !cardMode && (
+          {!isEditMode && !free && (
             <button
               type="button"
               onClick={downloadCard}
@@ -2305,7 +2311,7 @@ export default function Editor({
           </div>
         </div>
         <div className="relative min-h-0 flex-1">
-        <div ref={previewRootRef} className="h-full overflow-y-auto" data-preview-root>
+        <div ref={previewRootRef} className="ph-no-capture h-full overflow-y-auto" data-preview-root>
           <div
             style={zoomW ? { width: zoomW, zoom: previewW / zoomW } : undefined}
             className={`mx-auto min-h-full bg-white shadow-sm transition-[max-width] duration-300 dark:bg-neutral-900 ${
@@ -2344,18 +2350,7 @@ export default function Editor({
         <div className={`px-3 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden ${ed.dock}`}>
           {publishError && <p className="mb-2 px-1 text-sm font-medium text-[#ffb4a8]">{publishError}</p>}
           {!isEditMode && free && <p className="mb-2 text-center text-[11px] text-[#ffe9b8]/75">{t("freeUpsellShort")}</p>}
-          {!isEditMode && cardMode && !free && (
-            <button
-              type="button"
-              onClick={tryPublish}
-              disabled={publishing}
-              className="mb-2 flex w-full items-center justify-center gap-1.5 rounded-full border border-[#e8b04a]/60 px-3 py-1.5 text-[12px] font-semibold text-[#ffd35c]"
-            >
-              <Sparkles size={13} aria-hidden />
-              {t("goLiveLine", { price: payable })}
-            </button>
-          )}
-          {!isEditMode && !cardMode && (
+          {!isEditMode && !free && (
             <button
               type="button"
               onClick={downloadCard}
@@ -2382,7 +2377,8 @@ export default function Editor({
                       active ? ed.segOn : ed.segBtn
                     }`}
                   >
-                    <Icon size={15} aria-hidden />
+                    {/* Narrow phones: the room goes to the main button's words. */}
+                    <Icon size={15} aria-hidden className="max-[360px]:hidden max-[430px]:[&:lang(ta)]:hidden" />
                     {t(view === "edit" ? "editTab" : "previewTab")}
                   </button>
                 );
@@ -2390,16 +2386,16 @@ export default function Editor({
             </div>
             <button
               type="button"
-              onClick={isEditMode ? handleSaveEdit : cardMode ? downloadCard : tryPublish}
+              onClick={isEditMode ? handleSaveEdit : free ? downloadCard : tryPublish}
               disabled={isEditMode ? !canSubmit : publishing || downloading}
-              className={`flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold ${ed.gold}`}
+              className={`flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-bold ${ed.gold}`}
             >
               {isEditMode ? (
                 publishing ? t("saving") : t("saveChanges")
-              ) : cardMode ? (
+              ) : free ? (
                 <>
                   <Download size={16} aria-hidden className="shrink-0" />
-                  <span className="truncate">{downloading ? t("preparingCard") : t("downloadCardShort")}</span>
+                  <span className="leading-tight">{downloading ? t("preparingCard") : t("downloadCardShort")}</span>
                 </>
               ) : publishing ? (
                 t("processing")
@@ -2409,7 +2405,7 @@ export default function Editor({
                   <span className="truncate">{t("publishLabel")}</span>
                   <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-xs ${ed.price}`}>
                     {templateListPriceInr(templateId) && (
-                      <s className="mr-1 font-medium opacity-60">₹{templateListPriceInr(templateId)}</s>
+                      <s className="mr-1 font-medium opacity-60 max-[360px]:hidden">₹{templateListPriceInr(templateId)}</s>
                     )}
                     ₹{payable}
                   </span>

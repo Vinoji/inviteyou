@@ -70,7 +70,7 @@ export default function PastelPalaceInvitation(props: PremiumProps) {
   } as CSSProperties;
 
   return (
-    <div data-invite-root className={`${s.root} ${single ? s.single : ""}`} style={style}>
+    <div data-invite-root className={s.root} style={style}>
       <IntroHost
         introId={getTemplateConfig(id).intro}
         templateId={id}
@@ -98,10 +98,10 @@ export default function PastelPalaceInvitation(props: PremiumProps) {
         <span className={`${s.pillar} ${s.pillarL}`} aria-hidden />
         <span className={`${s.pillar} ${s.pillarR}`} aria-hidden />
         <Reveal className={s.roseFrame}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ART}/rose-frame.webp`} alt="" aria-hidden />
+          <p className={s.invitedLine}>{t("invited")}</p>
           <div className={s.frameText}>
-            <p className={s.invitedLine}>{t("invited")}</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`${ART}/rose-frame.webp`} alt="" aria-hidden />
             <p className={s.frameName} lang={scriptLang(a)}>
               {a}
             </p>

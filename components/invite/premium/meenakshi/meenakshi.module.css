@@ -228,7 +228,7 @@
   padding: 12px 26px;
   border-radius: 999px;
   background: var(--lilac-deep);
-  color: #fff;
+  color: var(--on-picked, #fff);
   font-size: 11px;
   letter-spacing: 0.28em;
   text-transform: uppercase;
@@ -551,7 +551,7 @@
   font-family: var(--p-display);
   font-size: 22px;
   line-height: 1;
-  color: #fff3d6;
+  color: var(--on-picked, #fff3d6);
 }
 .label {
   display: block;
@@ -559,7 +559,7 @@
   font-size: 8.5px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--gold-hi);
+  color: var(--on-picked, var(--gold-hi));
 }
 .countdownDone {
   margin-top: 18px;
@@ -769,14 +769,11 @@
   border-bottom: 1px solid rgba(122, 20, 36, 0.12);
 }
 .guideItem > p:first-child {
-  display: flex;
-  justify-content: space-between;
   gap: 12px;
   font-size: 15px;
 }
 .guideItem span {
   color: var(--soft);
-  white-space: nowrap;
 }
 .guideText {
   margin-top: 3px;

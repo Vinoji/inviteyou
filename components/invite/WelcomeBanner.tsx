@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Check, Copy, KeyRound, Link2, MessageSquare, PartyPopper, Send, Users, X } from "lucide-react";
 import { whatsappUrl, waPhone } from "@/lib/share";
+import { useModal } from "@/lib/useModal";
+import { inkOn } from "@/lib/color";
 import ShareCardButton from "./ShareCardButton";
 import VideoOffer from "./VideoOffer";
 
@@ -48,19 +50,22 @@ export default function WelcomeBanner({
 }) {
   const t = useTranslations("invite.welcomeBanner");
   const tCard = useTranslations("invite.card");
+  // Links with the page's own language prefix: without it Tamil pages get a
+  // redirect, and the editor opens in English.
   const locale = useLocale();
+  const prefix = locale === "en" ? "" : `/${locale}`;
   const [step, setStep] = useState<WelcomeStep>(initialStep);
   const [copyFailed, setCopyFailed] = useState(false);
   const [copied, setCopied] = useState<"" | "message" | "link" | "edit">("");
   const [phone, setPhone] = useState("");
-  const [editUrl, setEditUrl] = useState(`/create/${templateId}?edit=${slug}&token=${editToken}`);
+  const [editUrl, setEditUrl] = useState(`${prefix}/create/${templateId}?edit=${slug}&token=${editToken}`);
   const [inviteUrl, setInviteUrl] = useState(`/invite/${slug}`);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // Absolute links and the buyer's number are only known in the browser.
   useEffect(() => {
     const id = setTimeout(() => {
-      setEditUrl(`${window.location.origin}/create/${templateId}?edit=${slug}&token=${editToken}`);
+      setEditUrl(`${window.location.origin}${prefix}/create/${templateId}?edit=${slug}&token=${editToken}`);
       setInviteUrl(`${window.location.origin}/invite/${slug}`);
       try {
         setPhone(sessionStorage.getItem(OWNER_PHONE_KEY) ?? "");
@@ -69,16 +74,11 @@ export default function WelcomeBanner({
       }
     }, 0);
     return () => clearTimeout(id);
-  }, [slug, templateId, editToken]);
+  }, [slug, templateId, editToken, prefix]);
 
+  const dialog = useModal(onClose);
   // The button just used is gone on the next step: keep focus in the dialog.
   useEffect(() => closeRef.current?.focus(), [step]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
 
   const selfMessage = t("selfMessage", { editUrl });
   const digits = waPhone(phone);
@@ -99,22 +99,23 @@ export default function WelcomeBanner({
   // After the tap has opened WhatsApp / SMS.
   const next = () => setTimeout(() => setStep("share"), 400);
 
-  // The same picture is previewed and shared, so it's fetched once. With
-  // the page's own language prefix: without it Tamil pages get a redirect.
-  const cardImage = `${locale === "en" ? "" : `/${locale}`}/invite/${slug}/card/image?w=1200`;
+  // The same picture is previewed and shared, so it's fetched once.
+  const cardImage = `${prefix}/invite/${slug}/card/image?w=1200`;
   const primary =
     "mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-base font-bold text-[#08331a] shadow-sm";
-  const foot = "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold hover:underline";
+  const foot = "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-neutral-800 hover:underline dark:text-neutral-200";
   const ghost =
     "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-neutral-300 px-3 text-sm font-semibold text-neutral-800 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-4">
+    <div className="ph-no-capture fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-4">
       <div
+        ref={dialog}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="welcome-title"
-        className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl dark:bg-neutral-900"
+        className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl outline-none sm:rounded-3xl dark:bg-neutral-900"
       >
         <button
           ref={closeRef}
@@ -127,7 +128,7 @@ export default function WelcomeBanner({
         </button>
 
         <div className="flex items-center gap-3 pr-8">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white" style={{ backgroundColor: accentColor }}>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: accentColor, color: inkOn(accentColor) }}>
             <PartyPopper size={20} aria-hidden />
           </span>
           <div>
@@ -149,7 +150,7 @@ export default function WelcomeBanner({
               </p>
             )}
             <a
-              href={whatsappUrl(selfMessage, digits || undefined)}
+              href={whatsappUrl(selfMessage, phone)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={next}
@@ -232,11 +233,11 @@ export default function WelcomeBanner({
 
             <div className="mt-4 flex items-center justify-between gap-3">
               <div className="flex flex-wrap gap-x-4">
-                <button type="button" onClick={() => setStep("keep")} className={foot} style={{ color: accentColor }}>
+                <button type="button" onClick={() => setStep("keep")} className={foot}>
                   <KeyRound size={15} aria-hidden />
                   {t("editLink")}
                 </button>
-                <Link href={`/rsvps/${slug}?token=${editToken}`} className={foot} style={{ color: accentColor }}>
+                <Link href={`/rsvps/${slug}?token=${editToken}`} className={foot}>
                   <Users size={15} aria-hidden />
                   {t("viewRsvps")}
                 </Link>

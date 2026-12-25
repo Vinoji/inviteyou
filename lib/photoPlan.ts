@@ -1,4 +1,5 @@
-import { getTemplateConfig } from "./templates";
+import { getTemplateConfig, isPalaceLayout } from "./templates";
+import { withDefaultSections, type InvitationData } from "./types";
 
 /**
  * Where each uploaded photo appears, per design — so the editor can label
@@ -6,7 +7,7 @@ import { getTemplateConfig } from "./templates";
  * suggest the shape that fits. Must follow the routing in
  * components/invite/InvitationView.tsx and each layout's use of data.photos.
  */
-export type PhotoRole = "hero" | "magazineCover" | "story" | "letter" | "feature" | "gallery";
+export type PhotoRole = "hero" | "magazineCover" | "portrait" | "story" | "letter" | "feature" | "scene" | "gallery";
 export type PhotoShape = "original" | "square" | "portrait" | "landscape";
 
 export const MAX_PHOTOS = 6;
@@ -18,8 +19,10 @@ export function maxPhotosFor(templateId: string): number {
 }
 
 interface Plan {
-  /** Roles of the first photos, in order; every later photo is "gallery". */
+  /** Roles of the first photos, in order. */
   lead: PhotoRole[];
+  /** Role of every later photo: "gallery" unless given. */
+  rest?: PhotoRole;
 }
 
 const PREMIUM: Record<string, Plan> = {
@@ -29,10 +32,12 @@ const PREMIUM: Record<string, Plan> = {
   "baby-shower-balloons": { lead: ["story"] },
   "anniversary-wine-roses": { lead: [] },
   "living-temple": { lead: [] },
-  // The first photo is the cover of the album; the rest fill the album.
-  "photo-story": { lead: ["hero"] },
-  "temple-photo-story": { lead: ["hero"] },
-  "pearl-curtain": { lead: [] },
+  // The first photo is the cover of the album; the rest fill its parts,
+  // some of which stay when the gallery is off.
+  "photo-story": { lead: ["hero"], rest: "scene" },
+  "temple-photo-story": { lead: ["hero"], rest: "scene" },
+  "pearl-curtain": { lead: [], rest: "scene" },
+  "temple-journey": { lead: [], rest: "scene" },
   "lilac-seal": { lead: [] },
   "pastel-palace": { lead: [] },
   "madurai-meenakshi": { lead: [] },
@@ -98,28 +103,51 @@ const PREMIUM: Record<string, Plan> = {
 const SHAPE: Record<PhotoRole, PhotoShape> = {
   hero: "portrait",
   magazineCover: "portrait",
+  portrait: "portrait",
   story: "portrait",
   letter: "portrait",
   feature: "landscape",
+  scene: "original",
   gallery: "original",
 };
 
 function plan(templateId: string): Plan {
   if (PREMIUM[templateId]) return PREMIUM[templateId];
   const tpl = getTemplateConfig(templateId);
+  if (isPalaceLayout(tpl.pageLayout)) return { lead: ["portrait", "portrait"] };
   // Garden, chapel and royal layouts put the first photo beside the story;
   // the classic section layout uses it as the full-screen hero.
   if (tpl.pageLayout || tpl.category === "wedding" || tpl.layout) return { lead: ["story"] };
   return { lead: ["hero"] };
 }
 
-export function photoRole(templateId: string, index: number): PhotoRole {
-  return plan(templateId).lead[index] ?? "gallery";
+type Placed = Pick<InvitationData, "templateId" | "story" | "sections">;
+
+const WITH_STORY = new Set<PhotoRole>(["story", "letter", "feature"]);
+
+/** Roles of the first photos, in order. The story's photo moves to the
+ * gallery when that section isn't on the page. */
+function lead({ templateId, story, sections }: Placed): PhotoRole[] {
+  const roles = plan(templateId).lead;
+  const layout = getTemplateConfig(templateId).pageLayout;
+  // The garden and the chapel show the section for its photo alone.
+  const hasStory = Boolean(story?.trim()) || layout === "garden" || layout === "chapel";
+  return withDefaultSections(sections).story && hasStory ? roles : roles.filter((r) => !WITH_STORY.has(r));
+}
+
+export function photoRole(data: Placed, index: number): PhotoRole {
+  return lead(data)[index] ?? plan(data.templateId).rest ?? "gallery";
+}
+
+/** The photos no other part of the page shows. */
+export function galleryPhotos(data: Placed & Pick<InvitationData, "photos">): string[] {
+  return (data.photos ?? []).slice(lead(data).length);
 }
 
 /** The crop shape suggested for the photo at this position. */
-export function photoShape(templateId: string, index: number): PhotoShape {
+export function photoShape(data: Placed, index: number): PhotoShape {
+  const role = photoRole(data, index);
   // The round story photo of the baby-shower page.
-  if (templateId === "baby-shower-balloons" && index === 0) return "square";
-  return SHAPE[photoRole(templateId, index)];
+  if (data.templateId === "baby-shower-balloons" && role === "story") return "square";
+  return SHAPE[role];
 }

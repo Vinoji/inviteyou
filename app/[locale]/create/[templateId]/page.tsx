@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { NextIntlClientProvider } from "next-intl";
-import { CLIENT_BASE, EDITOR_EXTRA, pickMessages } from "@/lib/i18n/clientMessages";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import PageMessages from "@/components/site/PageMessages";
+import { EDITOR_EXTRA } from "@/lib/i18n/clientMessages";
 import { TEMPLATE_IDS } from "@/lib/templates";
 import { getTemplateMeta, getTemplatesByCategory } from "@/lib/i18n/templates";
 import { getCategoryMeta } from "@/lib/i18n/categories";
@@ -22,8 +22,8 @@ import EditorSkeleton from "./EditorSkeleton";
 const EDITOR_CONTENT_NAMESPACES = [...INVITATION_NAMESPACES, "storyPresets", "defaultContent"];
 
 /** Every design is built ahead of time and served from the CDN, so opening
- * one is instant. ?edit=…&token=… (editing a published invitation) and
- * ?card=free are read by the editor in the browser. */
+ * one is instant. ?edit=…&token=… (editing a published invitation) is
+ * read by the editor in the browser. */
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) => TEMPLATE_IDS.map((templateId) => ({ locale, templateId })));
 }
@@ -67,14 +67,12 @@ export default async function CreatePage({ params }: { params: Promise<{ locale:
     showcase: showcaseProps(tpl, singlePerson, tDefaults, tCommon),
   }));
 
-  // The editor's own strings on top of the site's (lib/i18n/clientMessages).
-  const messages = await getMessages();
   return (
-    <NextIntlClientProvider messages={pickMessages(messages, [...CLIENT_BASE, ...EDITOR_EXTRA])}>
-      {/* the editor reads the URL's ?edit / ?token / ?card in the browser */}
+    <PageMessages groups={EDITOR_EXTRA}>
+      {/* the editor reads the URL's ?edit / ?token in the browser */}
       <Suspense fallback={<EditorSkeleton />}>
         <Editor templateId={templateId} contentMessages={{ en, ta }} designs={designs} />
       </Suspense>
-    </NextIntlClientProvider>
+    </PageMessages>
   );
 }

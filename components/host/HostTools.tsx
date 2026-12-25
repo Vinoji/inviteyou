@@ -70,7 +70,7 @@ export default function HostTools({ slug, messages }: { slug: string; messages: 
 
   return (
     <div className="mt-10 space-y-4">
-      <h2 className="text-xs font-semibold tracking-widest text-neutral-400 uppercase dark:text-neutral-500">
+      <h2 className="text-xs font-semibold tracking-widest text-neutral-500 uppercase dark:text-neutral-400">
         {t("toolsTitle")}
       </h2>
 
@@ -174,7 +174,7 @@ export default function HostTools({ slug, messages }: { slug: string; messages: 
       <div className={card}>
         <h3 className="font-semibold text-neutral-900 dark:text-neutral-50">{t("remindersTitle")}</h3>
         <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{t("remindersHint")}</p>
-        <p className="mt-3 text-xs font-semibold tracking-widest text-neutral-400 uppercase dark:text-neutral-500">
+        <p className="mt-3 text-xs font-semibold tracking-widest text-neutral-500 uppercase dark:text-neutral-400">
           {t("reminderPreview")}
         </p>
         <p className="mt-1 rounded-lg bg-neutral-50 px-3 py-2 text-sm whitespace-pre-line text-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">

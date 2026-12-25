@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { parseDate } from "../types";
+import { parseIsoDate, startMs } from "@/lib/calendar";
 
 /**
  * Days / hours / minutes / seconds to the date, styled by the theme
@@ -11,7 +11,7 @@ import { parseDate } from "../types";
  */
 export default function CinemaCountdown({ date, s }: { date: string; s: Record<string, string> }) {
   const t = useTranslations("invite.countdown");
-  const target = parseDate(date)?.setHours(0, 0, 0, 0) ?? null;
+  const target = parseIsoDate(date) ? startMs(date) : null;
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const first = setTimeout(() => setNow(Date.now()), 0);

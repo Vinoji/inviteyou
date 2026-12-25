@@ -44,14 +44,14 @@ export default function ExtraCard({
           <span
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition ${
               off
-                ? "bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500"
+                ? "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400"
                 : "bg-gradient-to-br from-amber-100 to-rose-100 text-amber-700 dark:from-amber-950 dark:to-rose-950 dark:text-amber-400"
             }`}
           >
             <Icon size={18} aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
-            <span className={`block truncate text-sm font-semibold ${off ? "text-neutral-400 dark:text-neutral-500" : "text-neutral-900 dark:text-neutral-50"}`}>
+            <span className={`block text-sm leading-snug font-semibold ${off ? "text-neutral-500 dark:text-neutral-400" : "text-neutral-900 dark:text-neutral-50"}`}>
               {title}
             </span>
             {summary && <span className="block truncate text-xs text-neutral-500 dark:text-neutral-400">{summary}</span>}

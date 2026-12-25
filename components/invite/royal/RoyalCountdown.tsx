@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { motion, type MotionProps } from "framer-motion";
+import { startMs } from "@/lib/calendar";
 import { useMotionTheme } from "../motion/MotionThemeProvider";
 import useSafeReducedMotion from "../useSafeReducedMotion";
 import s from "./royal.module.css";
@@ -63,7 +64,7 @@ const DIGIT_MOTION: Record<CountdownStyle, MotionProps> = {
 export default function RoyalCountdown({ targetDate }: { targetDate: string }) {
   const t = useTranslations("invite.countdown");
   const tRoyal = useTranslations("invite.royal.hero");
-  const targetMs = new Date(targetDate).getTime();
+  const targetMs = startMs(targetDate);
   const [parts, setParts] = useState(() => getParts(targetMs));
   // moments.countdown styles the tiles and animates digits on change. Plain
   // digits until mounted so the first client render matches the server.

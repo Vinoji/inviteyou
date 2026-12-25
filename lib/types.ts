@@ -185,9 +185,9 @@ export function withDefaultSections(
   return { ...DEFAULT_SECTIONS, ...(sections ?? {}) };
 }
 
-/** Fields the user controls in the editor. */
 export type NameOrder = "bride-first" | "groom-first";
 
+/** Fields the user controls in the editor. */
 export interface InvitationData {
   templateId: string;
   groomName: string;
@@ -285,9 +285,8 @@ export interface RsvpEntry {
 }
 
 /** invitations/{slug}/rsvpContacts/{rsvpId} — the optional WhatsApp number
- * a guest left for reminders. Kept out of the rsvps doc because clients
- * may read rsvps; no client rule matches this collection, so only the
- * Admin SDK (the owner's token-gated guest list) ever reads it. */
+ * a guest left for reminders. Kept out of the rsvps doc, whose names and
+ * messages the public page shows; only the owner's guest list reads it. */
 export interface RsvpContact {
   phone: string;
   createdAt: number;

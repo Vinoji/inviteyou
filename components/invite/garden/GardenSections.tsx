@@ -10,6 +10,7 @@ import MotionHeading from "../motion/MotionHeading";
 import IntroSweep from "../motion/IntroSweep";
 import { useTraverseProgress } from "../motion/scroll";
 import useSafeReducedMotion from "../useSafeReducedMotion";
+import { parseIsoDate, startMs } from "@/lib/calendar";
 import { directionsUrl } from "@/lib/maps";
 import { nameFitScale, resolveMonogram, scriptLang } from "@/lib/monogram";
 import type { FamilyMember, MonogramInitials, VenueInfo } from "@/lib/types";
@@ -25,13 +26,6 @@ export const GARDEN = {
   leaf: "#2F4A2C",
   dusk: "#1E2B26",
 };
-
-/** ISO yyyy-mm-dd as a local-noon date, so the day never shifts by zone. */
-function parseDate(iso: string): Date | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d, 12);
-}
 
 function Head({ eyebrow, heading, sub }: { eyebrow: string; heading: string; sub?: string }) {
   return (
@@ -71,7 +65,7 @@ export function GardenHero({
   // Layers drift at different speeds as the hero scrolls away.
   const far = useTransform(p, [0.5, 1], [0, 40]);
   const near = useTransform(p, [0.5, 1], [0, 90]);
-  const date = parseDate(weddingDate);
+  const date = parseIsoDate(weddingDate);
 
   return (
     <section ref={ref} className={g.hero}>
@@ -299,7 +293,7 @@ export function GardenDay({
   const format = useFormatter();
   const reduceMotion = useSafeReducedMotion();
   const when = useWhen();
-  const date = parseDate(weddingDate);
+  const date = parseIsoDate(weddingDate);
   const shown = events.filter((e) => e.time || e.venue?.name);
   if (shown.length === 0 && !date) return null;
   const first = shown[0];
@@ -385,14 +379,14 @@ export function GardenCountdown({ weddingDate }: { weddingDate: string }) {
   const t = useTranslations("invite.garden.countdown");
   const tUnits = useTranslations("invite.countdown");
   const reduceMotion = useSafeReducedMotion();
-  const targetMs = new Date(weddingDate).getTime();
+  const targetMs = startMs(weddingDate);
   // Same first render on server and client; live after mount.
   const [parts, setParts] = useState(() => getParts(targetMs));
   useEffect(() => {
     const id = setInterval(() => setParts(getParts(targetMs)), 1000);
     return () => clearInterval(id);
   }, [targetMs]);
-  if (!parseDate(weddingDate)) return null;
+  if (!parseIsoDate(weddingDate)) return null;
 
   const pad = (n: number) => String(n).padStart(2, "0");
   const units = [

@@ -5,10 +5,12 @@ import { isGroomFirst } from "@/lib/couple";
 import { useFormatter, useTranslations } from "next-intl";
 import { MapPin } from "lucide-react";
 import { getFamily } from "@/lib/family";
+import { parseIsoDate } from "@/lib/calendar";
 import { directionsUrl } from "@/lib/maps";
 import { nameFitScale, scriptLang } from "@/lib/monogram";
 import { getFontPairing } from "@/lib/fontPairings";
 import { getTemplateConfig } from "@/lib/templates";
+import { galleryPhotos } from "@/lib/photoPlan";
 import { EMPTY_TRAVEL, withDefaultSections, type VenueInfo } from "@/lib/types";
 import FamilyLines from "../../FamilyLines";
 import IntroHost from "../../intros/IntroHost";
@@ -20,7 +22,7 @@ import ThingsToKnow from "../../ThingsToKnow";
 import BlessingsWall from "../../BlessingsWall";
 import Section from "../../motion/Section";
 import ArtImage, { artSrc } from "../ArtImage";
-import { parseDate, type PremiumProps } from "../types";
+import type { PremiumProps } from "../types";
 import { pathirikaiColors } from "./colors";
 import CinemaParticles, { type Emitter } from "../cinema/CinemaParticles";
 import BurstOnView from "../cinema/BurstOnView";
@@ -68,7 +70,7 @@ export default function PathirikaiInvitation({
   const sections = withDefaultSections(data.sections);
   const travel = data.travel ?? EMPTY_TRAVEL;
   const places = data.places ?? [];
-  const date = parseDate(data.weddingDate);
+  const date = parseIsoDate(data.weddingDate);
   const bride = data.brideName || tCommon("brideFallback");
   const groom = data.groomName || tCommon("groomFallback");
   const brideFamily = getFamily(data, "bride");
@@ -81,6 +83,7 @@ export default function PathirikaiInvitation({
   ];
   const shownEvents = events.filter((e) => e.time || e.venue?.name);
   const photos = data.photos ?? [];
+  const gallery = galleryPhotos(data);
   // The template's own invocation, else its layout style's (temple: the Ganesha invocation).
   const tStyles = useTranslations("invite.styles");
   const look = getTemplateConfig(id).layout;
@@ -285,13 +288,13 @@ export default function PathirikaiInvitation({
         )}
 
         {/* ── Prints, held with photo corners ── */}
-        {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} />}
-        {sections.gallery && photos.length > 1 && (
+        {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} dark />}
+        {sections.gallery && gallery.length > 0 && (
           <Section index={3}>
             <section className={s.block}>
               <Heading kicker={t("photosKicker")} title={t("photos")} />
               <div className={s.prints}>
-                {photos.slice(1, 7).map((src, i) => (
+                {gallery.map((src, i) => (
                   <figure key={src} className={s.print} style={{ ["--tilt" as string]: `${[-2.2, 1.6, -1, 2.4, -1.8, 1.2][i]}deg` }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={src} alt="" loading="lazy" />
@@ -427,7 +430,7 @@ export default function PathirikaiInvitation({
         <CinemaParticles kind="bokeh" palette="warm" density={0.8} className={c.particles} />
         <CinemaParticles kind="fireworks" palette="gold" density={0.7} className={c.particles} />
         <p className={s.closingLine}>{t("closing")}</p>
-        <p className={`${s.closingNames} ${m.foil}`} lang={scriptLang(coupleLabel)}>
+        <p data-fit className={`${s.closingNames} ${m.foil}`} lang={scriptLang(coupleLabel)}>
           {coupleLabel}
         </p>
       </section>

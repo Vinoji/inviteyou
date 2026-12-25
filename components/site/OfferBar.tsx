@@ -42,21 +42,25 @@ export default function OfferBar() {
       <span aria-hidden className="motion-safe:animate-bounce [animation-duration:2.4s]">
         {look.icon}
       </span>
-      <span className="min-[360px]:whitespace-nowrap">
-        <span className="hidden font-extrabold min-[400px]:inline">
-          {tf("offerName", { name: tf(`${offer.theme}.name`) })}:{" "}
-        </span>
-        {t("barLive")} <b style={look.photo ? { color: look.gold } : undefined}>₹{offer.prices.standard}</b> <s className="opacity-60">₹{USUAL_PRICES.standard}</s>
-        <span className="hidden sm:inline">
-          {" · "}
-          {t("bar3d")} <b style={look.photo ? { color: look.gold } : undefined}>₹{offer.prices.premium}</b> <s className="opacity-60">₹{USUAL_PRICES.premium}</s>
-        </span>
-        {left && (
-          <span className="tabular-nums">
+      {/* Where one line is too narrow for it all (large phones, Tamil), the
+          offer's name takes a line of its own. */}
+      <span>
+        <span className="hidden font-extrabold whitespace-nowrap min-[400px]:inline">
+          {tf("offerName", { name: tf(`${offer.theme}.name`) })}:
+        </span>{" "}
+        <span className="min-[360px]:whitespace-nowrap">
+          {t("barLive")} <b style={look.photo ? { color: look.gold } : undefined}>₹{offer.prices.standard}</b> <s className="opacity-60">₹{USUAL_PRICES.standard}</s>
+          <span className="hidden sm:inline">
             {" · "}
-            {t("barLeft", { d: left.d, h: left.h })}
+            {t("bar3d")} <b style={look.photo ? { color: look.gold } : undefined}>₹{offer.prices.premium}</b> <s className="opacity-60">₹{USUAL_PRICES.premium}</s>
           </span>
-        )}
+          {left && (
+            <span className="tabular-nums">
+              {" · "}
+              {t("barLeft", { d: left.d, h: left.h })}
+            </span>
+          )}
+        </span>
       </span>
       <ArrowRight size={14} className="shrink-0" aria-hidden />
     </Link>

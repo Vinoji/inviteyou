@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useTranslations } from "next-intl";
 import { canvasToJpeg, drawScaled } from "@/lib/media/compressImage";
+import { useModal } from "@/lib/useModal";
 
 const ASPECTS = [
   { id: "original", ratio: null },
@@ -47,7 +48,8 @@ export default function PhotoCropper({
   const [center, setCenter] = useState<{ x: number; y: number } | null>(null);
   const [boxW, setBoxW] = useState(BOX_MAX_W);
   const drag = useRef<{ x: number; y: number } | null>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const [applying, setApplying] = useState(false);
+  const dialog = useModal(onCancel);
 
   useEffect(() => {
     const url = URL.createObjectURL(file);
@@ -71,7 +73,6 @@ export default function PhotoCropper({
     const fit = () => setBoxW(Math.min(BOX_MAX_W, window.innerWidth - 64));
     fit();
     window.addEventListener("resize", fit);
-    dialogRef.current?.focus();
     return () => window.removeEventListener("resize", fit);
   }, []);
 
@@ -117,7 +118,6 @@ export default function PhotoCropper({
     drag.current = { x: e.clientX, y: e.clientY };
   }
   function onKeyDown(e: KeyboardEvent) {
-    if (e.key === "Escape") return onCancel();
     const step = e.shiftKey ? 40 : 10;
     const moves: Record<string, [number, number]> = {
       ArrowLeft: [step, 0],
@@ -133,6 +133,7 @@ export default function PhotoCropper({
   }
 
   async function apply() {
+    setApplying(true); // a double tap would add the photo twice
     const sw = w / scale;
     const sh = h / scale;
     // Scaled to at most PHOTO_MAX_SIDE and re-encoded (lib/media/compressImage).
@@ -146,13 +147,13 @@ export default function PhotoCropper({
       onClick={(e) => e.target === e.currentTarget && onCancel()}
     >
       <div
-        ref={dialogRef}
+        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-label={t("cropTitle")}
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="w-full max-w-[460px] rounded-2xl bg-white p-4 shadow-xl outline-none dark:bg-neutral-900"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-[460px] overflow-y-auto rounded-2xl bg-white p-4 shadow-xl outline-none dark:bg-neutral-900"
       >
         <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">{t("cropTitle")}</h2>
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -189,7 +190,7 @@ export default function PhotoCropper({
             src={img.src}
             alt=""
             draggable={false}
-            className="pointer-events-none absolute max-w-none"
+            className="ph-no-capture pointer-events-none absolute max-w-none"
             style={{ left, top, width: iw * scale, height: ih * scale }}
           />
           {/* Rule-of-thirds guides. */}
@@ -229,6 +230,7 @@ export default function PhotoCropper({
           <button
             type="button"
             onClick={apply}
+            disabled={applying}
             className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white dark:bg-neutral-100 dark:text-neutral-900"
           >
             {t("cropApply")}

@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { scriptLang, nameFitScale } from "@/lib/monogram";
 import { getFontPairing } from "@/lib/fontPairings";
 import { getTemplateConfig } from "@/lib/templates";
+import { galleryPhotos } from "@/lib/photoPlan";
 import { withDefaultSections } from "@/lib/types";
 import { isRecolor } from "@/lib/color";
 import IntroHost from "../../intros/IntroHost";
@@ -41,6 +42,7 @@ export default function PartyInvitation(props: PremiumProps) {
   const when = useLongDate(data.weddingDate);
   const name = data.brideName || coupleLabel;
   const photos = data.photos ?? [];
+  const gallery = galleryPhotos(data);
   const style = {
     "--p-display": font.headingVar,
     "--p-body": font.bodyVar,
@@ -127,13 +129,13 @@ export default function PartyInvitation(props: PremiumProps) {
       )}
 
       {/* ── Snapshots, over balloons and confetti ── */}
-      {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} />}
-      {sections.gallery && photos.length > 1 && (
+      {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} dark />}
+      {sections.gallery && gallery.length > 0 && (
         <section className={`${s.band} ${s.light}`}>
           <PhotoLayer templateId={id} slot="balloons" s={s} />
           <div className={s.inner}>
             <Heading s={s} kicker={t("photosKicker")} title={t("photosTitle")} />
-            <Photos s={s} photos={photos.slice(1, 7)} />
+            <Photos s={s} photos={gallery} />
           </div>
         </section>
       )}

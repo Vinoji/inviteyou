@@ -65,7 +65,8 @@ export function FestivalParticles({ theme }: { theme: OfferTheme }) {
               "--d": `${((motion === "twinkle" ? 2 : motion === "splash" ? 4 : 7) + rand(i, 4) * 6).toFixed(2)}s`,
               "--delay": `${(-rand(i, 5) * 10).toFixed(2)}s`,
               "--drift": `${Math.round((rand(i, 6) - 0.5) * 80)}px`,
-              "--anim": motion,
+              // The module's own name for it: CSS Modules rename @keyframes.
+              "--anim": a[motion],
               color: colors[i % colors.length],
               filter: motion === "splash" ? "blur(6px)" : undefined,
             } as CSSProperties

@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Music, Volume1, Volume2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { INTRO_OPENED_EVENT, MUSIC_STATE_EVENT, MUSIC_TOGGLE_EVENT } from "./intros/events";
+import { INTRO_OPENED_EVENT, MUSIC_STATE_EVENT, MUSIC_TOGGLE_EVENT, VIDEO_PLAYED_EVENT } from "./intros/events";
 import MotionToggle from "./MotionToggle";
+import { pauseInBackground } from "@/lib/media/pauseInBackground";
 import { saveMusicVolume, savedMusicVolume, setMusicVolume, volumeLocked } from "@/lib/media/volume";
 import { viaSite } from "@/lib/media/viaSite";
+import { inkOn, inkOnWhite } from "@/lib/color";
 
 const noSubscribe = () => () => {};
 
@@ -60,6 +62,18 @@ export default function AudioToggle({
     return () => {
       audio?.pause();
     };
+  }, []);
+
+  useEffect(() => pauseInBackground(() => audioRef.current), []);
+
+  // The couple's video has its own sound; the guest can turn the song back on.
+  useEffect(() => {
+    const onVideo = () => {
+      userPaused.current = true;
+      audioRef.current?.pause();
+    };
+    window.addEventListener(VIDEO_PLAYED_EVENT, onVideo);
+    return () => window.removeEventListener(VIDEO_PLAYED_EVENT, onVideo);
   }, []);
 
   useEffect(() => {
@@ -172,7 +186,7 @@ export default function AudioToggle({
         >
           {volumeOpen && (
             <div className="absolute right-0 bottom-full mb-2 w-44 rounded-2xl bg-white/95 p-3 shadow-lg backdrop-blur">
-              <label className="flex flex-col gap-1 text-xs font-semibold" style={{ color: accentColor }}>
+              <label className="flex flex-col gap-1 text-xs font-semibold" style={{ color: inkOnWhite(accentColor) }}>
                 {t("volume")}
                 <input
                   type="range"
@@ -192,7 +206,7 @@ export default function AudioToggle({
             onClick={() => setVolumeOpen((o) => !o)}
             aria-expanded={volumeOpen}
             aria-label={t("volume")}
-            style={{ color: accentColor }}
+            style={{ color: inkOnWhite(accentColor) }}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-lg backdrop-blur active:scale-90"
           >
             {volume < 0.5 ? <Volume1 size={17} /> : <Volume2 size={17} />}
@@ -204,8 +218,8 @@ export default function AudioToggle({
           onClick={toggle}
           aria-pressed={playing}
           aria-label={playing ? t("pause") : t("play")}
-          style={{ backgroundColor: accentColor }}
-          className={`${preview ? "absolute right-4 bottom-4" : "fixed right-5 bottom-5"} z-40 flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg transition-transform active:scale-90`}
+          style={{ backgroundColor: accentColor, color: inkOn(accentColor) }}
+          className={`${preview ? "absolute right-4 bottom-4" : "fixed right-5 bottom-5"} z-40 flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition-transform active:scale-90`}
         >
           <Music size={19} className={playing ? "animate-[spin_6s_linear_infinite]" : ""} />
         </button>

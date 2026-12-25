@@ -427,56 +427,6 @@ export function CandlelightIntro(props: IntroProps) {
   return <SceneIntro {...props} scene={scene} />;
 }
 
-/** Balloon cluster: left %, top %, width (cqw). */
-const BALLOON_SPOTS = [
-  [24, 16, 30],
-  [52, 8, 34],
-  [80, 17, 30],
-  [36, 33, 36],
-  [68, 31, 34],
-  [16, 50, 30],
-  [50, 52, 32],
-  [84, 49, 30],
-] as const;
-
-export function BalloonPopIntro(props: IntroProps) {
-  const p = getRoyalPalette(props.templateId, props.accent);
-  const colors = [...p.flowers, p.gold, p.flowers[0], p.flowers[1], p.gold];
-  const scene: Scene = {
-    id: "balloonPop",
-    look: { bg: `linear-gradient(180deg, ${p.ivory2}, ${p.ivory})`, ink: p.deep, accent: p.goldDeep, halo: halo(p.ivory), button: p.deep, buttonInk: p.ivory },
-    mode: "center",
-    // A cluster of balloons covers the names, then floats up and away.
-    cover: (open, reduce) => (
-      <div style={{ position: "absolute", inset: 0, background: open ? "transparent" : p.ivory, transition: reduce ? "none" : "background 0.6s 0.4s" }}>
-        {colors.map((c, i) => {
-          const [x, y, w] = BALLOON_SPOTS[i];
-          return (
-            <motion.svg
-              key={i}
-              viewBox="0 0 60 110"
-              initial={false}
-              animate={open ? { y: "-140cqh", rotate: i % 2 ? 8 : -8 } : { y: "0cqh", rotate: 0 }}
-              transition={{ duration: reduce ? 0 : 1.6, delay: reduce ? 0 : 0.08 * i, ease: [0.5, 0, 0.8, 0.6] }}
-              style={{ position: "absolute", left: `${x}%`, top: `${y}%`, width: `${w}cqw`, maxWidth: w * 5.6, translate: "-50% 0" }}
-            >
-              <ellipse cx="30" cy="30" rx="26" ry="30" fill={c} />
-              <ellipse cx="21" cy="19" rx="6" ry="9" fill="#fff" opacity="0.35" />
-              <path d="M27 60 L33 60 L30 65 Z" fill={c} />
-              <path d="M30 65 Q24 80 30 92 T30 110" stroke={p.muted} strokeWidth="1" fill="none" />
-            </motion.svg>
-          );
-        })}
-      </div>
-    ),
-    sound: chime,
-    bursts: [{ preset: "glitter", colors }],
-    burstAt: 500,
-    doneAt: 2600,
-  };
-  return <SceneIntro {...props} scene={scene} />;
-}
-
 export function CakeCandlesIntro(props: IntroProps) {
   const p = getRoyalPalette(props.templateId, props.accent);
   const scene: Scene = {

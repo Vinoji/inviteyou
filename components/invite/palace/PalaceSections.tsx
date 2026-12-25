@@ -8,6 +8,7 @@ import FamilyLines from "../FamilyLines";
 import useSafeReducedMotion from "../useSafeReducedMotion";
 import { useTraverseProgress } from "../motion/scroll";
 import { scriptLang } from "@/lib/monogram";
+import { parseIsoDate, startMs } from "@/lib/calendar";
 import { directionsUrl } from "@/lib/maps";
 import type { FamilyMember, VenueInfo } from "@/lib/types";
 import type { ShotId } from "./shots";
@@ -17,13 +18,6 @@ import type { SectionHeadingKey } from "@/lib/headings";
 import p from "./palace.module.css";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-
-/** ISO yyyy-mm-dd → a local-noon Date (so the day never shifts), or null. */
-export function parseDate(iso: string): Date | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d, 12);
-}
 
 /** Slow, soft reveal used throughout: rise a little out of a blur. */
 function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
@@ -189,7 +183,7 @@ export function CoupleHero({
   const t = usePalaceT("hero");
   const heroOwn = useContext(HeadingsContext).hero;
   const format = useFormatter();
-  const date = parseDate(weddingDate);
+  const date = parseIsoDate(weddingDate);
   return (
     <Scene shot="hero" className={p.hero}>
       {!heroOwn?.hidden && (
@@ -346,7 +340,7 @@ export function Events({
 }) {
   const t = usePalaceT("events");
   const format = useFormatter();
-  const date = parseDate(weddingDate);
+  const date = parseIsoDate(weddingDate);
   const dateText = date ? format.dateTime(date, { weekday: "short", day: "numeric", month: "long", year: "numeric" }) : t("tba");
   return (
     <Scene shot="events">
@@ -364,8 +358,8 @@ export function Events({
                 <div>
                   <dt>{t("date")}</dt>
                   <dd>
-                    {e.date && parseDate(e.date)
-                      ? format.dateTime(parseDate(e.date)!, { weekday: "short", day: "numeric", month: "long", year: "numeric" })
+                    {e.date && parseIsoDate(e.date)
+                      ? format.dateTime(parseIsoDate(e.date)!, { weekday: "short", day: "numeric", month: "long", year: "numeric" })
                       : dateText}
                   </dd>
                 </div>
@@ -416,13 +410,7 @@ function parts(targetMs: number) {
 export function Countdown({ weddingDate, ceremonyTime }: { weddingDate: string; ceremonyTime: string }) {
   const t = usePalaceT("countdown");
   const reduce = useSafeReducedMotion();
-  // The ceremony time when it parses ("10:30 AM", or the start of
-  // "7:00 AM – 10:00 AM"), else the start of the day.
-  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)?(?![\d:])/i.exec(ceremonyTime.trim());
-  let h = m ? Number(m[1]) % 12 : 0;
-  if (m?.[3]?.toUpperCase() === "PM") h += 12;
-  if (m && !m[3]) h = Number(m[1]);
-  const target = new Date(`${weddingDate}T${String(h).padStart(2, "0")}:${m ? m[2] : "00"}:00`).getTime();
+  const target = startMs(weddingDate, ceremonyTime);
   const [now, setNow] = useState(() => parts(target));
   const [mounted, setMounted] = useState(false);
   useEffect(() => {

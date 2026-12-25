@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, CircleHelp, Compass, LayoutTemplate, Loader2, PartyPopper, Search, X, type LucideIcon } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { searchItems, type SearchItem, type SearchKind } from "@/lib/search";
+import { useModal } from "@/lib/useModal";
 
 const GROUPS: { kind: SearchKind; icon: LucideIcon }[] = [
   { kind: "page", icon: Compass },
@@ -22,7 +23,7 @@ function loadIndex(locale: string) {
     cache.set(
       locale,
       fetch(`/api/search/${locale}`)
-        .then((r) => (r.ok ? r.json() : []))
+        .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .catch(() => {
           cache.delete(locale);
           return [];
@@ -50,6 +51,7 @@ export default function GlobalSearch({ className = "" }: { className?: string })
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const dialog = useModal(close);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -100,7 +102,6 @@ export default function GlobalSearch({ className = "" }: { className?: string })
     router.push(item.href);
   }
   function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Escape") return close();
     if (!flat.length) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
@@ -131,10 +132,12 @@ export default function GlobalSearch({ className = "" }: { className?: string })
         createPortal(
           <div className="fixed inset-0 z-[120] flex items-start justify-center bg-black/50 px-3 pt-[8vh] backdrop-blur-sm" onMouseDown={close}>
             <div
+              ref={dialog}
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-label={t("open")}
-              className="flex max-h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#e8b04a]/40 bg-[#fffaf2] shadow-2xl dark:bg-[#1c1220]"
+              className="flex max-h-[80vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#e8b04a]/40 bg-[#fffaf2] shadow-2xl outline-none dark:bg-[#1c1220]"
               onMouseDown={(e) => e.stopPropagation()}
             >
               <div className="flex items-center gap-3 border-b border-[#e8b04a]/30 px-4">

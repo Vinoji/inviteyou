@@ -1,7 +1,7 @@
 {
   "festivals": {
     "offerName": "{name} offer",
-    "endsLine": "Offer prices end {date} — then ₹{after} and ₹{after3d}.",
+    "endsLine": "The ₹{price} price ends {date} — then ₹{after}.",
     "cta": "Get the ₹{price} price →",
     "launch": {
       "name": "Launch",
@@ -96,7 +96,6 @@
     "replay": "Play again",
     "allDesigns": "All designs",
     "categoriesLabel": "Occasions",
-    "useShort": "Use this design",
     "offer": {
       "compact": "Launch price ₹{price} (usual ₹{was}) until {date}",
       "left": "{d}d {h}h {m}m left",
@@ -107,7 +106,6 @@
         "m": "min",
         "s": "sec"
       },
-      "short": "₹{price} launch price ends in {d}d {h}h {m}m",
       "live": "Live invitation",
       "premium3d": "Premium 3D",
       "barLive": "Live invitation",
@@ -118,7 +116,7 @@
     "pricing": {
       "eyebrow": "Pricing",
       "title": "Simple, one-time pricing",
-      "subtitle": "Free cards, ₹49 for a live invitation and ₹99 for a 3D design. Pay once, no subscription.",
+      "subtitle": "Free cards, ₹{price} for a live invitation and ₹{price3d} for a 3D design. Pay once, no subscription.",
       "teamCta": "Contact us",
       "note": "Payments are processed securely by Razorpay (UPI, cards, net banking).",
       "trustNoSub": "No subscription",
@@ -164,31 +162,12 @@
       "bubble2": "Priya & Arjun's Wedding",
       "bubble3": "Coming with family! 🎉"
     },
-    "bento": {
-      "eyebrow": "Everything included",
-      "title": "More than a card — a whole celebration page",
-      "sub": "The things guests actually need, built into every invitation.",
-      "rsvpTitle": "Live RSVPs & guest list",
-      "rsvpBody": "See who's coming, how many, and every blessing — in one private list.",
-      "remindTitle": "WhatsApp reminders",
-      "remindBody": "One tap to remind each guest as the day gets closer.",
-      "langTitle": "Tamil & English",
-      "langBody": "Edit in one language, invite in the other.",
-      "calTitle": "Add to calendar",
-      "calBody": "Google, Apple and Outlook — with a reminder the day before.",
-      "calMonth": "JAN",
-      "qrTitle": "QR code & printable card",
-      "qrBody": "A PDF card that scans straight to your invitation.",
-      "photosTitle": "Guest photo wall",
-      "photosBody": "Guests add their photos from the day — every memory in one place."
-    },
     "finale": {
       "title": "Your celebration deserves a grand opening",
       "body": "Design for free, preview on any phone, and publish when it feels just right.",
       "button": "Start designing — it's free"
     },
     "premium": "Premium",
-    "interactive3d": "3D Interactive",
     "badgeNew": "New",
     "sticky": {
       "line": "Free to design · from ₹{price}",
@@ -276,8 +255,6 @@
       "upgrade": "of couples who made a free card upgraded to a live invitation",
       "opens": "times guests opened an invitation"
     },
-    "freeCard": "Free card",
-    "liveFrom": "Live ₹{price}",
     "home": {
       "h1": "Digital Wedding Invitation Maker for Tamil & English Invites",
       "tagline": "Digital invitations that open like a <hl>celebration</hl>",
@@ -399,7 +376,6 @@
       },
       "seeAll": "See all {count} designs",
       "badgeFree": "Free card",
-      "badgeLive": "Live ₹{price}",
       "badge3d": "3D ₹{price}",
       "freeAlso": "Free card · Live ₹{price}",
       "trending": {
@@ -432,9 +408,6 @@
     "viewRsvps": "View RSVPs",
     "changeTemplate": "Change template",
     "loading": "Loading your invitation…",
-    "sectionCouple": "The couple",
-    "sectionAboutYou": "About you",
-    "dateFieldLabel": "Date",
     "eventSchedule": "Event Schedule",
     "timeLabel": "Time",
     "eventDateLabel": "Date",
@@ -509,11 +482,6 @@
     "receptionPlaceholderVenue": "Grand Ballroom, Taj Hotel",
     "receptionPlaceholderAddress": "456 Beach Road, Chennai",
     "storyPlaceholder": "Tell your guests the story behind this celebration...",
-    "groomParentsLabel": "Groom's parents",
-    "brideParentsLabel": "Bride's parents",
-    "groomParentsPlaceholder": "Mr. & Mrs. Rajendran Kumar",
-    "brideParentsPlaceholder": "Mr. & Mrs. Suresh Rao",
-    "familyHint": "Also hides automatically if both are left blank.",
     "albumPartsTitle": "Sections in this design",
     "albumPartsHint": "Switch off any section you don't want, so guests reach the venue sooner.",
     "photoGallery": "Photo gallery",
@@ -558,7 +526,8 @@
     "errDraftSaveFailed": "Could not save your details. Please try again.",
     "errPaymentStart": "Could not start payment. Please try again.",
     "errPaymentLibrary": "Payment library failed to load. Please refresh and try again.",
-    "errPaymentVerifyFailed": "Payment verification failed. Please contact support.",
+    "errPaymentVerifyFailed": "We received your payment but couldn't confirm it yet. Please don't pay again. Message us with this payment ID: {id}",
+    "errPaymentCheck": "We couldn't check your last payment. Please try again in a moment.",
     "errPaymentFailed": "Payment failed. Please try again.",
     "errGeneric": "Something went wrong.",
     "hideSection": "Hide this section",
@@ -617,7 +586,6 @@
     "monogramHint": "Shown on the portrait when there’s no photo. Leave blank to use the first letter of each name.",
     "monogramFirst": "First initial",
     "monogramSecond": "Second initial",
-    "monogramPreview": "Preview",
     "familyRelation": {
       "parents": "Parents",
       "father": "Father",
@@ -772,6 +740,10 @@
         "label": "Magazine cover",
         "where": "Full-screen cover under your names."
       },
+      "portrait": {
+        "label": "Beside your names",
+        "where": "In an arch by your names: photo 1 for the first name, photo 2 for the second."
+      },
       "story": {
         "label": "Beside your story",
         "where": "Shown with your story section."
@@ -783,6 +755,10 @@
       "feature": {
         "label": "Feature photo",
         "where": "Shown with the feature story inside the magazine."
+      },
+      "scene": {
+        "label": "Along the page",
+        "where": "Appears in different scenes as guests scroll."
       },
       "gallery": {
         "label": "Gallery",
@@ -948,7 +924,6 @@
       "closing": "Closing words",
       "hostsLabel": "Hosts heading"
     },
-    "goLiveLine": "Go live for ₹{price} — opening animation, maps & RSVP",
     "freeCardLink": "Or download a free card (image)",
     "trim": {
       "title": "Choose the part to play",
@@ -989,7 +964,6 @@
     "family": {
       "defaultTitle": "Family & Blessings",
       "defaultIntro": "With the loving blessings of our families, we joyfully invite you to celebrate with us.",
-      "parentsOf": "Parents of {name}",
       "theGroom": "the Groom",
       "theBride": "the Bride"
     },
@@ -1013,7 +987,6 @@
       "guestPhotoAlt": "Guest photo"
     },
     "qr": {
-      "generating": "Generating QR...",
       "alt": "QR code linking to the invitation",
       "download": "Download QR code"
     },
@@ -1120,13 +1093,6 @@
       "tapToOpen": "Tap to open your invitation"
     },
     "royal": {
-      "intro": {
-        "eyebrow": "With all our hearts",
-        "title": "You are invited",
-        "sub": "to celebrate with us",
-        "open": "Open invitation",
-        "dialogLabel": "Invitation cover"
-      },
       "hero": {
         "lead": "Together with our families,\nwe invite you to celebrate our forever",
         "weds": "Weds",
@@ -1148,8 +1114,6 @@
         "intro": "With joyful hearts, we invite you to celebrate our wedding",
         "groom": "The Groom",
         "bride": "The Bride",
-        "sonOf": "Beloved son of",
-        "daughterOf": "Beloved daughter of",
         "and": "And"
       },
       "events": {
@@ -1513,12 +1477,6 @@
         "dialogLabel": "Velvet curtains",
         "eyebrow": "An evening in your honour",
         "open": "Draw the curtains",
-        "view": "View invitation"
-      },
-      "balloonPop": {
-        "dialogLabel": "Balloons",
-        "eyebrow": "You're invited",
-        "open": "Let the balloons go",
         "view": "View invitation"
       },
       "cakeCandles": {
@@ -2667,6 +2625,7 @@
       "download": "Download video",
       "failed": "Your video didn't finish — we're trying again. If it doesn't arrive, chat with us on WhatsApp.",
       "paymentFailed": "The payment didn't go through. Please try again.",
+      "verifyError": "We received your payment but couldn't confirm it yet. Please don't pay again. Message us with this payment ID: {id}",
       "error": "Something went wrong. Please try again."
     }
   },
@@ -6433,14 +6392,13 @@
   },
   "seo": {
     "keywords": "digital wedding invitation, online wedding invitation, wedding e-invite, wedding invitation website, Tamil wedding invitation, kalyana pathirikai, WhatsApp invitation link, animated invitation, 3D wedding invitation, engagement invitation, nichayathartham invitation, birthday invitation online, housewarming invitation, griha pravesam invitation, valaikappu invitation, seemantham invitation, baby shower invitation, anniversary invitation, RSVP, InviteForYou",
-    "ogAlt": "InviteForYou — animated invitations for weddings and every celebration",
     "ogLine": "Animated invitations · RSVPs · Tamil & English",
     "orgDescription": "Animated online invitations for weddings, engagements, birthdays and every Indian celebration — in Tamil and English, with RSVPs, maps and WhatsApp sharing.",
     "offerName": "One invitation, all features",
     "homeTitle": "Digital Wedding Invitation Maker – Animated & 3D",
-    "homeDescription": "Make an animated digital wedding invitation in Tamil or English. RSVP, Google Maps and WhatsApp sharing included. Design free, go live from ₹49.",
+    "homeDescription": "Make an animated digital wedding invitation in Tamil or English. RSVP, Google Maps and WhatsApp sharing included. Design free, go live from ₹{price}.",
     "homeOgTitle": "Wedding Invitations That Open Like a Celebration",
-    "homeOgDescription": "Temple doors, wax-sealed envelopes and pearl curtains that open with your names. Design free, share one WhatsApp link, go live from ₹49."
+    "homeOgDescription": "Temple doors, wax-sealed envelopes and pearl curtains that open with your names. Design free, share one WhatsApp link, go live from ₹{price}."
   },
   "premium": {
     "pathirikai": {
@@ -8188,7 +8146,7 @@
   },
   "templatesPage": {
     "metaTitle": "Invitation Templates – Wedding, Engagement & More | InviteForYou",
-    "metaDescription": "Browse every invitation design — wedding, engagement, birthday, housewarming, baby and more. Animated and 3D, Tamil & English, free card or live from ₹49.",
+    "metaDescription": "Browse every invitation design — wedding, engagement, birthday, housewarming, baby and more. Animated and 3D, Tamil & English, free card or live from ₹{price}.",
     "ogTitle": "Every Invitation Design in One Place",
     "ogDescription": "Printed pathirikai cards, temple doors, wax seals, pearl curtains and 3D palaces — for every Indian occasion.",
     "eyebrow": "Templates",

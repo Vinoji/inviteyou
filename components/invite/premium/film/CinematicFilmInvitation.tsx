@@ -258,7 +258,7 @@ export default function CinematicFilmInvitation(props: PremiumProps) {
         </section>
       )}
 
-      {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} />}
+      {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} dark />}
       {sections.gallery && photos.length > 0 && (
         <section className={s.section}>
           <div className={s.inner}>
@@ -284,6 +284,7 @@ export default function CinematicFilmInvitation(props: PremiumProps) {
           <Working
             s={s}
             props={props}
+            dark
             replyHead={
               <div key="reply-head" className={s.replyHead}>
                 <p className={s.kicker}>{t("replyKicker")}</p>

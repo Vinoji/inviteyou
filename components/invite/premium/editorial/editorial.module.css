@@ -87,7 +87,7 @@
   margin-top: 6px;
   font-family: var(--e-display);
   font-weight: 400;
-  font-size: clamp(46px, 17vw, 132px);
+  font-size: calc(clamp(46px, 17vw, 132px) * var(--name-fit, 1) * var(--name-size, 1) * var(--name-auto, 1));
   line-height: 0.9;
   letter-spacing: -0.02em;
   text-transform: uppercase;
@@ -113,7 +113,7 @@
   display: inline-block;
   padding: 3px 7px;
   background: var(--red);
-  color: #fff;
+  color: var(--on-picked, #fff);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.24em;
@@ -472,14 +472,11 @@
   border-bottom: 1px solid var(--rule);
 }
 .guideItem > p:first-child {
-  display: flex;
-  justify-content: space-between;
   gap: 12px;
   font-size: 14.5px;
 }
 .guideItem span {
   color: var(--grey);
-  white-space: nowrap;
 }
 .guideText {
   margin-top: 3px;

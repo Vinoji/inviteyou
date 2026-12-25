@@ -7,6 +7,8 @@ import { showcaseProps } from "@/lib/i18n/showcase";
 import TemplateShowcase from "@/components/landing/TemplateShowcase";
 import { SITE } from "@/lib/site";
 import FestiveBanner from "@/components/site/FestiveBanner";
+import PageMessages from "@/components/site/PageMessages";
+import { SHOWCASE_EXTRA } from "@/lib/i18n/clientMessages";
 import paper from "@/components/landing/landing.module.css";
 import { SITE_URL, pageAlternates, pageSocial } from "@/lib/seo";
 import DemoShort from "@/components/site/DemoShort";
@@ -58,6 +60,7 @@ export default async function DemoPage({ params }: { params: Promise<{ locale: s
   }).replace(/</g, "\\u003c");
 
   return (
+    <PageMessages groups={SHOWCASE_EXTRA}>
     <main className={`flex-1 ${paper.paper}`}>
       <FestiveBanner eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")} />
 
@@ -93,8 +96,8 @@ export default async function DemoPage({ params }: { params: Promise<{ locale: s
                   <div className="overflow-hidden rounded-t-[21px]">
                     <DemoShort id={v.youtubeId} title={name} playLabel={t("play")} />
                   </div>
-                  <div className="flex items-center justify-between gap-2 p-3">
-                    <span className="line-clamp-2 min-w-0 font-serif text-sm leading-tight font-bold text-neutral-900 dark:text-neutral-50">{name}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 p-3">
+                    <span className="font-serif text-sm leading-tight font-bold text-neutral-900 dark:text-neutral-50">{name}</span>
                     <DesignLink
                       href={`/create/${v.templateId}`}
                       className="shrink-0 text-xs font-semibold text-amber-700 hover:underline dark:text-amber-400"
@@ -139,8 +142,8 @@ export default async function DemoPage({ params }: { params: Promise<{ locale: s
                     <div className="overflow-hidden rounded-t-[21px]">
                       <TemplateShowcase {...showcaseProps(tpl, category.singlePerson, tDefaults, tCommon)} />
                     </div>
-                    <figcaption className="flex items-center justify-between gap-2 p-3">
-                      <span className="truncate text-sm font-semibold text-neutral-900 dark:text-neutral-50">{tpl.name}</span>
+                    <figcaption className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 p-3">
+                      <span className="text-sm leading-tight font-semibold text-neutral-900 dark:text-neutral-50">{tpl.name}</span>
                       <DesignLink
                         href={`/create/${tpl.id}`}
                         className="shrink-0 text-xs font-semibold text-amber-700 hover:underline dark:text-amber-400"
@@ -157,5 +160,6 @@ export default async function DemoPage({ params }: { params: Promise<{ locale: s
         })}
       </section>
     </main>
+    </PageMessages>
   );
 }

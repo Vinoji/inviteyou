@@ -309,14 +309,11 @@
   border-bottom: 1px solid rgba(242, 207, 140, 0.12);
 }
 .guideItem > p:first-child {
-  display: flex;
-  justify-content: space-between;
   gap: 12px;
   font-size: 15px;
 }
 .guideItem span {
   color: var(--soft);
-  white-space: nowrap;
 }
 .guideText {
   margin-top: 3px;

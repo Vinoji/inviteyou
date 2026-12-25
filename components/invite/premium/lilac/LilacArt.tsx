@@ -44,38 +44,6 @@ export function Emboss({ className = "" }: { className?: string }) {
   );
 }
 
-/** The wax seal: a pooled disc with a pressed rim and the couple's initials. */
-export function WaxSeal({ initials, className = "" }: { initials: string; className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 100 100" aria-hidden>
-      <defs>
-        <radialGradient id="lilac-wax" cx="38%" cy="32%" r="75%">
-          <stop offset="0" stopColor="#f3ecfa" />
-          <stop offset="0.45" stopColor="#d9c9ec" />
-          <stop offset="1" stopColor="#a68cc9" />
-        </radialGradient>
-      </defs>
-      {/* the poured edge, irregular */}
-      <path
-        d="M50 3c9 0 13 5 21 6s12 7 15 14 8 11 7 20 3 14-1 21-4 13-11 17-11 9-19 10-13 5-21 2-14-3-20-9-12-8-14-16-6-13-4-21 1-14 6-20 8-12 16-16 13-8 25-8z"
-        fill="url(#lilac-wax)"
-      />
-      <circle cx="50" cy="50" r="31" fill="none" stroke="#8a6fb3" strokeOpacity="0.45" strokeWidth="2.4" />
-      <circle cx="50" cy="50" r="27" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="0.8" />
-      <text
-        x="50"
-        y="58"
-        textAnchor="middle"
-        fontSize="22"
-        fill="#6f5596"
-        style={{ fontFamily: "var(--font-greatvibes), cursive" }}
-      >
-        {initials}
-      </text>
-    </svg>
-  );
-}
-
 /** A butterfly; its wings beat (CSS), and it can be set flying with a class. */
 export function Butterfly({ className = "", style }: { className?: string; style?: CSSProperties }) {
   return (

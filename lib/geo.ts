@@ -47,6 +47,8 @@ export interface NearbySuggestion {
   airports: { code: string; name: string; km: number }[];
   stations: { name: string; code: string; km: number }[];
   places: { title: string; description: string; km: number; scene: PlaceScene }[];
+  /** False when a source didn't answer: worth asking again, so not cached. */
+  complete: boolean;
 }
 
 /** Great-circle distance in km. */
@@ -80,10 +82,11 @@ let nominatimQueue: Promise<unknown> = Promise.resolve();
 const cache = new Map<string, { at: number; value: unknown }>();
 const CACHE_MS = 24 * 60 * 60 * 1000;
 
-async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
+async function cached<T>(key: string, load: () => Promise<T>, keep: (value: T) => boolean = () => true): Promise<T> {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value as T;
   const value = await load();
+  if (!keep(value)) return value;
   if (cache.size > 500) cache.delete(cache.keys().next().value!);
   cache.set(key, { at: Date.now(), value });
   return value;
@@ -329,17 +332,20 @@ async function nearbySights(p: GeoPoint, locale: string): Promise<NearbySuggesti
 
 export async function nearby(p: GeoPoint, locale: string): Promise<NearbySuggestion> {
   const key = `n:${locale}:${p.lat.toFixed(4)},${p.lng.toFixed(4)}`;
-  return cached(key, async () => {
-    const failed = (what: string) => (err: unknown) => {
+  const load = async () => {
+    let complete = true;
+    const without = <T>(what: string, empty: T) => (err: unknown) => {
       console.error(`geo nearby ${what}`, err);
-      return [];
+      complete = false;
+      return empty;
     };
     const [{ city, country }, stations, places] = await Promise.all([
-      reversePlace(p, locale).catch(() => ({ city: "", country: "" })),
-      nearestStations(p, locale).catch(failed("stations")),
-      nearbySights(p, locale).catch(failed("sights")),
+      reversePlace(p, locale).catch(without("city", { city: "", country: "" })),
+      nearestStations(p, locale).catch(without("stations", [])),
+      nearbySights(p, locale).catch(without("sights", [])),
     ]);
     const airports = nearestAirports(p, country);
-    return { city, cityCode: airports[0] && airports[0].km <= 60 ? airports[0].code : "", airports, stations, places };
-  });
+    return { city, cityCode: airports[0] && airports[0].km <= 60 ? airports[0].code : "", airports, stations, places, complete };
+  };
+  return cached(key, load, (found) => found.complete);
 }

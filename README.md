@@ -10,13 +10,13 @@ InviteForYou turns an invitation into a small personal website. A couple picks a
 
 ## Highlights
 
-- **69 designs across 9 occasions** — wedding, engagement, anniversary, Valentine's, proposal, birthday, housewarming, baby celebrations (valaikappu, seemantham, naming) and corporate events.
+- **More than 130 designs across 10 occasions** — wedding, engagement, anniversary, Valentine's, proposal, birthday, housewarming, baby shower (valaikappu, seemantham), baby celebration (naming, cradle) and corporate events.
 - **Animated openings** — temple bells, silk curtains, a lamp being lit, an opening envelope, cinematic photo openings, and premium **3D** worlds (palace, temple, cathedral, garden).
 - **Tamil and English** — the whole site, and separately the invitation's own language, so the editor can be in English while guests read Tamil.
 - **Everything guests need** — multiple functions with timings, Google Maps directions, add-to-calendar, countdown, family with proper kin wording, story, photo gallery, background music, guest photo wall, blessings, QR code and personalised greetings.
 - **RSVP and guest list** — guests reply in a tap; the owner gets a private, token-gated guest list.
 - **Media handled in the browser** — photos are cropped and compressed (and stripped of GPS data) before upload; songs are re-encoded to compact MP3s. A built-in library of licensed photos and music covers couples without their own.
-- **Free cards and one-time pricing** — free designs for every occasion (13 so far) give a downloadable card image; a live invitation website is ₹49 and premium 3D ₹99 at launch (₹299 / ₹599 after 12 Nov 2026), paid once via Razorpay. Designing, previewing and edits are always free.
+- **Free cards and one-time pricing** — free designs for every occasion (13 so far) give a downloadable card image; a live invitation website is ₹49 while an offer runs (₹299 otherwise) and premium 3D is ₹99, paid once via Razorpay. Designing, previewing and edits are always free.
 - **Search-ready** — occasion landing pages, bilingual sitemap with `hreflang`, schema.org structured data, Open Graph share cards and [`/llms.txt`](https://inviteforyou.in/llms.txt) for AI assistants.
 
 ## Tech stack
@@ -58,6 +58,7 @@ components/
   invite/              Invitation layouts, intros, 3D worlds, music, RSVP
   landing/, site/      Marketing pages, header, footer, site music
 lib/                   Templates, categories, pricing, SEO, sanitising, media helpers
+tests/                 Unit tests (`npm test`)
 messages/              en.json and ta.json — every user-facing string
 public/                Template art, photo library and music library
 docs/                  Template art credits, motion and 3D notes
@@ -70,7 +71,7 @@ More detail on what's built: [FEATURES.md](FEATURES.md) · Image and music credi
 
 ### Requirements
 
-- Node.js 20 or later
+- Node.js 22.18 or later (the tests run TypeScript directly)
 - A Firebase project (Firestore + Storage) and a service-account key
 - Razorpay test keys
 
@@ -112,6 +113,8 @@ npx firebase-tools deploy --only firestore:rules,storage --project <your-project
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
+| `npm test` | Unit tests in `tests/` (prices, dates, payments, links, matching English/Tamil texts) |
+| `npm run smoke` | Open every design in a browser and report errors (needs a running server) |
 | `npm run art` | Rebuild `lib/artManifest.generated.json` from `public/art` |
 
 Type-check with `npx tsc --noEmit`. English and Tamil message files must keep identical keys.
@@ -122,9 +125,9 @@ The site deploys to Vercel from the `main` branch. Set the environment variables
 
 ## Running the business
 
-- **Prices and the launch offer.** Three tiers in [`lib/pricing.ts`](lib/pricing.ts): free (designs with `free: true` in `lib/templates.ts` — card image only, never published), standard (₹49 until 12 November 2026, India time, then ₹299) and premium 3D (`badge: "premium"`; ₹399, then ₹599). Change `TIER_PRICES` and `OFFER_ENDS_AT` there. The site's countdown, every displayed price and the payment check all read from there, so the offer ends on its own; payments started just before the end are honoured for 24 hours.
+- **Prices and the launch offer.** Three tiers in [`lib/pricing.ts`](lib/pricing.ts): free (designs with `free: true` in `lib/templates.ts` — card image only, never published), standard (₹49 during the launch offer — until 31 December 2026, India time — and during festival offers, otherwise ₹299) and premium 3D (`badge: "premium"`; always ₹99, `PREMIUM_PRICE_INR`). Change `TIER_PRICES` and `OFFER_ENDS_AT` there; a single design can have its own `price` in `lib/templates.ts` (Beach Mandap 3D: ₹149). The site's countdown, every displayed price and the payment check all read from there, so the offer ends on its own; payments started just before the end are honoured for 24 hours.
 - **Festival offers.** [`lib/festivals.ts`](lib/festivals.ts) lists each festival's offer window (India time), its prices and the designs to show first. Every festival offer is ₹49 live / ₹99 3D. While one runs, its prices apply everywhere — the site, the editor and the payment check — and the top bar and the offer card switch to that festival's colours, animated art and wording (art in `components/offers/`, wording in `messages/*.json` under `festivals`). When two offers overlap, the lower price wins; between offers the usual price applies. Add next year's dates there each year.
-- **Discount and partner codes.** Codes live in [`lib/coupons.ts`](lib/coupons.ts). `WEDDING50` (₹50 off) is shown to couples on their guest-list page for their next invitation. `INVITEFORYOU` (₹50 off 3D designs) is applied by itself while a launch or festival offer runs. `OVY100` and `SANJU100` (₹100 off 3D designs) work for their first 10 customers each — uses are counted in Firestore `couponUses/{code}` when an invitation is published, and the checkout, draft and order routes refuse a code once it's used up. To add a partner (photographer, mandapam, printer…), add one line such as `{ code: "RAVISTUDIO", offInr: 20, kind: "partner", label: "Ravi Studio" }` and give them the link `https://inviteforyou.in/?ref=RAVISTUDIO` — the code is remembered for 30 days and applied at publish. Each paid publish records `coupon`, `amountPaise` and `templateId` in Firestore `payments/{orderId}`, so a partner's sales can be counted for commission. No invitation goes below ₹49 after a discount.
+- **Discount and partner codes.** Codes live in [`lib/coupons.ts`](lib/coupons.ts). `WEDDING50` (₹50 off) is shown to couples on their guest-list page for their next invitation. `OVY100` and `SANJU100` (₹100 off 3D designs) work for their first 10 customers each — uses are counted in Firestore `couponUses/{code}` when an invitation is published, and the checkout, draft and order routes refuse a code once it's used up. To add a partner (photographer, mandapam, printer…), add one line such as `{ code: "RAVISTUDIO", offInr: 20, kind: "partner", label: "Ravi Studio" }` and give them the link `https://inviteforyou.in/?ref=RAVISTUDIO` — the code is remembered for 30 days and applied at publish. Each paid publish records `coupon`, `amountPaise` and `templateId` in Firestore `payments/{orderId}`, so a partner's sales can be counted for commission. No invitation goes below ₹49 after a discount.
 - **Real metrics.** The home page's "by the numbers" strip and the ★ ratings on design cards come from [`lib/stats.ts`](lib/stats.ts), counted from Firestore and cached for an hour: invitations published, times guests opened them, RSVPs, average review rating (overall and per design), and the share of free-card makers who later published (the editor counts a device's first free card in `stats/funnel`, and marks a later purchase from that device `fromFreeCard` in `payments/`). Each number appears only once it passes its threshold (e.g. 25 invitations, 5 reviews, 50 free-card makers) — never typed in.
 - **Approving reviews.** Couples review from their private guest-list page. Reviews land in the Firestore `reviews` collection with `approved: false`; set `approved` to `true` in the Firebase console to show one on the home page ("What families say" appears once at least one is approved). Editing a review hides it again until re-approved.
 

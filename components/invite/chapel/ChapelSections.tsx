@@ -8,18 +8,12 @@ import { MapPin } from "lucide-react";
 import FamilyLines from "../FamilyLines";
 import IntroSweep from "../motion/IntroSweep";
 import useSafeReducedMotion from "../useSafeReducedMotion";
+import { parseIsoDate, startMs } from "@/lib/calendar";
 import { directionsUrl } from "@/lib/maps";
 import { nameFitScale, resolveMonogram, scriptLang } from "@/lib/monogram";
 import type { FamilyMember, MonogramInitials, VenueInfo } from "@/lib/types";
 import { Candle, Dove, LaceEdge, Posy, WaxSeal } from "./ChapelArt";
 import c from "./chapel.module.css";
-
-/** ISO yyyy-mm-dd as a local-noon date, so the day never shifts by zone. */
-function parseDate(iso: string): Date | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d, 12);
-}
 
 /** A small gold cross between two hairlines. */
 function CrossRule() {
@@ -111,7 +105,7 @@ export function CoverPage({
   const tHero = useTranslations("invite.hero");
   const tCommon = useTranslations("common");
   const format = useFormatter();
-  const date = parseDate(weddingDate);
+  const date = parseIsoDate(weddingDate);
 
   return (
     <div className={c.cover}>
@@ -340,7 +334,7 @@ export function CountdownPage({ weddingDate }: { weddingDate: string }) {
   const t = useTranslations("invite.chapel.countdown");
   const tUnits = useTranslations("invite.countdown");
   const reduceMotion = useSafeReducedMotion();
-  const targetMs = new Date(weddingDate).getTime();
+  const targetMs = startMs(weddingDate);
   // Same first render on server and client; live after mount.
   const [parts, setParts] = useState(() => getParts(targetMs));
   useEffect(() => {

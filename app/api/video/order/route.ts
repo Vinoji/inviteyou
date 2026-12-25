@@ -28,8 +28,8 @@ export async function POST(req: NextRequest) {
   if (isExpired(snap.data()!)) {
     return NextResponse.json({ error: "This invitation has ended — restore it first." }, { status: 409 });
   }
-  const status = (check.meta.video as { status?: string } | undefined)?.status;
-  if (status && status !== "failed") {
+  // Also when it failed: the page then sends them to us, not to pay again.
+  if (check.meta.video) {
     return NextResponse.json({ error: "This invitation's video is already paid for." }, { status: 409 });
   }
 

@@ -39,7 +39,7 @@ export default function AdSlot({ slot, className = "" }: { slot?: string; classN
   if (!ADSENSE_CLIENT || !slot) return null;
   return (
     <aside className={`mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 has-[ins[data-ad-status=unfilled]]:hidden ${className}`} aria-label={t("label")}>
-      <p className="mb-1 text-center text-[10px] font-medium uppercase tracking-[0.2em] text-stone-400">{t("label")}</p>
+      <p className="mb-1 text-center text-[10px] font-medium uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{t("label")}</p>
       <div className="min-h-[120px] overflow-hidden rounded-xl sm:min-h-[100px]">
         <ins
           ref={ins}

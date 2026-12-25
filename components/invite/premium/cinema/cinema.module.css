@@ -33,23 +33,6 @@
   }
 }
 
-/* Moves a layer against the scroll where the browser supports scroll-driven
-   animations; elsewhere it simply stays put. */
-@supports (animation-timeline: view()) {
-  .parallax {
-    animation: parallax linear both;
-    animation-timeline: view();
-  }
-  @keyframes parallax {
-    from {
-      translate: 0 -8%;
-    }
-    to {
-      translate: 0 8%;
-    }
-  }
-}
-
 /* A flame's glow over a photo: position with --x/--y, size with --r. */
 .flicker {
   position: absolute;
@@ -164,8 +147,7 @@
 :global(html[data-motion="reduced"]) .kenburns,
 :global(html[data-motion="reduced"]) .kenburnsOut,
 :global(html[data-motion="reduced"]) .flicker,
-:global(html[data-motion="reduced"]) .leak,
-:global(html[data-motion="reduced"]) .parallax {
+:global(html[data-motion="reduced"]) .leak {
   animation: none;
 }
 :global(html[data-motion="reduced"]) .reveal {

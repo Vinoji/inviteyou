@@ -12,7 +12,7 @@ import type { PremiumProps } from "../types";
 import CinemaParticles from "./CinemaParticles";
 import CinemaCountdown from "./CinemaCountdown";
 import Reveal from "./Reveal";
-import { EventCards, Guide, Heading, PhotoLayer, Photos, Story, Working, hasGuide, useEvents, useLongDate } from "./CinemaBlocks";
+import { EventCards, Families, Guide, Heading, PhotoLayer, Photos, Story, Working, hasGuide, useEvents, useLongDate } from "./CinemaBlocks";
 import m from "../materials.module.css";
 import c from "./cinema.module.css";
 import s from "./candlelight.module.css";
@@ -107,6 +107,8 @@ export default function CandlelightInvitation(props: PremiumProps) {
           </div>
         </section>
       )}
+
+      <Families s={s} props={props} />
 
       {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} dark />}
       {sections.gallery && photos.length > 0 && (

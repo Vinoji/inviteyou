@@ -195,7 +195,13 @@ export default function PalaceInvitation({
             heading={data.eventsTitle}
             headingHidden={data.eventsTitleHidden}
           >
-            <AddToCalendar slug={slug} title={occasionTitle} date={data.weddingDate} events={calendarEvents} />
+            <AddToCalendar
+              slug={slug}
+              title={occasionTitle}
+              date={data.weddingDate}
+              events={calendarEvents}
+              classes={{ button: p.ghostBtn, hint: p.calendarHint }}
+            />
           </Events>
         )}
 

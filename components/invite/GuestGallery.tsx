@@ -111,7 +111,7 @@ export default function GuestGallery({
 
       <div className="mx-auto mt-8 max-w-sm">
         {done ? (
-          <p className="text-center text-sm font-semibold" style={{ color: accentColor }}>
+          <p role="status" className="text-center text-sm font-semibold" style={{ color: accentColor }}>
             {t("thanks")}
           </p>
         ) : (
@@ -120,11 +120,12 @@ export default function GuestGallery({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t("namePlaceholder")}
+              aria-label={t("namePlaceholder")}
               disabled={mode === "preview"}
               className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none"
             />
             <label
-              className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-neutral-300 px-4 py-3 text-sm text-neutral-500 hover:border-neutral-400 ${
+              className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-neutral-300 px-4 py-3 text-sm text-neutral-500 hover:border-neutral-400 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-neutral-400 ${
                 mode === "preview" ? "pointer-events-none opacity-60" : ""
               }`}
             >
@@ -133,12 +134,15 @@ export default function GuestGallery({
               <input
                 type="file"
                 accept="image/*"
-                className="hidden"
+                className="sr-only"
                 disabled={uploading || mode === "preview"}
-                onChange={(e) => handleFile(e.target.files?.[0] ?? null)}
+                onChange={(e) => {
+                  void handleFile(e.target.files?.[0] ?? null);
+                  e.target.value = ""; // so the same photo can be picked again
+                }}
               />
             </label>
-            {error && <p className="text-center text-xs text-red-600">{error}</p>}
+            {error && <p role="alert" className="text-center text-xs text-red-600">{error}</p>}
             {mode === "preview" && (
               <p className="text-center text-xs text-neutral-400">
                 {t("disabledPreview")}

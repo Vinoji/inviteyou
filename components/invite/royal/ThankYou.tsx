@@ -16,7 +16,7 @@ export default function ThankYou({ names, occasion = "wedding" }: { names: strin
         <div className={s.eyebrow}>♥ {t("eyebrow")}</div>
         <MotionHeading>{t("heading")}</MotionHeading>
         <p>{occasion === "wedding" ? t("body") : t("bodyOccasion")}</p>
-        {names && <div className={s.glassSign}>{names}</div>}
+        {names && <div data-fit className={s.glassSign}>{names}</div>}
       </div>
       <button
         type="button"

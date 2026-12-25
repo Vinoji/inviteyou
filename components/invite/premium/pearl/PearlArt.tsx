@@ -407,7 +407,7 @@ export function PearlNames({
       <div aria-hidden style={{ color: "#3f5e3a", fontSize: 22 }}>
         ♥
       </div>
-      <p className={s.kicker}>{kicker}</p>
+      <p data-fit className={s.kicker}>{kicker}</p>
       <div className={s.heartRule} aria-hidden>
         ♥
       </div>

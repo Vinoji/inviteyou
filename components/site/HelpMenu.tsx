@@ -54,7 +54,7 @@ export default function HelpMenu({ variant = "floating" }: { variant?: "floating
     <div
       role="dialog"
       aria-label={t("title")}
-      className={`absolute z-[85] w-72 rounded-2xl border border-[#e8b04a]/40 bg-[#fffaf2] p-3 shadow-2xl shadow-black/25 motion-safe:animate-[settingsIn_.16s_ease-out] dark:bg-[#1c1220] ${
+      className={`absolute z-[85] max-h-[calc(100dvh-7rem)] w-72 overflow-y-auto rounded-2xl border border-[#e8b04a]/40 bg-[#fffaf2] p-3 shadow-2xl shadow-black/25 motion-safe:animate-[settingsIn_.16s_ease-out] dark:bg-[#1c1220] ${
         variant === "floating" ? "right-0 bottom-full mb-3 origin-bottom-right" : "top-full right-0 mt-2 origin-top-right"
       }`}
     >

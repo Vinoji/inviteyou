@@ -9,7 +9,7 @@ import { scriptLang } from "@/lib/monogram";
 import { getFontPairing } from "@/lib/fontPairings";
 import { getTemplateConfig } from "@/lib/templates";
 import { withDefaultSections, type FamilyMember } from "@/lib/types";
-import { isRecolor } from "@/lib/color";
+import { isDark, isRecolor } from "@/lib/color";
 import { getFamily } from "@/lib/family";
 import { parseIsoDate } from "@/lib/calendar";
 import { directionsUrl } from "@/lib/maps";
@@ -83,6 +83,7 @@ export default function PrintedCardInvitation(props: PremiumProps) {
     "--paper-a": d.paper[0],
     "--paper-b": d.paper[1],
     "--desk": d.desk,
+    "--on-desk": isDark(d.desk) ? "#fff" : d.ink,
     "--ink": d.ink,
     "--soft": d.soft,
     "--accent": accent,
@@ -246,7 +247,7 @@ export default function PrintedCardInvitation(props: PremiumProps) {
         </section>
       )}
 
-      {data.videoUrl && <InviteVideo url={data.videoUrl} accent={accent} />}
+      {data.videoUrl && <InviteVideo url={data.videoUrl} accent={accent} dark={isDark(d.desk)} />}
       {sections.gallery && photos.length > 0 && (
         <section className={s.section}>
           <div className={s.inner}>
@@ -272,6 +273,7 @@ export default function PrintedCardInvitation(props: PremiumProps) {
           <Working
             s={s}
             props={props}
+            dark={d.dark}
             replyHead={
               <div key="reply-head" className={s.replyHead}>
                 <p className={s.kicker}>{tp("replyKicker")}</p>

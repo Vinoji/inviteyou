@@ -94,7 +94,7 @@ export default function SupportForm() {
                 aria-pressed={topic === id}
                 className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                   topic === id
-                    ? "border-amber-600 bg-amber-600 text-white"
+                    ? "border-amber-700 bg-amber-700 text-white"
                     : "border-neutral-200 text-neutral-600 hover:border-amber-400 dark:border-neutral-700 dark:text-neutral-300"
                 }`}
               >

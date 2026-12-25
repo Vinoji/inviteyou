@@ -5,10 +5,12 @@ import { isGroomFirst } from "@/lib/couple";
 import { useFormatter, useTranslations } from "next-intl";
 import { Scissors } from "lucide-react";
 import { getFamily } from "@/lib/family";
+import { parseIsoDate } from "@/lib/calendar";
 import { directionsUrl } from "@/lib/maps";
-import { scriptLang } from "@/lib/monogram";
+import { resolveMonogram, scriptLang } from "@/lib/monogram";
 import { getFontPairing } from "@/lib/fontPairings";
 import { getTemplateConfig } from "@/lib/templates";
+import { galleryPhotos } from "@/lib/photoPlan";
 import { EMPTY_TRAVEL, withDefaultSections } from "@/lib/types";
 import FamilyLines from "../../FamilyLines";
 import IntroHost from "../../intros/IntroHost";
@@ -20,7 +22,8 @@ import ThingsToKnow from "../../ThingsToKnow";
 import BlessingsWall from "../../BlessingsWall";
 import Section from "../../motion/Section";
 import ArtImage, { artSrc } from "../ArtImage";
-import { parseDate, type PremiumProps } from "../types";
+import { GuideItem } from "../cinema/CinemaBlocks";
+import type { PremiumProps } from "../types";
 import { isRecolor } from "@/lib/color";
 import m from "../materials.module.css";
 import s from "./editorial.module.css";
@@ -57,14 +60,16 @@ export default function EditorialInvitation({
   const sections = withDefaultSections(data.sections);
   const travel = data.travel ?? EMPTY_TRAVEL;
   const places = data.places ?? [];
-  const date = parseDate(data.weddingDate);
+  const date = parseIsoDate(data.weddingDate);
   const brideShown = data.brideName || tCommon("brideFallback");
   const groomShown = data.groomName || tCommon("groomFallback");
   // the couple's chosen order (lib/couple.ts); each family stays with its own name
   const groomFirst = isGroomFirst(data.nameOrder, data.templateId) && Boolean(data.groomName?.trim());
   const [a, b] = groomFirst ? [groomShown, brideShown] : [brideShown, groomShown];
+  const mono = resolveMonogram(a, b, data.monogram, false);
   const photos = data.photos ?? [];
   const cover = photos[0] || artSrc(id, "cover");
+  const plates = galleryPhotos(data);
   const brideFamily = getFamily(data, "bride");
   const groomFamily = getFamily(data, "groom");
   const eventBLabel = category.eventBLabel || tView("defaultReception");
@@ -74,16 +79,14 @@ export default function EditorialInvitation({
   ];
   const agenda = events.filter((e) => e.time || e.venue?.name);
   const when = useWhen();
-  const storyParas = (data.story ?? "").split(/\n{2,}/).filter(Boolean);
+  const storyParas = sections.story ? (data.story ?? "").split(/\n{2,}/).filter(Boolean) : [];
   // The pull quote is the story's first sentence.
   const pullQuote = storyParas[0]?.match(/^.{20,160}?[.!?।](\s|$)/)?.[0].trim() ?? "";
   const hasGuide =
     (sections.travel && (travel.airports.length > 0 || (travel.stations ?? []).length > 0)) ||
     (sections.places && places.length > 0);
 
-  const shortDate = date
-    ? `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}.${String(date.getFullYear()).slice(2)}`
-    : "—";
+  const shortDate = date ? data.weddingDate.slice(2).split("-").reverse().join(".") : "—";
   const issueMonth = date ? format.dateTime(date, { month: "long", year: "numeric" }) : "";
   const longDate = date
     ? format.dateTime(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
@@ -91,10 +94,10 @@ export default function EditorialInvitation({
 
   // Contents: only the pages this issue actually has.
   const contents = [
-    sections.story && storyParas.length > 0 && { key: "story", title: category.storyTitle || t("story") },
+    storyParas.length > 0 && { key: "story", title: category.storyTitle || t("story") },
     sections.family && brideFamily.length + groomFamily.length > 0 && { key: "family", title: t("families") },
     sections.schedule && agenda.length > 0 && { key: "agenda", title: t("agenda") },
-    sections.gallery && photos.length > 2 && { key: "portfolio", title: t("portfolio") },
+    sections.gallery && plates.length > 0 && { key: "portfolio", title: t("portfolio") },
     hasGuide && { key: "guide", title: t("guide") },
     sections.rsvp && { key: "reply", title: t("reply") },
   ].filter(Boolean) as { key: string; title: string }[];
@@ -152,7 +155,8 @@ export default function EditorialInvitation({
         {!cover && (
           // No photo yet: the couple's initials, blind-embossed into the cover stock.
           <p className={`${s.coverMonogram} ${m.emboss}`} aria-hidden>
-            {(data.monogram?.a || a.charAt(0)) + (data.monogram?.b || b.charAt(0))}
+            {mono.a}
+            {mono.b}
           </p>
         )}
 
@@ -192,7 +196,7 @@ export default function EditorialInvitation({
         </section>
 
         {/* ── Feature: their story ── */}
-        {sections.story && storyParas.length > 0 && (
+        {storyParas.length > 0 && (
           <Section index={1}>
             <article className={s.feature}>
               <Folio label={t("feature")} page={page("story")} />
@@ -235,7 +239,7 @@ export default function EditorialInvitation({
                   .sort((x, y) => (groomFirst ? Number(x.side === "bride") - Number(y.side === "bride") : 0))
                   .map((p) => (
                   <div key={p.side} className={s.creditCol}>
-                    <p className={s.creditName} lang={scriptLang(p.name)}>
+                    <p data-fit className={s.creditName} lang={scriptLang(p.name)}>
                       {p.name}
                     </p>
                     <FamilyLines members={p.members} side={p.side} lineClassName={s.creditLine} nameClassName={s.creditStrong} />
@@ -288,12 +292,12 @@ export default function EditorialInvitation({
 
         {/* ── Portfolio ── */}
         {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} />}
-        {sections.gallery && photos.length > 2 && (
+        {sections.gallery && plates.length > 0 && (
           <Section index={4}>
             <section className={s.portfolio}>
               <Folio label={t("portfolio")} page={page("portfolio")} />
               <div className={s.plates}>
-                {photos.slice(2, 8).map((src, i) => (
+                {plates.map((src, i) => (
                   <figure key={src} className={s.plate}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={src} alt="" loading="lazy" />
@@ -315,21 +319,21 @@ export default function EditorialInvitation({
                 {sections.travel && travel.airports.length > 0 && (
                   <GuideCol title={t("byAir")}>
                     {travel.airports.map((x, i) => (
-                      <GuideItem key={i} name={`${x.code} · ${x.name}`} meta={x.distance} />
+                      <GuideItem key={i} s={s} name={`${x.code} · ${x.name}`} meta={x.distance} />
                     ))}
                   </GuideCol>
                 )}
                 {sections.travel && (travel.stations ?? []).length > 0 && (
                   <GuideCol title={t("byTrain")}>
                     {(travel.stations ?? []).map((x, i) => (
-                      <GuideItem key={i} name={`${x.code} · ${x.name}`} meta={x.distance} />
+                      <GuideItem key={i} s={s} name={`${x.code} · ${x.name}`} meta={x.distance} />
                     ))}
                   </GuideCol>
                 )}
                 {sections.places && places.length > 0 && (
                   <GuideCol title={t("seeAndDo")}>
                     {places.map((p, i) => (
-                      <GuideItem key={i} name={p.title} meta={p.distance} text={p.description} />
+                      <GuideItem key={i} s={s} name={p.title} meta={p.distance} text={p.description} />
                     ))}
                   </GuideCol>
                 )}
@@ -430,18 +434,6 @@ function GuideCol({ title, children }: { title: string; children: ReactNode }) {
     <div className={s.guideCol}>
       <p className={s.guideHead}>{title}</p>
       {children}
-    </div>
-  );
-}
-
-function GuideItem({ name, meta, text }: { name: string; meta?: string; text?: string }) {
-  return (
-    <div className={s.guideItem}>
-      <p>
-        <b lang={scriptLang(name)}>{name}</b>
-        {meta && <span>{meta}</span>}
-      </p>
-      {text && <p className={s.guideText}>{text}</p>}
     </div>
   );
 }

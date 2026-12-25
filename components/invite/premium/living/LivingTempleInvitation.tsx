@@ -12,7 +12,7 @@ import type { PremiumProps } from "../types";
 import CinemaParticles from "../cinema/CinemaParticles";
 import CinemaCountdown from "../cinema/CinemaCountdown";
 import Reveal from "../cinema/Reveal";
-import { EventCards, Guide, Heading, Photos, Story, Working, hasGuide, useEvents, useLongDate } from "../cinema/CinemaBlocks";
+import { EventCards, Families, Guide, Heading, Photos, Story, Working, hasGuide, useEvents, useLongDate } from "../cinema/CinemaBlocks";
 import m from "../materials.module.css";
 import c from "../cinema/cinema.module.css";
 import DepthPhoto from "./DepthPhoto";
@@ -119,6 +119,8 @@ export default function LivingTempleInvitation(props: PremiumProps) {
           </div>
         </section>
       )}
+
+      <Families s={s} props={props} />
 
       {sections.schedule && events.shown.length > 0 && (
         <section className={s.band}>

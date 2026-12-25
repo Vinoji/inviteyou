@@ -130,47 +130,6 @@
 .r2 {
   right: 9%;
 }
-.dome {
-  position: absolute;
-  left: 50%;
-  top: 2%;
-  width: 34%;
-  height: 34%;
-  transform: translateX(-50%);
-  /* White marble with gold ribs, moonlit from the left */
-  background:
-    repeating-linear-gradient(90deg, transparent 0 9%, rgba(201, 162, 74, 0.55) 9% 10%),
-    radial-gradient(70% 90% at 30% 30%, #e9e4f2, #9aa0c0 55%, #3a3f62 100%);
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  box-shadow: inset 0 -6px 0 #c9a24a;
-}
-.dome::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -14%;
-  width: 3px;
-  height: 18%;
-  transform: translateX(-50%);
-  background: linear-gradient(#f3d27a, #8a6a24);
-}
-.chhatri {
-  position: absolute;
-  top: 18%;
-  width: 12%;
-  height: 16%;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 18%, rgba(201, 162, 74, 0.5) 18% 21%),
-    radial-gradient(70% 90% at 30% 30%, #dcd7e8, #8a90b0 60%, #33385a);
-  border-radius: 50% 50% 0 0 / 70% 70% 0 0;
-  box-shadow: inset 0 -4px 0 #c9a24a;
-}
-.chhatriL {
-  left: 4%;
-}
-.chhatriR {
-  right: 4%;
-}
 
 /* The gate */
 .gate {
@@ -439,48 +398,6 @@
     radial-gradient(40% 30% at 50% 30%, #f7c531 0 40%, transparent 42%),
     radial-gradient(80% 70% at 50% 80%, #ffe0a0, #e2741b 60%, #6a2a10);
 }
-.gopuram {
-  position: absolute;
-  left: 50%;
-  bottom: 68%;
-  width: 72%;
-  height: 72%;
-  transform: translateX(-50%);
-}
-.tier {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--i) * 15%);
-  width: calc(100% - var(--i) * 13%);
-  height: 13%;
-  transform: translateX(-50%);
-  background:
-    radial-gradient(circle at 50% 40%, #f2c14e 0 22%, transparent 24%) 0 0 / 11% 100%,
-    repeating-linear-gradient(90deg, #1f7a8c 0 5%, #b03a2e 5% 7%, #2e8b57 7% 12%, #6c3483 12% 14%, #d9a441 14% 16.5%),
-    #d9a441;
-  border-top: 3px solid #8e2c1f;
-  border-bottom: 2px solid #f5e6c8;
-  box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.2);
-}
-.vault {
-  position: absolute;
-  left: 50%;
-  bottom: 90%;
-  width: 24%;
-  height: 12%;
-  transform: translateX(-50%);
-  background: linear-gradient(180deg, #d9533a, #8e2c1f);
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-}
-.vault::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -40%;
-  height: 40%;
-  background: radial-gradient(circle at 50% 70%, #f2cf6b 0 34%, transparent 38%) 0 0 / 20% 100% repeat-x;
-}
 
 /* ---------------------------------------------------------------- */
 /* Cathedral: twin spires, gable, rose window, pointed doors         */
@@ -526,71 +443,6 @@
 }
 .root[data-world="cathedral"] .r1 {
   right: 16%;
-}
-.tower {
-  position: absolute;
-  bottom: 0;
-  width: 18%;
-  height: 100%;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 15px, rgba(30, 30, 50, 0.35) 15px 16px),
-    linear-gradient(180deg, #a59e90, #5e594f 60%, #2e2c26);
-}
-.tower::after {
-  content: "";
-  position: absolute;
-  left: -6%;
-  right: -6%;
-  bottom: 100%;
-  height: 90%;
-  background: linear-gradient(90deg, #2a3048, #4a5070 50%, #2a3048);
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-}
-.tower::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 190%;
-  width: 3px;
-  height: 12%;
-  transform: translateX(-50%);
-  background: #ebd08a;
-  box-shadow: 0 6px 0 -1px #ebd08a;
-}
-.towerL {
-  left: 0;
-}
-.towerR {
-  right: 0;
-}
-.gable {
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  bottom: 68%;
-  height: 34%;
-  background: linear-gradient(180deg, #b9b2a4, #8a8478);
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-}
-.rose {
-  position: absolute;
-  left: 50%;
-  bottom: 70%;
-  width: 18%;
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  border: 3px solid #d8cfbe;
-  background:
-    radial-gradient(circle, #2a2a40 0 12%, transparent 13%),
-    repeating-conic-gradient(#20203a 0 15deg, #2a2a48 15deg 30deg);
-  transition: background 1.4s ease, box-shadow 1.4s ease;
-}
-.rose.lit {
-  background:
-    radial-gradient(circle, #f2c14e 0 12%, transparent 13%),
-    repeating-conic-gradient(#1b3f8b 0 15deg, #b0202e 15deg 30deg, #d99a1e 30deg 45deg, #5b2c83 45deg 60deg);
-  box-shadow: 0 0 26px rgba(150, 160, 255, 0.55);
 }
 
 /* ---------------------------------------------------------------- */

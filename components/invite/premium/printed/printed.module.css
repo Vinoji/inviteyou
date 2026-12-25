@@ -296,7 +296,7 @@
   display: inline-block;
   padding: 3px 20px 4px;
   background: var(--accent);
-  color: var(--ribbon-ink);
+  color: var(--on-picked, var(--ribbon-ink));
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -570,14 +570,14 @@
 }
 .calendar .button {
   margin-top: 0;
-  border-color: rgba(255, 255, 255, 0.7);
-  color: #fff;
+  border-color: color-mix(in srgb, var(--on-desk) 70%, transparent);
+  color: var(--on-desk);
 }
 .calendarHint {
   margin-top: 8px;
   font-style: italic;
   font-size: 12.5px;
-  color: rgba(255, 255, 255, 0.75);
+  color: color-mix(in srgb, var(--on-desk) 75%, transparent);
 }
 .countdown {
   margin-top: 14px;
@@ -682,14 +682,11 @@
   border-bottom: 1px solid var(--edge);
 }
 .guideItem > p:first-child {
-  display: flex;
-  justify-content: space-between;
   gap: 12px;
   font-size: 15px;
 }
 .guideItem span {
   color: var(--soft);
-  white-space: nowrap;
 }
 .guideText {
   margin-top: 3px;
@@ -796,8 +793,8 @@
   padding: 16px;
   text-align: center;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
-  background: rgba(0, 0, 0, 0.25);
+  color: color-mix(in srgb, var(--on-desk) 85%, transparent);
+  background: rgba(0, 0, 0, 0.15);
 }
 
 /* ================= intro: the envelope ================= */

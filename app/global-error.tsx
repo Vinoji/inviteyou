@@ -8,19 +8,14 @@
  * with no next-intl/translation dependency — those come from providers this
  * component is standing in for.
  */
-export default function GlobalError({
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function GlobalError({ retry }: { retry: () => void }) {
   return (
     <html lang="en">
       <body>
         <main style={{ padding: "4rem", textAlign: "center", fontFamily: "sans-serif" }}>
           <h1>Something went wrong</h1>
           <p>An unexpected error occurred.</p>
-          <button type="button" onClick={reset} style={{ marginTop: "1.5rem" }}>
+          <button type="button" onClick={() => retry()} style={{ marginTop: "1.5rem" }}>
             Try again
           </button>
         </main>

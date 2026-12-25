@@ -22,13 +22,13 @@ export default function FaqFields({
       {items.map((item, i) => (
         <div key={i} className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-800">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-400 dark:text-neutral-500">
+            <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
               {t("questionLabel", { n: i + 1 })}
             </span>
             <button
               type="button"
               onClick={() => onRemove(i)}
-              className="text-neutral-400 hover:text-red-600 dark:text-neutral-500 dark:hover:text-red-400"
+              className="text-neutral-500 hover:text-red-600 dark:text-neutral-400 dark:hover:text-red-400"
               aria-label={t("removeQuestion")}
             >
               <Trash2 size={14} />

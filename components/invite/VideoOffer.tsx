@@ -4,15 +4,16 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Clapperboard, Download, Loader2, RotateCcw } from "lucide-react";
 import { track } from "@/lib/analytics";
-import { loadCheckout } from "@/lib/checkout";
+import { confirmPayment, loadCheckout } from "@/lib/checkout";
 
 type Status = "loading" | "none" | "queued" | "rendering" | "ready" | "failed" | "error";
 
-const POLL_MS = 10000;
+/** Within the status route's 240 calls an hour. */
+const POLL_MS = 15000;
 
 /**
  * The owner's ₹99 WhatsApp video: buy it, wait while it's made (a couple of
- * minutes, the page checks every 10s), then download it to forward on
+ * minutes, the page checks every 15s), then download it to forward on
  * WhatsApp. On the owner's bar and in the after-purchase popup.
  */
 export default function VideoOffer({ slug, token, accentColor }: { slug: string; token: string; accentColor: string }) {
@@ -27,9 +28,10 @@ export default function VideoOffer({ slug, token, accentColor }: { slug: string;
   // the payment test: ?dev_option=1 on the page (the server decides whether it's honoured)
   const [devPrice] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("dev_option") === "1");
 
-  // The video's state, checked again every 10s while it's being made.
+  // The video's state, checked again every 15s while it's being made.
   useEffect(() => {
     let live = true;
+    let making = round > 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const check = async () => {
       try {
@@ -41,10 +43,13 @@ export default function VideoOffer({ slug, token, accentColor }: { slug: string;
         if (j.status === "none") track("video_offer_seen");
         if (j.url) setUrl(j.url);
         setStatus(j.failed ? "failed" : j.status);
-        if (j.status === "queued" || j.status === "rendering") timer = setTimeout(check, POLL_MS);
+        making = j.status === "queued" || j.status === "rendering";
       } catch {
-        if (live) setStatus("error");
+        if (!live) return;
+        // One missed check doesn't hide a video that's being made.
+        if (!making) setStatus("error");
       }
+      if (making) timer = setTimeout(check, POLL_MS);
     };
     check();
     return () => {
@@ -74,18 +79,13 @@ export default function VideoOffer({ slug, token, accentColor }: { slug: string;
         description: t("title"),
         theme: { color: accentColor },
         handler: async (response) => {
-          const res = await fetch("/api/video/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ slug, token, ...response }),
-          });
-          if (!res.ok) {
-            setError((await res.json().catch(() => ({}))).error ?? t("error"));
-            setBusy(false);
+          const done = await confirmPayment("/api/video/verify", { slug, token, ...response });
+          setBusy(false);
+          if (!done) {
+            setError(t("verifyError", { id: response.razorpay_payment_id }));
             return;
           }
           track("video_paid", { test: devPrice });
-          setBusy(false);
           setStatus("queued");
           setRound((r) => r + 1);
         },

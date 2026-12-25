@@ -8,7 +8,12 @@
  * refused. An empty date ("to be announced") is always allowed.
  */
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** A day that exists, written yyyy-mm-dd ("2027-13-45" and "2027-02-30" don't). */
+export function isRealDay(v: unknown): v is string {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const day = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(v);
+}
 
 /** Today's date as yyyy-mm-dd, in the given time zone (default: the
  * runtime's own — the visitor's, in a browser). */
@@ -33,7 +38,7 @@ export function isDateAllowed(
   opts: { allowPast: boolean; earliest: string; saved?: string }
 ): boolean {
   if (!date) return true;
-  if (!ISO_DATE.test(date)) return false;
+  if (!isRealDay(date)) return false;
   if (opts.allowPast) return true;
   if (opts.saved && date === opts.saved) return true;
   return date >= opts.earliest; // ISO dates compare correctly as strings

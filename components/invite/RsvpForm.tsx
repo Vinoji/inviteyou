@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { PartyPopper } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getCategoryMeta } from "@/lib/i18n/categories";
@@ -8,6 +8,7 @@ import { getTemplateConfig } from "@/lib/templates";
 import SectionDivider from "./SectionDivider";
 import { RSVP_SENT_EVENT } from "./intros/events";
 import { waPhone } from "@/lib/share";
+import { inkOn } from "@/lib/color";
 
 const DEFAULT_CLASSES = {
   section: "mx-auto max-w-lg px-6 py-14 sm:py-20",
@@ -68,6 +69,8 @@ export default function RsvpForm({
 }) {
   const c = { ...(variant === "royal" ? ROYAL_CLASSES : DEFAULT_CLASSES), ...classes };
   const t = useTranslations("invite.rsvp");
+  const tCommon = useTranslations("common");
+  const id = useId();
   const tCategories = useTranslations("categories");
   const category = getCategoryMeta(getTemplateConfig(templateId).category, tCategories, templateId);
   // One-person occasions (birthday, housewarming…) have a host, not a couple.
@@ -142,7 +145,7 @@ export default function RsvpForm({
       )}
 
       {submitted ? (
-        <div className={c.thanksCard}>
+        <div role="status" className={c.thanksCard}>
           <PartyPopper
             size={28}
             className="mx-auto"
@@ -157,10 +160,11 @@ export default function RsvpForm({
       ) : (
         <form onSubmit={handleSubmit} className={header ? "space-y-4" : "mt-8 space-y-4"}>
           <div>
-            <label className={c.label}>
+            <label className={c.label} htmlFor={`${id}-name`}>
               {t("nameLabel")}
             </label>
             <input
+              id={`${id}-name`}
               type="text"
               value={form.guestName}
               onChange={(e) => setForm((f) => ({ ...f, guestName: e.target.value }))}
@@ -171,10 +175,11 @@ export default function RsvpForm({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className={c.label}>
+              <label className={c.label} htmlFor={`${id}-count`}>
                 {t("guestCountLabel")}
               </label>
               <input
+                id={`${id}-count`}
                 type="number"
                 min={1}
                 max={10}
@@ -187,10 +192,11 @@ export default function RsvpForm({
               />
             </div>
             <div>
-              <label className={c.label}>
+              <label className={c.label} htmlFor={`${id}-attending`}>
                 {t("attendingLabel")}
               </label>
               <select
+                id={`${id}-attending`}
                 value={form.attending}
                 onChange={(e) => setForm((f) => ({ ...f, attending: e.target.value }))}
                 className={c.input}
@@ -202,11 +208,11 @@ export default function RsvpForm({
             </div>
           </div>
           <div>
-            <label className={c.label} htmlFor="rsvp-phone">
+            <label className={c.label} htmlFor={`${id}-phone`}>
               {t("phoneLabel")}
             </label>
             <input
-              id="rsvp-phone"
+              id={`${id}-phone`}
               type="tel"
               inputMode="tel"
               autoComplete="tel"
@@ -221,27 +227,29 @@ export default function RsvpForm({
           </div>
           {!category.singlePerson && (
             <div>
-              <label className={c.label}>
+              <label className={c.label} htmlFor={`${id}-side`}>
                 {t("sideLabel")}
               </label>
               <select
+                id={`${id}-side`}
                 value={form.side}
                 onChange={(e) => setForm((f) => ({ ...f, side: e.target.value }))}
                 className={c.input}
                 disabled={mode === "preview"}
               >
                 <option value="">{t("sideNotSay")}</option>
-                <option value="bride">{t("sideOf", { name: brideName || "Their" })}</option>
-                <option value="groom">{t("sideOf", { name: groomName || "Their" })}</option>
+                <option value="bride">{t("sideOf", { name: brideName || tCommon("brideFallback") })}</option>
+                <option value="groom">{t("sideOf", { name: groomName || tCommon("groomFallback") })}</option>
                 <option value="friend">{t("sideFriend")}</option>
               </select>
             </div>
           )}
           <div>
-            <label className={c.label}>
+            <label className={c.label} htmlFor={`${id}-message`}>
               {t("messageLabel")}
             </label>
             <textarea
+              id={`${id}-message`}
               value={form.message}
               onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
               rows={3}
@@ -250,14 +258,14 @@ export default function RsvpForm({
               disabled={mode === "preview"}
             />
           </div>
-          {error && <p className={c.error}>{error}</p>}
+          {error && <p role="alert" className={c.error}>{error}</p>}
           <button
             type="submit"
             disabled={loading || mode === "preview"}
             style={
               variant === "royal"
                 ? { background: "linear-gradient(var(--rp-gold-light), var(--rp-gold))" }
-                : { backgroundColor: accentColor }
+                : { backgroundColor: accentColor, color: inkOn(accentColor) }
             }
             className={c.button}
           >

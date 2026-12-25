@@ -147,13 +147,13 @@ export default function MusicPicker({
         </button>
       )}
 
-      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-neutral-300 px-4 py-3 text-sm text-neutral-600 hover:border-amber-400 dark:border-neutral-700 dark:text-neutral-300">
+      <label className="relative flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-neutral-300 px-4 py-3 text-sm text-neutral-600 hover:border-amber-400 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-amber-500/50 dark:border-neutral-700 dark:text-neutral-300">
         <Upload size={15} />
         {uploadLabel}
         <input
           type="file"
           accept="audio/*"
-          className="hidden"
+          className="sr-only"
           disabled={uploading}
           onChange={(e) => {
             onUpload(e.target.files?.[0] ?? null);
@@ -161,7 +161,7 @@ export default function MusicPicker({
           }}
         />
       </label>
-      <p className="text-xs text-neutral-400 dark:text-neutral-500">{t("musicLibrary.credit")}</p>
+      <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("musicLibrary.credit")}</p>
     </div>
   );
 }

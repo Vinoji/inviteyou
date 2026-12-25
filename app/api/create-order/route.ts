@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import Razorpay from "razorpay";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { getRazorpay } from "@/lib/razorpay";
 import { isFreeTemplate } from "@/lib/pricing";
 import { couponOffInr, payableInr } from "@/lib/coupons";
 import { couponUsesLeft } from "@/lib/couponUses";
 import { tooMany } from "@/lib/rateLimit";
-
 
 export async function POST(req: NextRequest) {
   const limited = tooMany(req, "order", 20, 60 * 60 * 1000);
@@ -46,17 +45,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "That code has been fully used — remove it to continue." }, { status: 409 });
   }
 
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
-  if (!keyId || !keySecret) {
-    return NextResponse.json(
-      { error: "Payments are not configured on the server." },
-      { status: 500 }
-    );
+  const rz = getRazorpay();
+  if (!rz) {
+    return NextResponse.json({ error: "Payments are not configured on the server." }, { status: 500 });
   }
-
-  const instance = new Razorpay({ key_id: keyId, key_secret: keySecret });
-  const order = await instance.orders.create({
+  const order = await rz.instance.orders.create({
     // Each template has its own price; verify-payment and the webhook check
     // what was paid covers the draft's template at publish time.
     // The draft's discount code (checked when it was saved) is applied here.
@@ -70,6 +63,6 @@ export async function POST(req: NextRequest) {
     orderId: order.id,
     amount: order.amount,
     currency: order.currency,
-    keyId,
+    keyId: rz.keyId,
   });
 }

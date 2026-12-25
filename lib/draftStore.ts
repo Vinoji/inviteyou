@@ -70,3 +70,47 @@ export function clearDraft(category: string) {
     // Ignore.
   }
 }
+
+/** The last payment opened for a draft. A phone often reloads the page on its
+ * way back from the UPI app, and the answer is lost: the editor then has to
+ * find that payment, not take another one. */
+const orderKey = (draftId: string) => `namma:order:${draftId}`;
+
+export function saveOrder(draftId: string, orderId: string) {
+  try {
+    localStorage.setItem(orderKey(draftId), orderId);
+  } catch {
+    // Storage blocked: the draft itself doesn't survive a reload either.
+  }
+}
+
+export function lastOrder(draftId: string): string | null {
+  try {
+    return localStorage.getItem(orderKey(draftId));
+  } catch {
+    return null;
+  }
+}
+
+/** Unsaved edits to a published invitation, kept for this tab only, so they
+ * survive reopening the editor on another design or in the other language. */
+const editsKey = (slug: string) => `namma:edits:${slug}`;
+
+export function stashEdits(slug: string, edited: InvitationData | null) {
+  try {
+    if (edited) sessionStorage.setItem(editsKey(slug), JSON.stringify(edited));
+    else sessionStorage.removeItem(editsKey(slug));
+  } catch {
+    // Storage blocked: only what was saved carries over.
+  }
+}
+
+export function takeEdits(slug: string): InvitationData | null {
+  try {
+    const raw = sessionStorage.getItem(editsKey(slug));
+    sessionStorage.removeItem(editsKey(slug));
+    return raw ? (JSON.parse(raw) as InvitationData) : null;
+  } catch {
+    return null;
+  }
+}

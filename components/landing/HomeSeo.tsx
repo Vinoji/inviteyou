@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { ArrowRight, CalendarPlus, Check, ChevronDown, Gift, Languages, MapPin, MessageCircle, Sparkles, Users, Video, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { SITE } from "@/lib/site";
-import { standardPriceInr } from "@/lib/pricing";
+import { lowestPriceInr } from "@/lib/pricing";
 import { COLLECTIONS } from "@/lib/collections";
 import { SectionHeading } from "./Sections";
 import paper from "./landing.module.css";
@@ -145,7 +145,7 @@ export async function Examples() {
 /** A short FAQ, with its FAQPage schema. */
 export async function HomeFaq() {
   const t = await getTranslations("landing.home.faq");
-  const price = standardPriceInr();
+  const price = lowestPriceInr();
   const keys = Object.keys(t.raw("items") as Record<string, unknown>);
   const qa = keys.map((k) => ({ q: t(`items.${k}.q`), a: t(`items.${k}.a`, { price }) }));
   const jsonLd = {

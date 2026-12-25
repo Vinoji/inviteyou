@@ -1,4 +1,6 @@
+import { isRealDay } from "./dates";
 import { SITE } from "./site";
+
 /**
  * Add-to-calendar links built entirely client-side: a Google Calendar
  * "template" URL per event, and one .ics file (Apple / Outlook / Android)
@@ -22,12 +24,18 @@ export interface CalendarEvent {
   details: string;
 }
 
-/** An ISO date as a local Date at noon (so no time zone shifts it to the
- * neighbouring day when formatted), or null when it isn't one. */
+/** An ISO date as a Date to format, or null when it isn't a real day. Noon
+ * UTC, not the guest's own noon: next-intl formats in the server's zone (UTC
+ * when live), where noon in New Zealand is still the day before. */
 export function parseIsoDate(iso: string): Date | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d, 12);
+  return isRealDay(iso) ? new Date(`${iso}T12:00:00Z`) : null;
+}
+
+/** What a countdown counts to, in ms: the function's time in India, or the
+ * start of its day there when no time can be read. */
+export function startMs(iso: string, time = ""): number {
+  const { h, m } = parseTime(time) ?? { h: 0, m: 0 };
+  return Date.parse(`${iso}T${pad(h)}:${pad(m)}:00+05:30`);
 }
 
 const VENUE_UTC_OFFSET_MINUTES = 5 * 60 + 30; // IST

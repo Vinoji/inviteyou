@@ -19,5 +19,5 @@ export async function GET(req: NextRequest) {
   }
   const locale = sp.get("locale") === "ta" ? "ta" : "en";
   const result = await nearby({ lat, lng }, locale);
-  return NextResponse.json(result, { headers: { "Cache-Control": "public, max-age=86400" } });
+  return NextResponse.json(result, { headers: { "Cache-Control": result.complete ? "public, max-age=86400" : "no-store" } });
 }

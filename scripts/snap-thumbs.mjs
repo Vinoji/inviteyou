@@ -45,6 +45,7 @@ const W = 390, H = Math.round((390 * 16) / 9); // a phone screen, as the cards s
       // a phone-shaped window: each design's first screen lays itself out for it
       const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: loc === "ta" ? "ta-IN" : "en-IN" });
       await ctx.route("**/api/**", (r) => (r.request().method() === "GET" ? r.continue() : r.abort()));
+      await ctx.addInitScript(() => window.addEventListener("invite:intro-done", () => (window.__opened = true))); // components/invite/intros/events.ts
       const p = await ctx.newPage();
       let res = "ok";
       try {
@@ -52,10 +53,7 @@ const W = 390, H = Math.round((390 * 16) / 9); // a phone screen, as the cards s
         // the designed pages mark their root; the plain section layout doesn't
         await p.waitForSelector("[data-invite-root], section", { state: "attached", timeout: 120000 });
         // the opening plays by itself; wait for it to leave
-        await p.waitForTimeout(1200);
-        await p
-          .waitForFunction(() => !document.querySelector('[class*="intro-module"][class*="slot"]'), null, { timeout: 30000 })
-          .catch(() => (res = "intro-stayed"));
+        await p.waitForFunction(() => window.__opened, null, { timeout: 30000 }).catch(() => (res = "intro-stayed"));
         await p.evaluate(() => scrollTo(0, 0));
         await p.waitForTimeout(4500); // the first screen rises in and the opening's petals settle
         await p.evaluate(() => scrollTo(0, 0));

@@ -115,7 +115,8 @@ function SettingsPanel({ onPicked }: { onPicked?: () => void }) {
                 lang={l.id}
                 aria-pressed={on}
                 onClick={() => {
-                  if (!on) router.replace(pathname, { locale: l.id });
+                  // With the rest of the address: owner links carry ?edit and ?token.
+                  if (!on) router.replace(`${pathname}${window.location.search}${window.location.hash}`, { locale: l.id });
                   onPicked?.();
                 }}
                 className={tile(on)}

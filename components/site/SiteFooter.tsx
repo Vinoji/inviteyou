@@ -75,7 +75,7 @@ export default async function SiteFooter() {
         </div>
         <Kolam className={s.footerKolam} />
 
-        <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-6 pt-16 pb-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-6 pt-16 pb-12 md:grid-cols-3 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
           <div className="space-y-4">
             <Link href="/" className="group inline-flex items-center gap-2.5">
               <LogoMark />
@@ -119,7 +119,7 @@ export default async function SiteFooter() {
         <div className={`relative z-10 ${s.footerBottom}`}>
           {/* Extra room under (phones) or beside (wider) the last row, so the
               floating help button never covers the social icons. */}
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 pt-6 pb-24 sm:flex-row sm:pr-24 sm:pb-6 2xl:pr-6">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 pt-6 pb-24 sm:flex-row sm:pr-52 sm:pb-6 2xl:pr-6">
             <p className="text-center text-xs text-[#f6e7d0]/65 sm:text-left">
               {t("footer.copyright", { years, brand: t("brand") })}
               <span className="mx-2 text-[#e8b04a]">✿</span>
@@ -127,7 +127,7 @@ export default async function SiteFooter() {
             </p>
             <div className="flex items-center gap-3">
               <span className="text-xs text-[#f6e7d0]/65">{t("footer.follow")}</span>
-              <SocialIcons variant="gold" />
+              <SocialIcons variant="gold" className="shrink-0" />
             </div>
           </div>
         </div>

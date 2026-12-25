@@ -10,7 +10,8 @@ import { getFamily } from "./family";
 import { parseIsoDate } from "./calendar";
 import { resolveMonogram } from "./monogram";
 import { loadFonts, tamilVisualOrder as v } from "./ogFonts";
-import { CARD_FONTS, cardOrnaments, getCardTheme, isDarkPaper } from "./cardTheme";
+import { CARD_FONTS, cardOrnaments, getCardTheme } from "./cardTheme";
+import { isDark } from "./color";
 import { hasTamil, shapeTamil } from "./tamilText";
 import { SCENE_DESIGNS } from "@/components/invite/premium/valaikappu/scenes";
 import { cardArtFor, cardImage, type CardPicture } from "./cardArt";
@@ -60,7 +61,8 @@ export async function renderCardImage({
   const template = getTemplateConfig(data.templateId);
   const category = withEventLabels(getCategoryMeta(template.category, tCategories, template.id), data);
   const theme = getCardTheme(template.id);
-  const dark = isDarkPaper(theme);
+  // A dark card: light text, the QR on a white tile.
+  const dark = isDark(theme.paper);
   // The couple's own accent colour when they changed it from the template's.
   const accent = data.accentColor && data.accentColor !== template.defaultAccent ? data.accentColor : theme.accent;
   const ornaments = cardOrnaments(theme);

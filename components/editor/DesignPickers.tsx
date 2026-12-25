@@ -72,7 +72,7 @@ export function TemplatePicker({
               >
                 <TemplateShowcase {...d.showcase} still />
                 <div className="p-2.5">
-                  <p className="truncate font-serif text-sm font-bold text-neutral-900 dark:text-neutral-50">{d.name}</p>
+                  <p className="line-clamp-3 min-h-[2lh] font-serif text-sm leading-tight font-bold text-neutral-900 dark:text-neutral-50">{d.name}</p>
                   <p className="truncate text-[11px] text-neutral-500 dark:text-neutral-400">{d.tagline}</p>
                   {current ? (
                     <span className="mt-2 flex items-center justify-center gap-1 rounded-full bg-amber-100 py-1.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
@@ -215,7 +215,7 @@ export function FontPicker({
                   for light paper, not for the editor's dark mode. */}
               <span className="block w-full rounded-lg bg-[#fbf6ea] px-2 py-2 ring-1 ring-black/5">
                 <span
-                  className="block max-w-full truncate text-xl leading-snug"
+                  className="ph-no-capture block max-w-full truncate text-xl leading-snug"
                   style={{ fontFamily: f.headingVar, color: accent }}
                 >
                   {sample}
@@ -224,7 +224,7 @@ export function FontPicker({
                   {t("fontSample")}
                 </span>
               </span>
-              <span className="mt-2 block max-w-full truncate border-t border-neutral-100 pt-1.5 text-[10px] font-semibold tracking-wide text-neutral-400 uppercase dark:border-neutral-800">
+              <span className="mt-2 block max-w-full truncate border-t border-neutral-100 pt-1.5 text-[10px] font-semibold tracking-wide text-neutral-500 uppercase dark:border-neutral-800 dark:text-neutral-400">
                 {sub ? sub.replace(")", "") : main}
               </span>
             </button>

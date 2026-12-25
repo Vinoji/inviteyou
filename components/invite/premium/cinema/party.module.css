@@ -51,7 +51,7 @@
   padding: 5px 12px;
   border-radius: 999px;
   background: var(--hot);
-  color: #fff;
+  color: var(--on-picked, #fff);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.24em;
@@ -313,14 +313,11 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 .guideItem > p:first-child {
-  display: flex;
-  justify-content: space-between;
   gap: 12px;
   font-size: 15px;
 }
 .guideItem span {
   color: var(--soft);
-  white-space: nowrap;
 }
 .guideText {
   margin-top: 3px;

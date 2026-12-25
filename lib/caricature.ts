@@ -4,7 +4,7 @@ import { getStorage } from "firebase-admin/storage";
 import { getAdminApp, getAdminDb } from "./firebase-admin";
 import type { OrderNotes } from "./payments";
 import { CARICATURE_PRICE_INR, DEV_PRICE_INR, devPriceEnabled } from "./pricing";
-import { BUCKET } from "./video";
+import { STORAGE_BUCKET } from "./media/viaSite";
 
 /**
  * The caricature postcard: a couple uploads their photo and card details and
@@ -48,7 +48,7 @@ export interface CaricatureOrder {
 }
 
 export const caricatureOrders = () => getAdminDb().collection("caricatureOrders");
-export const caricatureBucket = () => getStorage(getAdminApp()).bucket(BUCKET);
+export const caricatureBucket = () => getStorage(getAdminApp()).bucket(STORAGE_BUCKET);
 
 export function isCaricatureOrder(order: { amount: number; notes: OrderNotes }, id?: string) {
   const priceOk =

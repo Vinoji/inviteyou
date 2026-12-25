@@ -157,11 +157,6 @@
 :global(html[data-motion="reduced"]) .openBtn {
   animation: none;
 }
-
-/* Shared scene pieces. */
-.glow {
-  transition: opacity 1.2s ease;
-}
 /* A light sweep across foil — a moving layer (GPU), not a repainted
    background-position. */
 .shine {

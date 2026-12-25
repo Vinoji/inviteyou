@@ -8,8 +8,10 @@ import Proof from "@/components/landing/Proof";
 import CaricaturePromo from "@/components/landing/CaricaturePromo";
 import StudentNote from "@/components/landing/StudentNote";
 import { getSiteStats } from "@/lib/stats";
-import { standardPriceInr } from "@/lib/pricing";
+import { lowestPriceInr } from "@/lib/pricing";
 import StructuredData from "@/components/site/StructuredData";
+import PageMessages from "@/components/site/PageMessages";
+import { SHOWCASE_EXTRA } from "@/lib/i18n/clientMessages";
 import { getAllCategoryMeta } from "@/lib/i18n/categories";
 import { getTemplatesByCategory } from "@/lib/i18n/templates";
 import { showcaseProps } from "@/lib/i18n/showcase";
@@ -25,9 +27,6 @@ import paper from "@/components/landing/landing.module.css";
 import { KolamDivider, SideGarlands } from "@/components/site/festive";
 import { FinalCta, HowItWorks, SectionHeading } from "@/components/landing/Sections";
 
-// Served from the CDN; the design ratings (lib/stats.ts) refresh hourly.
-export const revalidate = 3600;
-
 /** Openings the hero phone cycles through — the newest designs first. */
 const FEATURED = ["photo-story", "temple-photo-story", "pearl-curtain", "temple-journey", "living-temple"];
 
@@ -35,16 +34,18 @@ const FEATURED = ["photo-story", "temple-photo-story", "pearl-curtain", "temple-
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const tSeo = await getTranslations({ locale, namespace: "seo" });
+  const price = lowestPriceInr();
+  const ogDescription = tSeo("homeOgDescription", { price });
   return {
     title: { absolute: `${tSeo("homeTitle")} | InviteForYou` },
-    description: tSeo("homeDescription"),
+    description: tSeo("homeDescription", { price }),
     // AdSense's site check (lib/ads.ts)
     ...(ADSENSE_CLIENT ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
     alternates: pageAlternates(locale, ""),
     // Social shares get their own line; the home keeps its drawn card
     // (app/[locale]/opengraph-image.tsx).
-    openGraph: { title: tSeo("homeOgTitle"), description: tSeo("homeOgDescription"), type: "website", url: locale === "ta" ? "/ta" : "/" },
-    twitter: { card: "summary_large_image", title: tSeo("homeOgTitle"), description: tSeo("homeOgDescription") },
+    openGraph: { title: tSeo("homeOgTitle"), description: ogDescription, type: "website", url: locale === "ta" ? "/ta" : "/" },
+    twitter: { card: "summary_large_image", title: tSeo("homeOgTitle"), description: ogDescription },
   };
 }
 
@@ -74,6 +75,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const stats = await getSiteStats();
 
   return (
+    <PageMessages groups={SHOWCASE_EXTRA}>
     <main className={`flex-1 ${paper.paper}`}>
       <StructuredData locale={locale} />
       <AdSenseScript />
@@ -116,7 +118,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <Pricing />
       <HomeFaq />
       <FinalCta />
-      <StickyCta price={standardPriceInr()} />
+      <StickyCta price={lowestPriceInr()} />
     </main>
+    </PageMessages>
   );
 }

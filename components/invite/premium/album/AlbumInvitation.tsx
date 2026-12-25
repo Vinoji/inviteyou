@@ -173,18 +173,22 @@ export default function AlbumInvitation(props: PremiumProps) {
             }
           />
           <Trees scale={0.75} />
-          <Reveal>
+          <Reveal className={pearlCss.front}>
             <PearlNames
               kicker={t("lead")}
               a={a}
               b={category.singlePerson ? undefined : b}
-              aBelow={sections.family ? <FamilyLines members={brideFamily} side="bride" /> : undefined}
-              bBelow={sections.family && !category.singlePerson ? <FamilyLines members={groomFamily} side="groom" /> : undefined}
+              aBelow={sections.family ? <FamilyLines members={groomFirst ? groomFamily : brideFamily} side={groomFirst ? "groom" : "bride"} /> : undefined}
+              bBelow={
+                sections.family && !category.singlePerson ? (
+                  <FamilyLines members={groomFirst ? brideFamily : groomFamily} side={groomFirst ? "bride" : "groom"} />
+                ) : undefined
+              }
               date={when.long}
               font={font.headingVar}
             />
             {data.weddingDate && category.showCountdown && (
-              <div style={{ position: "relative", zIndex: 2, width: "min(72cqw, 320px)", margin: "18px auto 0" }}>
+              <div style={{ width: "min(62cqw, 320px)", margin: "18px auto 0" }}>
                 <CinemaCountdown date={data.weddingDate} s={s} />
               </div>
             )}

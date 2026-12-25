@@ -5,6 +5,8 @@ import { AnimatePresence, Reorder, motion, useDragControls } from "framer-motion
 import { ArrowUpToLine, ChevronDown, ChevronUp, Crop, GripVertical, ImagePlus, MoreHorizontal, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { MAX_PHOTOS, photoRole, photoShape } from "@/lib/photoPlan";
+import type { InvitationData } from "@/lib/types";
+import { useModal } from "@/lib/useModal";
 import { ASPECT_LABEL } from "./PhotoCropper";
 
 const iconBtn =
@@ -17,17 +19,15 @@ const iconBtn =
  * "Adjust" re-crops a photo that's already uploaded.
  */
 export function PhotoList({
-  templateId,
+  data,
   photos,
-  galleryShown,
   onReorder,
   onRemove,
   onMove,
   onAdjust,
 }: {
-  templateId: string;
+  data: InvitationData;
   photos: string[];
-  galleryShown: boolean;
   onReorder: (photos: string[]) => void;
   onRemove: (index: number) => void;
   onMove: (index: number, by: -1 | 1) => void;
@@ -45,8 +45,7 @@ export function PhotoList({
           url={url}
           index={i}
           count={photos.length}
-          templateId={templateId}
-          galleryShown={galleryShown}
+          data={data}
           onRemove={onRemove}
           onMove={onMove}
           onAdjust={onAdjust}
@@ -57,7 +56,7 @@ export function PhotoList({
     <PhotoSheet
       index={sheetIndex}
       photos={photos}
-      templateId={templateId}
+      data={data}
       onClose={() => setSheetFor(null)}
       onAdjust={onAdjust}
       onMove={onMove}
@@ -72,7 +71,7 @@ export function PhotoList({
 function PhotoSheet({
   index,
   photos,
-  templateId,
+  data,
   onClose,
   onAdjust,
   onMove,
@@ -81,7 +80,7 @@ function PhotoSheet({
 }: {
   index: number | null;
   photos: string[];
-  templateId: string;
+  data: InvitationData;
   onClose: () => void;
   onAdjust: (index: number) => void;
   onMove: (index: number, by: -1 | 1) => void;
@@ -89,6 +88,7 @@ function PhotoSheet({
   onMakeFirst: (index: number) => void;
 }) {
   const t = useTranslations("editor");
+  const dialog = useModal(onClose);
   const open = index !== null;
   const act = (fn: () => void) => () => {
     fn();
@@ -108,10 +108,12 @@ function PhotoSheet({
             exit={{ opacity: 0 }}
           />
           <motion.div
+            ref={dialog}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={t("photoOptions", { n: index + 1 })}
-            className="absolute inset-x-0 bottom-0 overflow-hidden rounded-t-3xl border-t border-[#e8b04a]/50 bg-[#fffaf2] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl dark:bg-[#1c1220]"
+            className="absolute inset-x-0 bottom-0 overflow-hidden rounded-t-3xl border-t border-[#e8b04a]/50 bg-[#fffaf2] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl outline-none dark:bg-[#1c1220]"
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
@@ -124,12 +126,12 @@ function PhotoSheet({
             <div className="flex items-center gap-3 bg-gradient-to-br from-[#3d1236] to-[#22091f] px-4 pt-3 pb-4 text-[#fff6e6]">
               <span className="absolute top-1.5 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-[#e8b04a]/50" aria-hidden />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photos[index]} alt="" className="mt-2 h-14 w-14 rounded-xl object-cover ring-2 ring-[#e8b04a]/60" />
+              <img src={photos[index]} alt="" className="ph-no-capture mt-2 h-14 w-14 rounded-xl object-cover ring-2 ring-[#e8b04a]/60" />
               <div className="mt-2 min-w-0 flex-1">
                 <p className="text-[11px] font-semibold tracking-[0.2em] text-[#e8b04a] uppercase">
                   {t("photoLabel", { n: index + 1 })}
                 </p>
-                <p className="truncate font-serif text-base font-bold">{t(`photoRoles.${photoRole(templateId, index)}.label`)}</p>
+                <p className="truncate font-serif text-base font-bold">{t(`photoRoles.${photoRole(data, index)}.label`)}</p>
               </div>
               <button
                 type="button"
@@ -193,8 +195,7 @@ function PhotoRow({
   url,
   index,
   count,
-  templateId,
-  galleryShown,
+  data,
   onRemove,
   onMove,
   onAdjust,
@@ -203,8 +204,7 @@ function PhotoRow({
   url: string;
   index: number;
   count: number;
-  templateId: string;
-  galleryShown: boolean;
+  data: InvitationData;
   onRemove: (index: number) => void;
   onMove: (index: number, by: -1 | 1) => void;
   onAdjust: (index: number) => void;
@@ -213,9 +213,9 @@ function PhotoRow({
   const t = useTranslations("editor");
   const controls = useDragControls();
   const n = index + 1;
-  const role = photoRole(templateId, index);
-  const hidden = role === "gallery" && !galleryShown;
-  const shape = photoShape(templateId, index);
+  const role = photoRole(data, index);
+  const hidden = role === "gallery" && !data.sections.gallery;
+  const shape = photoShape(data, index);
   return (
     <Reorder.Item
       value={url}
@@ -237,7 +237,7 @@ function PhotoRow({
         src={url}
         alt={t("photoLabel", { n })}
         draggable={false}
-        className={`h-12 w-12 shrink-0 rounded-lg object-cover sm:h-14 sm:w-14 ${hidden ? "opacity-40" : ""}`}
+        className={`ph-no-capture h-12 w-12 shrink-0 rounded-lg object-cover sm:h-14 sm:w-14 ${hidden ? "opacity-40" : ""}`}
       />
       <div className="min-w-0 flex-1">
         <p className="flex items-start gap-1.5 text-sm leading-tight font-semibold text-neutral-800 dark:text-neutral-100">
@@ -318,7 +318,7 @@ export function AddPhotos({
   const full = count >= max;
   return (
     <label
-      className={`flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-300 px-4 py-4 text-sm font-semibold dark:border-neutral-700 ${
+      className={`relative flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-300 px-4 py-4 text-sm font-semibold has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-amber-500/50 dark:border-neutral-700 ${
         full || progress
           ? "cursor-default text-neutral-400 dark:text-neutral-600"
           : "cursor-pointer text-neutral-700 hover:border-neutral-400 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-900"
@@ -334,7 +334,7 @@ export function AddPhotos({
         type="file"
         accept="image/*"
         multiple
-        className="hidden"
+        className="sr-only"
         disabled={full || Boolean(progress)}
         onChange={(e) => {
           onPick(Array.from(e.target.files ?? []));

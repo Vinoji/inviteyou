@@ -16,6 +16,7 @@ import {
 } from "@/lib/types";
 import { getFontPairing } from "@/lib/fontPairings";
 import { getTemplateConfig } from "@/lib/templates";
+import { galleryPhotos } from "@/lib/photoPlan";
 import type { CategoryMeta } from "@/lib/i18n/categories";
 import GuestGallery from "../GuestGallery";
 import ThingsToKnow from "../ThingsToKnow";
@@ -166,9 +167,9 @@ export default function ChapelInvitation({
   if (data.videoUrl) {
     add({ key: "video", title: tView("videoTitle"), node: <InviteVideo url={data.videoUrl} accent={data.accentColor} /> });
   }
-  // The first photo is the portrait on the story page.
-  if (sections.gallery && data.photos.length > 1) {
-    add({ key: "album", title: t("album.heading"), node: <AlbumPage photos={data.photos.slice(1)} /> });
+  const album = galleryPhotos(data);
+  if (sections.gallery && album.length > 0) {
+    add({ key: "album", title: t("album.heading"), node: <AlbumPage photos={album} /> });
   }
   if (sections.travel && hasTravel) {
     add({ key: "travel", title: t("pages.travel"), node: <TravelGuide travel={travel} /> });

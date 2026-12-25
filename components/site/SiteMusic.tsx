@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Volume1, Volume2, VolumeX } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { pauseInBackground } from "@/lib/media/pauseInBackground";
 import { MUSIC_LIBRARY } from "@/lib/mediaLibrary";
 
 /** The site's theme music: Krishna flute, looping. */
@@ -86,20 +87,11 @@ export default function SiteMusic({ className = "" }: { className?: string }) {
     tryPlay();
     GESTURES.forEach((g) => window.addEventListener(g, onGesture, true));
 
-    let wasPlaying = false;
-    const onVisibility = () => {
-      if (document.hidden) {
-        wasPlaying = !audio.paused;
-        audio.pause();
-      } else if (wasPlaying) {
-        audio.play().catch(() => {});
-      }
-    };
-    document.addEventListener("visibilitychange", onVisibility);
+    const stopWatching = pauseInBackground(() => audio);
 
     return () => {
       disarm();
-      document.removeEventListener("visibilitychange", onVisibility);
+      stopWatching();
       audio.removeEventListener("play", onPlay);
       audio.removeEventListener("pause", onPause);
       audio.pause();

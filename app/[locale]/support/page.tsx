@@ -4,6 +4,7 @@ import { ChevronDown, CreditCard, Languages, Pencil, Users } from "lucide-react"
 import { Link } from "@/i18n/navigation";
 import SocialIcons from "@/components/site/SocialIcons";
 import FestiveBanner from "@/components/site/FestiveBanner";
+import PageMessages from "@/components/site/PageMessages";
 import paper from "@/components/landing/landing.module.css";
 import { KolamDivider } from "@/components/site/festive";
 import { pageAlternates } from "@/lib/seo";
@@ -85,7 +86,9 @@ export default async function SupportPage({ params }: { params: Promise<{ locale
           <h2 className="font-serif text-3xl font-bold text-neutral-900 dark:text-neutral-50">{t("contactTitle")}</h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-neutral-600 dark:text-neutral-400">{t("contactBody")}</p>
           <div className="mt-8">
-            <SupportForm />
+            <PageMessages groups={["site.support.form"]}>
+              <SupportForm />
+            </PageMessages>
           </div>
           <p className="mt-4 text-xs text-neutral-500 dark:text-neutral-400">{t("responseTime")}</p>
           <div className="mt-6 flex justify-center">

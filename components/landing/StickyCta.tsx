@@ -42,7 +42,7 @@ export default function StickyCta({ price }: { price: number }) {
       }`}
       aria-hidden={!show}
     >
-      <div className="flex items-center gap-3 rounded-full border border-[#e8b04a]/50 bg-gradient-to-r from-[#3d1236] to-[#22091f] py-1.5 pr-1.5 pl-4 shadow-[0_14px_30px_-12px_rgba(34,9,31,0.9)]">
+      <div className="flex items-center gap-2 rounded-full border border-[#e8b04a]/50 bg-gradient-to-r from-[#3d1236] to-[#22091f] py-1.5 pr-1.5 pl-4 shadow-[0_14px_30px_-12px_rgba(34,9,31,0.9)]">
         <p className="min-w-0 flex-1 text-[11px] leading-tight font-semibold text-[#ffe9b8]">
           {t("line", { price })
             .split(" · ")
@@ -56,7 +56,7 @@ export default function StickyCta({ price }: { price: number }) {
           type="button"
           tabIndex={show ? 0 : -1}
           onClick={() => document.getElementById("templates")?.scrollIntoView({ behavior: "smooth" })}
-          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-br from-[#ffe08a] via-[#f2c45a] to-[#c98f3a] px-4 text-sm font-bold text-[#2a0c27]"
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-br from-[#ffe08a] via-[#f2c45a] to-[#c98f3a] px-3 text-sm font-bold text-[#2a0c27]"
         >
           <ArrowUp size={15} aria-hidden />
           {t("cta")}

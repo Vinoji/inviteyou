@@ -4,6 +4,7 @@
 // NextIntlClientProvider set to the invitation's content language, and only
 // client components read that nested provider (server components would use
 // the page's UI language instead).
+import type { CSSProperties } from "react";
 import { eventDates } from "@/lib/eventDates";
 import { useTranslations } from "next-intl";
 import { getFamily } from "@/lib/family";
@@ -35,6 +36,7 @@ import ScrollScene from "./ScrollScene";
 import NameFit from "./NameFit";
 import { NameOrderProvider } from "./NameOrderContext";
 import { inOrder, isGroomFirst } from "@/lib/couple";
+import { inkOn, isRecolor } from "@/lib/color";
 import RoyalInvitation from "./royal/RoyalInvitation";
 import PremiumInvitation, { hasPremiumLayout } from "./premium/registry";
 import GardenInvitation from "./garden/GardenInvitation";
@@ -56,9 +58,12 @@ import InviteVideo from "@/components/invite/InviteVideo";
 /** The invitation, with its names fitted to their lines (NameFit). */
 export default function InvitationView(props: Parameters<typeof InvitationBody>[0]) {
   const { data } = props;
+  // Text on a box in the couple's own colour, when that isn't the design's.
+  const picked = isRecolor(getTemplateConfig(data.templateId).defaultAccent, data.accentColor);
+  const onPicked = picked ? ({ "--on-picked": inkOn(data.accentColor) } as CSSProperties) : undefined;
   return (
     <NameOrderProvider value={data.nameOrder}>
-      <NameFit names={[data.brideName, data.groomName]} size={data.nameSize ?? 1}>
+      <NameFit names={[data.brideName, data.groomName]} size={data.nameSize ?? 1} style={onPicked}>
         <InvitationBody {...props} />
       </NameFit>
     </NameOrderProvider>
@@ -174,7 +179,9 @@ function InvitationBody({
   return (
     <MotionThemeProvider templateId={data.templateId}>
       <div
-        className={`relative min-h-full w-full ${theme.page}`}
+        data-invite-root
+        // The page is light whatever the guest's phone is set to, so its text is dark.
+        className={`relative min-h-full w-full text-neutral-900 ${theme.page}`}
         style={{
           ["--accent" as string]: data.accentColor,
           // The chosen font pairing, for everything that doesn't set its own:

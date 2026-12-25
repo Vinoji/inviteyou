@@ -1,24 +1,16 @@
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { guestInviteMessage } from "@/lib/guestMessage";
-import { getAdminDb } from "@/lib/firebase-admin";
-import type { ContentLocale, InvitationData } from "@/lib/types";
+import { getPublishedInvitation } from "@/lib/invitations";
+import { SITE } from "@/lib/site";
+import type { ContentLocale } from "@/lib/types";
 import ShareCardButton from "@/components/invite/ShareCardButton";
 import PrintButton from "./PrintButton";
 import s from "./card.module.css";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
-
-async function getInvitation(slug: string) {
-  const snap = await getAdminDb().collection("invitations").doc(slug).get();
-  if (!snap.exists) return null;
-  const data = snap.data()!;
-  if (data.status !== "published") return null;
-  return data as InvitationData;
-}
 
 /**
  * The printable invitation card. The card itself is the image from
@@ -34,17 +26,13 @@ export default async function InvitationCardPage({
 }) {
   const { locale: routeLocale, slug } = await params;
   setRequestLocale(routeLocale);
-  const data = await getInvitation(slug);
+  const data = await getPublishedInvitation(slug);
   if (!data) notFound();
   const locale: ContentLocale = data.contentLocale ?? (routeLocale === "ta" ? "ta" : "en");
 
   const t = await getTranslations({ locale, namespace: "invite.card" });
 
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const inviteUrl = `${proto}://${host}/invite/${slug}`;
-  const { title, message } = await guestInviteMessage(data, inviteUrl, locale);
+  const { title, message } = await guestInviteMessage(data, `${SITE.url}/invite/${slug}`, locale);
 
   const image = `/invite/${slug}/card/image`;
   const fileName = `${slug}-invitation-card.png`;

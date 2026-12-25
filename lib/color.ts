@@ -7,13 +7,18 @@
 
 type Hsl = { h: number; s: number; l: number };
 
-function hexToHsl(hex: string): Hsl | null {
+/** Red, green and blue, 0–1. Null for anything that isn't a hex. */
+function hexToRgb(hex: string): [number, number, number] | null {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return null;
   const v = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
-  const r = parseInt(v.slice(0, 2), 16) / 255;
-  const g = parseInt(v.slice(2, 4), 16) / 255;
-  const b = parseInt(v.slice(4, 6), 16) / 255;
+  return [parseInt(v.slice(0, 2), 16) / 255, parseInt(v.slice(2, 4), 16) / 255, parseInt(v.slice(4, 6), 16) / 255];
+}
+
+function hexToHsl(hex: string): Hsl | null {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return null;
+  const [r, g, b] = rgb;
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   const l = (max + min) / 2;
@@ -43,6 +48,27 @@ const NEUTRAL = 0.12;
 export function isRecolor(designColor: string, picked: string | undefined): picked is string {
   return Boolean(picked) && picked!.toLowerCase() !== designColor.toLowerCase() && hexToHsl(picked!) !== null;
 }
+
+/** How bright a colour looks to the eye, 0–1. */
+function brightness(color: string): number | null {
+  const c = hexToRgb(color);
+  return c && 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+}
+
+/** Whether text on this colour has to be light. Anything not a hex is not dark. */
+export function isDark(color: string): boolean {
+  return (brightness(color) ?? 1) < 0.5;
+}
+
+const INK = "#1f1a17";
+/** Too pale to tell from white (many golds, and white itself). */
+const isPale = (color: string) => (brightness(color) ?? 0) > 0.6;
+
+/** The colour of text and icons on a button filled with `accent`. */
+export const inkOn = (accent: string) => (isPale(accent) ? INK : "#fff");
+
+/** The accent as text on a white button, or dark ink when it can't be read there. */
+export const inkOnWhite = (accent: string) => (isPale(accent) ? INK : accent);
 
 /**
  * One design colour moved from the design's accent `from` to the picked

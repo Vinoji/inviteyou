@@ -209,13 +209,6 @@ export function getCardTheme(templateId: string): CardTheme {
   return THEMES[templateId] ?? THEMES["traditional-gold"];
 }
 
-/** Whether the card surface is dark (light text, QR on a white tile). */
-export function isDarkPaper(theme: CardTheme): boolean {
-  const hex = theme.paper.replace("#", "");
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b < 128;
-}
-
 const svg = (w: number, h: number, body: string) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`)}`;
 

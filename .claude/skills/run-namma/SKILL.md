@@ -65,10 +65,9 @@ lsof -ti tcp:3000 -sTCP:LISTEN | xargs kill
 
 ## Test
 
-No unit tests. The checks are:
-
 ```bash
-npx tsc --noEmit        # type-check
+npx tsc --noEmit        # type-check (CI runs this)
+npm test                # unit tests: money, dates, saved fields, tokens (CI runs this)
 npm run lint            # eslint (CI runs this)
 npm run lint:css        # stylelint (CI runs this)
 npm run smoke           # Playwright smoke over every design, en + ta, phone width

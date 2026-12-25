@@ -197,7 +197,7 @@ export default function DepthPhoto({
 
     const io = new IntersectionObserver(
       ([e]) => {
-        visible = e.isIntersecting && !document.hidden;
+        visible = e.isIntersecting; // in the background the browser pauses the frames itself
         kick();
       },
       { rootMargin: "100px 0px" }
@@ -208,10 +208,6 @@ export default function DepthPhoto({
     });
     const onPointer = (e: PointerEvent) => {
       pointer = (e.clientX / window.innerWidth - 0.5) * 2;
-    };
-    const onVisibility = () => {
-      visible = !document.hidden && visible;
-      kick();
     };
 
     Promise.all([load(src), load(depthSrc)])
@@ -224,7 +220,6 @@ export default function DepthPhoto({
         io.observe(box);
         ro.observe(box);
         window.addEventListener("pointermove", onPointer, { passive: true });
-        document.addEventListener("visibilitychange", onVisibility);
         canvas.style.opacity = "1";
         setLive(true);
       })
@@ -238,7 +233,6 @@ export default function DepthPhoto({
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("pointermove", onPointer);
-      document.removeEventListener("visibilitychange", onVisibility);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       canvas.remove();
       setLive(false);

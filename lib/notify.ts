@@ -66,7 +66,7 @@ export async function sendToOwner(
   text: string,
   template: { sid: string | undefined; vars: [title: string, link: string] }
 ): Promise<SendResult> {
-  if (!/^\+\d{11,15}$/.test(to)) return { sent: null };
+  if (!/^\+[1-9]\d{7,14}$/.test(to)) return { sent: null };
 
   const waFrom = process.env.TWILIO_WHATSAPP_FROM;
   if (waFrom) {

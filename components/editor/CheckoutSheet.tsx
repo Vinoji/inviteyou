@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Lock, MessageCircle, Sparkles, X } from "lucide-react";
 import { couponOffInr } from "@/lib/coupons";
 import { DEV_PRICE_INR, templateListPriceInr, templatePriceInr } from "@/lib/pricing";
 import { waPhone } from "@/lib/share";
 import { SITE } from "@/lib/site";
+import { useModal } from "@/lib/useModal";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { track } from "@/lib/analytics";
 import CouponField from "./CouponField";
@@ -50,17 +51,12 @@ export default function CheckoutSheet({
   const wa = whatsappUrl(tHelp("waDesign", { brand: SITE.name, design: designName }));
   const [touched, setTouched] = useState(false);
   const phoneRef = useRef<HTMLInputElement>(null);
+  const dialog = useModal(onClose);
   const price = devPrice ? DEV_PRICE_INR : templatePriceInr(templateId);
   const was = devPrice ? null : templateListPriceInr(templateId);
   const off = devPrice ? 0 : couponOffInr(coupon, templateId);
   const phoneOk = Boolean(waPhone(phone));
   const showError = (touched || Boolean(phone)) && !phoneOk;
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
 
   function pay() {
     if (!phoneOk) {
@@ -72,7 +68,7 @@ export default function CheckoutSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={tc("title")}>
+    <div ref={dialog} tabIndex={-1} className="fixed inset-0 z-[110] flex items-end justify-center outline-none sm:items-center" role="dialog" aria-modal="true" aria-label={tc("title")}>
       <button type="button" aria-label={tc("close")} className="absolute inset-0 bg-[#22091f]/60 backdrop-blur-[2px]" onClick={onClose} />
       <div className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-[#e8b04a]/50 bg-[#fffaf2] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:border dark:bg-[#1c1220]">
         <div className="bg-gradient-to-br from-[#3d1236] to-[#22091f] px-5 pt-5 pb-4 text-[#fff6e6]">
@@ -90,7 +86,7 @@ export default function CheckoutSheet({
             <div className="flex justify-between text-neutral-600 dark:text-neutral-300">
               <dt>{tc("price")}</dt>
               <dd>
-                {was && <s className="mr-1.5 text-neutral-400">₹{was}</s>}₹{price}
+                {was && <s className="mr-1.5 text-neutral-500 dark:text-neutral-400">₹{was}</s>}₹{price}
               </dd>
             </div>
             {off > 0 && (

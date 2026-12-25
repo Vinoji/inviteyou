@@ -16,6 +16,9 @@ export const INTRO_DONE_EVENT = "invite:intro-done";
  * whether the guest accepted. Templates can celebrate it (RsvpBurst). */
 export const RSVP_SENT_EVENT = "invite:rsvp-sent";
 
+/** Fired when a guest plays the couple's video; AudioToggle stops the song. */
+export const VIDEO_PLAYED_EVENT = "invite:video-played";
+
 /** Fired by the editor's music list to play/pause the preview's track. */
 export const MUSIC_TOGGLE_EVENT = "invite:music-toggle";
 

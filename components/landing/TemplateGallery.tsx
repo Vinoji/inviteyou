@@ -123,7 +123,7 @@ export default function TemplateGallery({
   // badge says so), grouped by price.
   const groups = TIERS.map((tier) => ({
     tier,
-    items: (tier === "premium" ? rankedPremium : ranked)(inOccasion.filter((tpl) => templateTier(tpl.id) === tier)).map((tpl) => ({ tpl, asFree: false })),
+    items: (tier === "premium" ? rankedPremium : ranked)(inOccasion.filter((tpl) => templateTier(tpl.id) === tier)),
   })).filter((g) => g.items.length > 0);
   const top = preview ? ranked(inOccasion).slice(0, preview.limit) : [];
 
@@ -187,7 +187,7 @@ export default function TemplateGallery({
         {groups.map(({ tier, items }) => {
           const expanded = open[tier];
           const price = tierPriceInr(tier);
-          const usual = tier === "free" ? null : templateListPriceInr(items[0].tpl.id);
+          const usual = tier === "free" ? null : templateListPriceInr(items[0].id);
           return (
             <section key={tier} id={`tier-${tier}`} className="scroll-mt-28">
               {/* The group's price and, in one line, what it gets you. */}
@@ -221,12 +221,12 @@ export default function TemplateGallery({
               </header>
 
               <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-                {items.map(({ tpl, asFree }, i) => (
+                {items.map((tpl, i) => (
                   <li
                     key={tpl.id}
                     className={expanded ? "" : i >= FIRST.desktop ? "hidden" : i >= FIRST.phone ? "hidden md:block" : ""}
                   >
-                    <DesignCard tpl={tpl} rating={ratings[tpl.id]} asFree={asFree} />
+                    <DesignCard tpl={tpl} rating={ratings[tpl.id]} />
                   </li>
                 ))}
               </ul>
@@ -254,18 +254,9 @@ export default function TemplateGallery({
 
 /** A short card: the live opening (4:5), its price, and one row with the
  * name and an arrow into the editor. */
-export function DesignCard({
-  tpl,
-  rating,
-  asFree = false,
-}: {
-  tpl: GalleryTemplate;
-  rating?: { average: number; count: number };
-  /** A live design shown in the Free group: its card image is free, the live invitation is the step up. */
-  asFree?: boolean;
-}) {
+export function DesignCard({ tpl, rating }: { tpl: GalleryTemplate; rating?: { average: number; count: number } }) {
   const t = useTranslations("landing");
-  const tier = asFree ? "free" : templateTier(tpl.id);
+  const tier = templateTier(tpl.id);
   const price = templatePriceInr(tpl.id);
   const usual = templateListPriceInr(tpl.id);
   return (
@@ -288,7 +279,7 @@ export function DesignCard({
           {tier === "free" ? (
             <>
               <Gift size={11} aria-hidden />
-              {asFree ? t("freeCard") : t("free")}
+              {t("free")}
             </>
           ) : (
             <>
@@ -305,7 +296,7 @@ export function DesignCard({
         )}
       </div>
       <DesignLink
-        href={asFree ? `/create/${tpl.id}?card=free` : `/create/${tpl.id}`}
+        href={`/create/${tpl.id}`}
         aria-label={`${t("useTemplate")} — ${tpl.name}`}
         className="flex flex-1 items-center justify-between gap-2 px-3 py-2.5"
       >
@@ -316,7 +307,7 @@ export function DesignCard({
               {t("badgeNew")}
             </span>
           )}
-          <h4 className="line-clamp-2 font-serif text-[14px] leading-tight font-bold text-[#2a0c27] sm:text-base dark:text-[#fff6e6]">
+          <h4 className="line-clamp-3 font-serif text-[14px] leading-tight font-bold text-[#2a0c27] sm:text-base dark:text-[#fff6e6]">
             {tpl.name}
           </h4>
           {rating && (

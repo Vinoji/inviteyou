@@ -1,15 +1,13 @@
-import { DEV_PRICE_INR, OFFER_GRACE_MS, devPriceEnabled, isFreeTemplate, offerActive, templatePriceInr, templateTier } from "./pricing";
+import { DEV_PRICE_INR, OFFER_GRACE_MS, devPriceEnabled, isFreeTemplate, templatePriceInr, templateTier } from "./pricing";
 
 /**
- * Discount codes. Three kinds:
+ * Discount codes. Two kinds:
  *   partner   — for photographers, mandapams, makeup artists, printers…
  *               Share inviteforyou.in/?ref=CODE; their clients get the
  *               discount and each sale records the code (payments/{orderId}
  *               .coupon) so the partner's commission can be counted.
  *   returning — shown to couples who already published (e.g. engagement →
  *               wedding) on their private guest-list page.
- *   offer     — applied by itself while a launch or festival offer runs
- *               (`auto`), no typing needed.
  * A code can be for 3D designs only (`premium`) and limited to its first
  * `limit` customers — counted in Firestore couponUses/{code} when an
  * invitation is published with it (lib/couponUses.ts).
@@ -19,7 +17,7 @@ import { DEV_PRICE_INR, OFFER_GRACE_MS, devPriceEnabled, isFreeTemplate, offerAc
 export interface Coupon {
   code: string;
   offInr: number;
-  kind: "partner" | "returning" | "offer";
+  kind: "partner" | "returning";
   /** Who it's for — the partner's name, or why. Shown to the buyer. */
   label: string;
   /** Last valid day (YYYY-MM-DD, India time). Leave out for no end. */
@@ -28,15 +26,11 @@ export interface Coupon {
   premium?: true;
   /** Only for this many customers (publishes), first come first served. */
   limit?: number;
-  /** Applied by itself while an offer runs. */
-  auto?: true;
 }
 
 export const COUPONS: Coupon[] = [
   { code: "WEDDING50", offInr: 50, kind: "returning", label: "Welcome back" },
-  // 3D designs stay ₹99 during the offer (live invitations ₹49); only the
-  // partner codes below bring a 3D design down to ₹49. (INVITEFORYOU, which
-  // applied itself on 3D for ₹49, is retired.)
+  // Only these two bring a 3D design below its ₹99.
   { code: "OVY100", offInr: 100, kind: "partner", label: "First 10 customers · 3D", premium: true, limit: 10 },
   { code: "SANJU100", offInr: 100, kind: "partner", label: "First 10 customers · 3D", premium: true, limit: 10 },
   // Partners — one line each, e.g.:
@@ -59,22 +53,15 @@ export function findCoupon(code: unknown, now = Date.now()): Coupon | null {
 
 /** Whether this code can be used on this design at all (its uses left
  * aside — that's checked on the server). */
-export function couponFits(c: Coupon, templateId: string, now = Date.now()): boolean {
+export function couponFits(c: Coupon, templateId: string): boolean {
   if (isFreeTemplate(templateId)) return false;
-  if (c.premium && templateTier(templateId) !== "premium") return false;
-  if (c.auto && !offerActive(now)) return false;
-  return true;
-}
-
-/** The code applied by itself on this design right now, if any. */
-export function autoCoupon(templateId: string, now = Date.now()): string {
-  return COUPONS.find((c) => c.auto && couponFits(c, templateId, now) && couponOffInr(c.code, templateId, now) > 0)?.code ?? "";
+  return !c.premium || templateTier(templateId) === "premium";
 }
 
 /** ₹ off this template with this code (0 when it doesn't apply). */
 export function couponOffInr(code: unknown, templateId: string, now = Date.now()): number {
   const c = findCoupon(code, now);
-  if (!c || !couponFits(c, templateId, now)) return 0;
+  if (!c || !couponFits(c, templateId)) return 0;
   const price = templatePriceInr(templateId, now);
   return Math.max(0, Math.min(c.offInr, price - FLOOR_INR));
 }

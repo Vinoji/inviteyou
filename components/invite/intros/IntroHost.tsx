@@ -38,7 +38,8 @@ import s from "./intro.module.css";
  */
 const AUTO_OPEN_AFTER_MS = 1100;
 const AUTO_OPEN_EVERY_MS = 1000;
-const AUTO_OPEN_TRIES = 12;
+// Counted from the page's start: a slow phone gets the 3D designs' ten-second scene late.
+const AUTO_OPEN_TRIES = 30;
 export default function IntroHost({
   introId,
   templateId,
@@ -112,7 +113,8 @@ export default function IntroHost({
     let tries = 0;
     let timer: ReturnType<typeof setTimeout>;
     const press = () => {
-      slotRef.current?.querySelector<HTMLButtonElement>("button:not([disabled])")?.click();
+      // Not one marked data-wait: the 3D designs play a scene first, with a "Skip" on it.
+      slotRef.current?.querySelector<HTMLButtonElement>("button:not([disabled], [data-wait])")?.click();
       if (++tries < AUTO_OPEN_TRIES) timer = setTimeout(press, AUTO_OPEN_EVERY_MS);
     };
     timer = setTimeout(press, AUTO_OPEN_AFTER_MS);

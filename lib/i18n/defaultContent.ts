@@ -1,11 +1,14 @@
 import { getTemplateConfig } from "@/lib/templates";
 import { DEFAULT_CONTENT_DATES } from "@/lib/defaultContent";
 import { todayIso } from "@/lib/dates";
+import { getFamily } from "@/lib/family";
+import { followNames } from "@/lib/seedNames";
 import {
   DEFAULT_SECTIONS,
   EMPTY_TRAVEL,
   EMPTY_MONOGRAM,
   type FamilyMember,
+  type FamilySide,
   type InvitationData,
   type FaqItem,
   type VenueInfo,
@@ -36,10 +39,6 @@ function venue(name: string, address: string): VenueInfo {
   return { name, address, mapsLink: mapsSearchUrl(name, address) };
 }
 
-/** `t` must be scoped to the `defaultContent` namespace, e.g.
- * `useTranslations("defaultContent")` / `getTranslations("defaultContent")`.
- * Real, tasteful starter copy per template, translated in full — not lorem
- * ipsum, not empty fields with a placeholder hint. */
 /** The example date moved forward by whole years until it's today or later,
  * so a fresh editor never opens on a past date (which it wouldn't accept —
  * see lib/dates.ts). 29 February becomes 28 February in common years. */
@@ -53,6 +52,10 @@ function rollForward(iso: string): string {
   return `${year}-${md}`;
 }
 
+/** `t` must be scoped to the `defaultContent` namespace, e.g.
+ * `useTranslations("defaultContent")` / `getTranslations("defaultContent")`.
+ * Real, tasteful starter copy per template, translated in full — not lorem
+ * ipsum, not empty fields with a placeholder hint. */
 export function getDefaultInvitationData(templateId: string, t: TFunc): InvitationData {
   const template = getTemplateConfig(templateId);
   // Sample content can be shared between templates (TemplateConfig.seed).
@@ -94,4 +97,21 @@ export function getDefaultInvitationData(templateId: string, t: TFunc): Invitati
     places,
     monogram: { ...EMPTY_MONOGRAM },
   };
+}
+
+/** Designs that didn't show the families (Living Temple) or the story (Temple
+ * Journey) until January 2027. Whoever published before may never have noticed
+ * our sample text there, so it must not turn up on their live page. */
+export const SHOWN_LATE = ["living-temple", "temple-journey"];
+
+/** `seeds`: the design's sample content in every language. */
+export function withoutUnseenSamples<T extends InvitationData>(data: T, seeds: InvitationData[]): T {
+  if (data.templateId === "temple-journey") {
+    const { brideName, groomName } = data;
+    const isSample = seeds.some((s) => followNames(s, s, { ...s, brideName, groomName }).story === data.story);
+    return isSample ? { ...data, story: "" } : data;
+  }
+  const samples = seeds.flatMap((s) => [s.brideParents, s.groomParents]);
+  const own = (side: FamilySide) => getFamily(data, side).filter((m) => !samples.includes(m.name));
+  return { ...data, brideFamily: own("bride"), groomFamily: own("groom") };
 }

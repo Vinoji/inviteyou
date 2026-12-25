@@ -10,6 +10,7 @@ import {
   useMotionForced,
   useSavedReducedMotion,
 } from "@/lib/motionPref";
+import { inkOnWhite } from "@/lib/color";
 
 /** Puts the saved motion choice on <html> for CSS; mounted once in the layout. */
 export function MotionPrefSync() {
@@ -43,8 +44,8 @@ export default function MotionToggle({
     <button
       type="button"
       onClick={() => setReducedMotionPref(!reduced)}
-      style={{ color: accentColor }}
-      className={`fixed right-6 ${aboveMusic ? "bottom-20" : "bottom-5"} z-[70] flex h-10 items-center gap-1.5 rounded-full bg-white/90 px-3.5 text-xs font-semibold shadow-lg backdrop-blur transition-transform active:scale-95 dark:bg-neutral-900/90`}
+      style={{ color: inkOnWhite(accentColor) }}
+      className={`fixed right-6 ${aboveMusic ? "bottom-20" : "bottom-5"} z-[70] flex h-10 items-center gap-1.5 rounded-full bg-white/90 px-3.5 text-xs font-semibold shadow-lg backdrop-blur transition-transform active:scale-95`}
     >
       {reduced ? <Sparkles size={15} aria-hidden /> : <Waves size={15} aria-hidden />}
       {reduced ? t("playMotion") : t("reduceMotion")}

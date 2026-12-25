@@ -37,9 +37,9 @@ export async function POST(
   if (!guestName) {
     return NextResponse.json({ error: "Name is required." }, { status: 400 });
   }
-  if (guestCount < 1 || guestCount > 20) {
+  if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 20) {
     return NextResponse.json(
-      { error: "Guest count must be between 1 and 20." },
+      { error: "Guest count must be a whole number between 1 and 20." },
       { status: 400 }
     );
   }
@@ -55,33 +55,17 @@ export async function POST(
     return NextResponse.json({ error: "This invitation has ended." }, { status: 410 });
   }
 
-  // Extra duplicate guard: the same name submitting again within the last
-  // couple of minutes is almost certainly a double-submit, not a new guest.
-  // Single-field equality query — no composite index required.
-  const recentCutoff = Date.now() - 2 * 60 * 1000;
-  const recentSameName = await invRef
-    .collection("rsvps")
-    .where("guestName", "==", guestName)
-    .limit(5)
-    .get();
-  const isDuplicate = recentSameName.docs.some(
-    (d) => (d.data().createdAt ?? 0) > recentCutoff
-  );
-  if (isDuplicate) {
-    return NextResponse.json({ ok: true, deduped: true });
-  }
-
+  // Firestore rejects `undefined`; null = not specified.
+  const answer = { guestName, guestCount, attending, side: side ?? null, message };
   const createdAt = Date.now();
-  const rsvpRef = await invRef.collection("rsvps").add({
-    guestName,
-    guestCount,
-    attending,
-    side: side ?? null, // Firestore rejects `undefined`; null = not specified
-    message,
-    createdAt,
-  });
+  const rsvps = invRef.collection("rsvps");
+  // The same answer again within two minutes is a double tap, not another
+  // guest; anything different is kept. (One field, so no composite index.)
+  const recent = await rsvps.where("createdAt", ">", createdAt - 2 * 60 * 1000).get();
+  const same = recent.docs.find((d) => Object.entries(answer).every(([k, v]) => d.get(k) === v));
+  const { id } = same ?? (await rsvps.add({ ...answer, createdAt }));
   if (phone) {
-    await invRef.collection("rsvpContacts").doc(rsvpRef.id).set({ phone, createdAt });
+    await invRef.collection("rsvpContacts").doc(id).set({ phone, createdAt });
   }
 
   return NextResponse.json({ ok: true });

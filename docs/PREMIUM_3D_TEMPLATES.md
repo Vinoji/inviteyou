@@ -23,7 +23,7 @@ All four work in **English and Tamil**, use the **existing editor and data** (no
 - Darkness and drifting gold specks, then the building appears.
 - Brass lamps light one after the other, and windows and stained glass glow.
 - The doors swing open, light pours out, and the view moves through the doorway.
-- "You are invited" (or the template's own line), the couple's names and the date appear, then an **Enter** button.
+- "You are invited" (or the template's own line), the couple's names and the date appear, then an **Enter** button, which presses itself about two seconds later.
 - **Skip intro** is available the whole time, and there's a sound on entering (only after the guest taps).
 - The opening also plays live on the landing-page card.
 
@@ -120,4 +120,3 @@ All four work in **English and Tamil**, use the **existing editor and data** (no
 
 ## Before launch
 - Test a published invitation on a real mid-range Android phone.
-- Remove the temporary **₹1** test price on Chapel Bells (`lib/templates.ts`).

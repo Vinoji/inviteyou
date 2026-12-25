@@ -5,6 +5,7 @@ import { Check, CheckCircle2, Minus, Sparkles, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { EDITORS_PICKS } from "@/lib/templates";
 import { isFreeTemplate, templatePriceInr } from "@/lib/pricing";
+import { useModal } from "@/lib/useModal";
 
 /** What a free card has and what the live invitation adds — the comparison
  * shown after downloading a live design's free card. */
@@ -38,11 +39,12 @@ export default function UpgradeSheet({
   current?: { name: string; price: number; was: number | null; onGoLive: () => void };
 }) {
   const t = useTranslations("editor.upgrade");
+  const dialog = useModal(onClose);
   if (current) {
     return (
-      <div className="fixed inset-0 z-[110] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t("ready")}>
+      <div ref={dialog} tabIndex={-1} className="fixed inset-0 z-[110] flex items-end justify-center outline-none sm:items-center" role="dialog" aria-modal="true" aria-label={t("ready")}>
         <button type="button" aria-label={t("close")} className="absolute inset-0 bg-[#22091f]/60 backdrop-blur-[2px]" onClick={onClose} />
-        <div className="relative w-full max-w-md overflow-hidden rounded-t-3xl border-t border-[#e8b04a]/50 bg-[#fffaf2] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:border dark:bg-[#1c1220]">
+        <div className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-[#e8b04a]/50 bg-[#fffaf2] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:border dark:bg-[#1c1220]">
           <div className="bg-gradient-to-br from-[#3d1236] to-[#22091f] px-5 pt-5 pb-4 text-[#fff6e6]">
             <button type="button" onClick={onClose} aria-label={t("close")} className="absolute top-3 right-3 rounded-full p-2 text-[#ffe9b8] hover:bg-white/10">
               <X size={18} />
@@ -108,9 +110,9 @@ export default function UpgradeSheet({
   const from = Math.min(...paid.map((d) => templatePriceInr(d.id)));
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t("ready")}>
+    <div ref={dialog} tabIndex={-1} className="fixed inset-0 z-[110] flex items-end justify-center outline-none sm:items-center" role="dialog" aria-modal="true" aria-label={t("ready")}>
       <button type="button" aria-label={t("close")} className="absolute inset-0 bg-[#22091f]/60 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="relative w-full max-w-md overflow-hidden rounded-t-3xl border-t border-[#e8b04a]/50 bg-[#fffaf2] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:border dark:bg-[#1c1220]">
+      <div className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-[#e8b04a]/50 bg-[#fffaf2] pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:border dark:bg-[#1c1220]">
         <div className="bg-gradient-to-br from-[#3d1236] to-[#22091f] px-5 pt-5 pb-4 text-[#fff6e6]">
           <button type="button" onClick={onClose} aria-label={t("close")} className="absolute top-3 right-3 rounded-full p-2 text-[#ffe9b8] hover:bg-white/10">
             <X size={18} />

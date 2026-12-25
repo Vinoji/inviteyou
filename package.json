@@ -12,7 +12,8 @@
     "lint": "eslint",
     "lint:css": "stylelint \"**/*.css\"",
     "thumbs": "node scripts/snap-thumbs.mjs",
-    "smoke": "node scripts/smoke-templates.mjs"
+    "smoke": "node scripts/smoke-templates.mjs",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/resolve.mjs --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
@@ -23,7 +24,7 @@
     "framer-motion": "^13.4.1",
     "jose": "^6.2.13",
     "lucide-react": "^1.47.0",
-    "next": "16.3.5",
+    "next": "16.5.3",
     "next-intl": "^4.14.7",
     "posthog-js": "^1.450.0",
     "qrcode": "^1.5.4",
@@ -36,20 +37,18 @@
     "three": "^0.186.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.3.5",
+    "eslint-config-next": "^16.5.3",
     "playwright": "^1.63.0",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
     "tailwindcss": "^4",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.72.1"
+    "typescript": "^5.9.3"
   },
   "browserslist": [
     "chrome >= 100",
@@ -60,6 +59,7 @@
     "samsung >= 18"
   ],
   "overrides": {
+    "@grpc/grpc-js": "^1.14.6",
     "uuid": "^11.1.1"
   }
 }

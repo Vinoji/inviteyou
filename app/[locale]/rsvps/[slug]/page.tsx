@@ -1,24 +1,21 @@
 import { notFound } from "next/navigation";
-import { eventDates } from "@/lib/eventDates";
 import { orderedNames } from "@/lib/couple";
 import type { Metadata } from "next";
 import { Users, Check, X as XIcon, MessageSquare } from "lucide-react";
-import { getMessages, getTranslations, getFormatter, setRequestLocale } from "next-intl/server";
-import { NextIntlClientProvider } from "next-intl";
-import { CLIENT_BASE, HOST_EXTRA, pickMessages } from "@/lib/i18n/clientMessages";
+import { getTranslations, getFormatter, setRequestLocale } from "next-intl/server";
+import PageMessages from "@/components/site/PageMessages";
+import { HOST_EXTRA } from "@/lib/i18n/clientMessages";
 import { Link } from "@/i18n/navigation";
-import { getAdminDb } from "@/lib/firebase-admin";
+import { hostMessages } from "@/lib/guestMessage";
+import { requireEditToken } from "@/lib/ownerAuth";
 import { getTemplateConfig } from "@/lib/templates";
-import { getCategoryMeta, formatOccasionTitle, withEventLabels } from "@/lib/i18n/categories";
+import { getCategoryMeta, formatOccasionTitle } from "@/lib/i18n/categories";
 import type { InvitationData, RsvpContact, RsvpEntry } from "@/lib/types";
-import { parseIsoDate } from "@/lib/calendar";
 import HostTools, { RemindButton } from "@/components/host/HostTools";
 import ReviewCard from "@/components/host/ReviewCard";
 import { eventHasPassed, getReview } from "@/lib/reviews";
 import { COUPONS } from "@/lib/coupons";
 import { Gift } from "lucide-react";
-import { NAME_TOKEN, URL_TOKEN } from "@/lib/share";
-import { buildWhatsAppMessage } from "@/lib/inviteMessage";
 import festive from "@/components/landing/landing.module.css";
 import { Thoranam } from "@/components/site/festive";
 
@@ -27,30 +24,21 @@ import { Thoranam } from "@/components/site/festive";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
- * Validates the edit token the same way /api/invitation/[slug] does (same
- * private/meta.editToken check), then loads every RSVP — not just the
- * curated "accepted + has a message" subset the public Blessings Wall
- * shows. This is the only place the owner can see the full guest list,
- * including declines and messageless RSVPs.
+ * Checks the edit token, then loads every RSVP — not just the curated
+ * "accepted + has a message" subset the public Blessings Wall shows. This is
+ * the only place the owner can see the full guest list, including declines
+ * and messageless RSVPs.
  */
 async function getGuestList(slug: string, token: string | undefined) {
-  if (!token) return null;
-  const db = getAdminDb();
-  const metaSnap = await db
-    .collection("invitations")
-    .doc(slug)
-    .collection("private")
-    .doc("meta")
-    .get();
-  if (!metaSnap.exists || metaSnap.data()?.editToken !== token) return null;
-
-  const invSnap = await db.collection("invitations").doc(slug).get();
-  if (!invSnap.exists) return null;
-
-  const [rsvpsSnap, contactsSnap] = await Promise.all([
-    db.collection("invitations").doc(slug).collection("rsvps").orderBy("createdAt", "desc").get(),
-    db.collection("invitations").doc(slug).collection("rsvpContacts").get(),
+  const check = await requireEditToken(slug, token);
+  if (!check.ok) return null;
+  const invRef = check.db.collection("invitations").doc(slug);
+  const [invSnap, rsvpsSnap, contactsSnap] = await Promise.all([
+    invRef.get(),
+    invRef.collection("rsvps").orderBy("createdAt", "desc").get(),
+    invRef.collection("rsvpContacts").get(),
   ]);
+  if (!invSnap.exists) return null;
   const phones = new Map(
     contactsSnap.docs.map((d) => [d.id, (d.data() as RsvpContact).phone] as const)
   );
@@ -58,50 +46,6 @@ async function getGuestList(slug: string, token: string | undefined) {
   return {
     data: invSnap.data() as InvitationData,
     rsvps: rsvpsSnap.docs.map((d) => ({ ...(d.data() as RsvpEntry), phone: phones.get(d.id) ?? "" })),
-  };
-}
-
-/**
- * Share / personal-invite / reminder texts, worded in the invitation's own
- * language (that's what guests read), with URL and name tokens left for
- * HostTools to fill in the browser.
- */
-async function buildHostMessages(data: InvitationData, templateCategory: string) {
-  const locale = data.contentLocale ?? "en";
-  const [t, tReminder, tCategories, tCommon, format] = await Promise.all([
-    getTranslations({ locale, namespace: "invite.whatsapp" }),
-    getTranslations({ locale, namespace: "invite.reminder" }),
-    getTranslations({ locale, namespace: "categories" }),
-    getTranslations({ locale, namespace: "common" }),
-    getFormatter({ locale }),
-  ]);
-  const category = withEventLabels(getCategoryMeta(templateCategory, tCategories, data.templateId), data);
-  const title = formatOccasionTitle(category, ...orderedNames(data), tCommon);
-  const day = parseIsoDate(data.weddingDate);
-  const date = day
-    ? format.dateTime(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-    : "";
-  // Each function's own day in front of its time, when they're on different days.
-  const own = eventDates(data);
-  const when = (time: string, iso?: string) => {
-    const d = iso ? parseIsoDate(iso) : null;
-    return [d ? format.dateTime(d, { weekday: "short", day: "numeric", month: "short" }) : "", time].filter(Boolean).join(" · ");
-  };
-  const events = [
-    { label: category.eventALabel, time: when(data.ceremonyTime, own.a), venue: data.ceremonyVenue?.name ?? "" },
-    ...(category.eventBLabel
-      ? [{ label: category.eventBLabel, time: when(data.receptionTime, own.b), venue: data.receptionVenue?.name ?? "" }]
-      : []),
-  ];
-  const hosts = category.singlePerson
-    ? data.brideName
-    : orderedNames(data).filter(Boolean).join(" & ");
-  const base = { title, date, events, url: URL_TOKEN, hosts };
-  return {
-    share: buildWhatsAppMessage(t, { ...base, kind: "invite" }),
-    personal: buildWhatsAppMessage(t, { ...base, kind: "invite", guest: NAME_TOKEN }),
-    reminder: buildWhatsAppMessage(t, { ...base, kind: "reminder", guest: NAME_TOKEN }),
-    guestFallback: tReminder("guestFallback"),
   };
 }
 
@@ -122,8 +66,9 @@ function StatCard({
   return (
     <div className={`min-w-0 p-3 sm:p-4 ${festive.festiveCard}`}>
       <div className="flex items-center gap-1.5" style={{ color: accentColor }}>
-        {icon}
-        <span className="truncate text-[10px] font-semibold tracking-wider uppercase sm:text-xs sm:tracking-widest">
+        <span className="shrink-0 max-[400px]:hidden">{icon}</span>
+        {/* Phones: room for two lines, so the three numbers stay level. */}
+        <span className="flex min-h-[2lh] min-w-0 items-center text-[10px] leading-tight font-semibold tracking-wider uppercase sm:min-h-0 sm:text-xs sm:tracking-widest">
           {label}
         </span>
       </div>
@@ -154,8 +99,7 @@ export default async function RsvpsPage({
   const template = getTemplateConfig(data.templateId);
   const category = getCategoryMeta(template.category, tCategories, template.id);
   const occasionTitle = formatOccasionTitle(category, ...orderedNames(data), tCommon);
-  const hostMessages = await buildHostMessages(data, template.category);
-  const review = await getReview(slug);
+  const [messagesToSend, review] = await Promise.all([hostMessages(data), getReview(slug)]);
   const eventPassed = eventHasPassed(data.weddingDate);
   const returning = COUPONS.find((c) => c.kind === "returning");
 
@@ -169,14 +113,12 @@ export default async function RsvpsPage({
     friend: t("friendOfBoth"),
   };
 
-  // The guest-list tools' strings on top of the site's (lib/i18n/clientMessages).
-  const messages = await getMessages();
   return (
-    <NextIntlClientProvider messages={pickMessages(messages, [...CLIENT_BASE, ...HOST_EXTRA])}>
-    <main className={`min-h-screen ${festive.paper}`}>
+    <PageMessages groups={HOST_EXTRA}>
+    <main className={`ph-no-capture min-h-screen ${festive.paper}`}>
       <Thoranam compact />
       <div className="mx-auto max-w-3xl px-4 pt-4 pb-12 sm:px-6">
-      <p className="text-xs font-semibold tracking-widest text-neutral-400 uppercase dark:text-neutral-500">
+      <p className="text-xs font-semibold tracking-widest text-neutral-500 uppercase dark:text-neutral-400">
         {t("private")}
       </p>
       <h1 className="mt-1 font-serif text-2xl font-bold text-neutral-900 sm:text-3xl dark:text-neutral-50">
@@ -206,7 +148,7 @@ export default async function RsvpsPage({
         />
       </div>
 
-      <HostTools slug={slug} messages={hostMessages} />
+      <HostTools slug={slug} messages={messagesToSend} />
 
       <ReviewCard
         slug={slug}
@@ -233,7 +175,7 @@ export default async function RsvpsPage({
 
       <div className="mt-10 space-y-3">
         {rsvps.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-neutral-200 p-10 text-center text-sm text-neutral-400 dark:border-neutral-800 dark:text-neutral-500">
+          <p className="rounded-xl border border-dashed border-neutral-200 p-10 text-center text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
             {t("noRsvpsYet")}
           </p>
         ) : (
@@ -275,11 +217,11 @@ export default async function RsvpsPage({
                         slug={slug}
                         name={r.guestName}
                         phone={r.phone}
-                        template={hostMessages.reminder}
+                        template={messagesToSend.reminder}
                       />
                     </>
                   ) : (
-                    <span className="text-xs text-neutral-400 dark:text-neutral-500">{t("noPhone")}</span>
+                    <span className="text-xs text-neutral-500 dark:text-neutral-400">{t("noPhone")}</span>
                   )}
                 </div>
               )}
@@ -303,6 +245,6 @@ export default async function RsvpsPage({
       </Link>
       </div>
     </main>
-    </NextIntlClientProvider>
+    </PageMessages>
   );
 }

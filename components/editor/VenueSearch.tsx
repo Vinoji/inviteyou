@@ -118,7 +118,7 @@ export default function VenueSearch({
         <p className="text-xs text-neutral-500">{t("venueNoResults")}</p>
       )}
       {results && results.length > 0 && (
-        <ul className="max-h-60 divide-y divide-neutral-100 overflow-y-auto rounded-lg border border-neutral-200 bg-white dark:divide-neutral-800 dark:border-neutral-700 dark:bg-neutral-900">
+        <ul className="ph-no-capture max-h-60 divide-y divide-neutral-100 overflow-y-auto rounded-lg border border-neutral-200 bg-white dark:divide-neutral-800 dark:border-neutral-700 dark:bg-neutral-900">
           {results.map((r) => (
             <li key={`${r.lat},${r.lng}`}>
               <button
@@ -141,7 +141,7 @@ export default function VenueSearch({
         </ul>
       )}
 
-      <div className="flex items-center justify-between gap-2 text-[10px] text-neutral-400">
+      <div className="flex items-center justify-between gap-2 text-[10px] text-neutral-500 dark:text-neutral-400">
         <span>{t("venueSearchHint")}</span>
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="shrink-0 underline">
           © OpenStreetMap

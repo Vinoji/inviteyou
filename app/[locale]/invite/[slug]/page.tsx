@@ -5,28 +5,24 @@ import { orderedNames } from "@/lib/couple";
 import type { Metadata } from "next";
 import { getTranslations, getFormatter, setRequestLocale } from "next-intl/server";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { getPublishedInvitation } from "@/lib/invitations";
 import { NextIntlClientProvider } from "next-intl";
 import { applyWording } from "@/lib/wording";
 import InvitationView from "@/components/invite/InvitationView";
 import InspectGuard from "@/components/invite/InspectGuard";
+import PageMessages from "@/components/site/PageMessages";
+import { OWNER_EXTRA } from "@/lib/i18n/clientMessages";
 import { INVITATION_NAMESPACES, getContentMessages } from "@/lib/i18n/contentMessages";
+import { SHOWN_LATE, getDefaultInvitationData, withoutUnseenSamples } from "@/lib/i18n/defaultContent";
+import { routing } from "@/i18n/routing";
 import ViewTracker from "@/components/invite/ViewTracker";
 import OwnerAccess from "@/components/invite/OwnerAccess";
 import { cleanGreeting } from "@/lib/share";
-import type { InvitationDoc, RsvpEntry, GuestPhoto } from "@/lib/types";
+import type { RsvpEntry, GuestPhoto } from "@/lib/types";
 import { expiresAt, isExpired } from "@/lib/expiry";
 import ExpiredInvite from "@/components/invite/ExpiredInvite";
 import { getTemplateConfig } from "@/lib/templates";
 import { getCategoryMeta, formatOccasionTitle } from "@/lib/i18n/categories";
-
-async function getInvitation(slug: string) {
-  const db = getAdminDb();
-  const snap = await db.collection("invitations").doc(slug).get();
-  if (!snap.exists) return null;
-  const data = snap.data()!;
-  if (data.status !== "published") return null;
-  return data as InvitationDoc;
-}
 
 /**
  * The most recent accepted RSVPs that left a message, for the public
@@ -69,7 +65,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale: routeLocale, slug } = await params;
-  const data = await getInvitation(slug);
+  const data = await getPublishedInvitation(slug);
   // Shared-link previews should read in the invitation's own language.
   const locale = data?.contentLocale ?? routeLocale;
   const tInvitePage = await getTranslations({ locale, namespace: "invitePage" });
@@ -122,7 +118,7 @@ export default async function InvitePage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const { welcome, editToken, templateId, to, sent } = await searchParams;
-  const data = await getInvitation(slug);
+  const data = await getPublishedInvitation(slug);
   if (!data) notFound();
   // Guests always see the invitation in the couple's chosen language,
   // whatever language this page (and the owner's banner) is in.
@@ -147,6 +143,13 @@ export default async function InvitePage({
       </NextIntlClientProvider>
     );
   }
+  const seeds = SHOWN_LATE.includes(data.templateId)
+    ? await Promise.all(
+        routing.locales.map(async (l) =>
+          getDefaultInvitationData(data.templateId, await getTranslations({ locale: l, namespace: "defaultContent" }))
+        )
+      )
+    : null;
   const [rsvpMessages, guestPhotos, contentMessages, guest] = await Promise.all([
     getBlessings(slug),
     getGuestPhotos(slug),
@@ -157,23 +160,25 @@ export default async function InvitePage({
 
   return (
     <>
-      <OwnerAccess
-        slug={slug}
-        accentColor={data.accentColor}
-        editToken={editToken}
-        templateId={templateId}
-        welcome={welcome === "1"}
-        sent={sent === "whatsapp" || sent === "sms" ? sent : null}
-        guestMessage={guest.message}
-        title={orderedNames(data).filter(Boolean).join(" & ")}
-        date={data.weddingDate}
-      />
+      <PageMessages groups={OWNER_EXTRA}>
+        <OwnerAccess
+          slug={slug}
+          accentColor={data.accentColor}
+          editToken={editToken}
+          templateId={templateId}
+          welcome={welcome === "1"}
+          sent={sent === "whatsapp" || sent === "sms" ? sent : null}
+          guestMessage={guest.message}
+          title={orderedNames(data).filter(Boolean).join(" & ")}
+          date={data.weddingDate}
+        />
+      </PageMessages>
       <ViewTracker slug={slug} />
       <InspectGuard />
       <NextIntlClientProvider locale={contentLocale} messages={applyWording(contentMessages, data.wording)}>
         <div lang={contentLocale}>
           <InvitationView
-            data={data}
+            data={seeds ? withoutUnseenSamples(data, seeds) : data}
             slug={slug}
             mode="public"
             rsvpMessages={rsvpMessages}

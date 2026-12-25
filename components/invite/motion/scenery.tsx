@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useTransform } from "framer-motion";
 import { useTranslations, useFormatter } from "next-intl";
+import { parseIsoDate, startMs } from "@/lib/calendar";
 import PalmFrond from "../decor/PalmFrond";
 import ParticleField from "../particles/ParticleField";
 import useSafeReducedMotion from "../useSafeReducedMotion";
@@ -35,17 +36,17 @@ export function PinnedCountdown({ weddingDate }: { weddingDate: string }) {
   );
 
   useEffect(() => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(weddingDate)) return;
+    if (!parseIsoDate(weddingDate)) return;
     const id = setTimeout(() => {
-      const target = new Date(`${weddingDate}T00:00:00`).getTime();
-      setDays(Math.max(0, Math.ceil((target - Date.now()) / 86_400_000)));
+      setDays(Math.max(0, Math.ceil((startMs(weddingDate) - Date.now()) / 86_400_000)));
     }, 0);
     return () => clearTimeout(id);
   }, [weddingDate]);
 
-  if (!moments?.pinnedCountdown || !weddingDate) return null;
+  const day = parseIsoDate(weddingDate);
+  if (!moments?.pinnedCountdown || !day) return null;
   const frameH = paneHeight ? `${paneHeight}px` : "100dvh";
-  const dateLabel = format.dateTime(new Date(`${weddingDate}T12:00:00`), {
+  const dateLabel = format.dateTime(day, {
     day: "numeric",
     month: "long",
     year: "numeric",

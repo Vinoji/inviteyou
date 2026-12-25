@@ -60,9 +60,9 @@ The other occasions keep the original section layout with the envelope intro.
 
 **Font pairings** ([lib/fontPairings.ts](lib/fontPairings.ts)): `classic-serif`, `modern-clean`, `elegant-script`, `royal-cinzel`, `tamil-calligraphy`, `tamil-classic`.
 
-## Premium 3D templates (₹999)
+## Premium 3D templates (₹99)
 
-Three top-tier wedding designs share one 3D engine ([components/invite/palace/](components/invite/palace/)), each with its own world, intro gate, textures and wording. All are ₹999 (was ₹1499), with **Premium** and **3D Interactive** badges, and need no new editor fields.
+Top-tier wedding designs that share one 3D engine ([components/invite/palace/](components/invite/palace/)), each with its own world, intro gate, textures and wording. They cost ₹99 (`PREMIUM_PRICE_INR` in [lib/pricing.ts](lib/pricing.ts)), carry **Premium** and **3D Interactive** badges, and need no new editor fields.
 
 | Template | World | Events named |
 |---|---|---|
@@ -77,7 +77,7 @@ The engine ([PalaceScene.tsx](components/invite/palace/PalaceScene.tsx)) runs th
 
 ### Royal Palace 3D
 
-`royal-palace-3d` is the top-tier wedding design: ₹999 (was ₹1499), with a **Premium** badge and a **3D Interactive** chip on its landing card. It has its own page in [components/invite/palace/](components/invite/palace/) (`pageLayout: "palace"`) and uses the usual editor and invitation data. There are no new fields.
+`royal-palace-3d` is the top-tier wedding design, with a **Premium** badge and a **3D Interactive** chip on its landing card. It has its own page in [components/invite/palace/](components/invite/palace/) (`pageLayout: "palace"`) and uses the usual editor and invitation data. There are no new fields.
 
 - **Opening** (`palaceGate` intro): darkness and gold motes, then the palace gate. Brass lamps light, the doors swing open, the view moves through into a hall of arches, then "You are invited", the names, the date and **Enter the celebration**. About 8 seconds, with **Skip intro** throughout. It's CSS 3D, so it also plays in the landing card.
 - **3D palace behind the page** ([PalaceScene.tsx](components/invite/palace/PalaceScene.tsx), React Three Fiber): a gate in a domed facade, a pillared hall with jali screens and chandeliers, a courtyard fountain with floating diyas, and the inner palace. Each section carries `data-palace-shot`. As the guest scrolls, the camera eases between the poses in [shots.ts](components/invite/palace/shots.ts): entrance, hall, courtyard, and finally back outside to the lit palace.
@@ -120,7 +120,6 @@ Components are in [components/invite/](components/invite/):
 Each template chooses its own intro, particles and scroll motion. The design brief is [docs/template-motion-prompts.md](docs/template-motion-prompts.md), whose status section records what's built and where it differs from the brief.
 
 - **Intros** ([components/invite/intros/](components/invite/intros/)): each template's `intro` in [lib/templates.ts](lib/templates.ts) picks one from [registry.ts](components/invite/intros/registry.ts).
-  - The intros are `kolam`, `split`, `bloom`, `giftbox`, `bottle`, `envelope` (the non-wedding occasions) and `door` (currently unused).
   - `IntroHost` runs every intro. On the public page it covers the window, locks scroll until the guest opens it, and skips it for the rest of that browser session. In the editor it plays inside the preview pane.
   - Opening an intro starts the couple's uploaded music. The editor has a "Replay intro" button.
   - The landing page shows a short CSS/SVG loop of each template's intro on its card.
@@ -133,7 +132,7 @@ Each template chooses its own intro, particles and scroll motion. The design bri
   - Implemented in [components/invite/motion/](components/invite/motion/).
 - **Tested:** every template has a reduced-motion path. At 4× CPU slowdown on a production build, there were no long tasks during the intro or a fast scroll.
 
-## Publish and payment flow (₹49)
+## Publish and payment flow
 
 1. The buyer enters their **mobile number** (required) along with the invitation.
 2. `POST /api/draft` saves a `pending_payment` doc (Admin SDK only). The number goes to a private sub-document (`private/owner`), never onto the invitation itself.
@@ -144,7 +143,7 @@ Each template chooses its own intro, particles and scroll motion. The design bri
 
 ## Expiry and restore (₹50)
 
-- **An invitation expires at the end of the 10th day after its date,** India time ([lib/expiry.ts](lib/expiry.ts)). Invitations without a date never expire. The rule is computed from the date each time, so changing the date moves the expiry, and invitations published before this rule follow it too.
+- **An invitation expires at the end of the 10th day after its date** (or after the reception's own date, when that is later), India time ([lib/expiry.ts](lib/expiry.ts)). Invitations without a date never expire. The rule is computed from the date each time, so changing the date moves the expiry, and invitations published before this rule follow it too.
 - **After expiry,** guests see "This invitation has ended" (not indexed by search engines), and new RSVPs and guest photos are refused (410).
 - **Restoring is owner-only,** from the edit link: the editor shows an "expired" banner with **Restore for ₹50**, which adds 30 days and can be repeated.
 - **The server checks the restore payment's signature, and also confirms with Razorpay** that the order is a ₹50 restore for that same invitation. Each payment can only be applied once. The owner also gets a "restored until …" message.

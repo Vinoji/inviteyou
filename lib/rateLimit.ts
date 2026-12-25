@@ -12,12 +12,14 @@ const hits = new Map<string, number[]>();
 // Periodically forget old entries so the map doesn't grow unbounded on a
 // long-lived warm instance.
 let lastSweep = Date.now();
-function sweep(windowMs: number) {
+/** The longest window any caller uses. */
+const KEEP_MS = 60 * 60 * 1000;
+function sweep() {
   const now = Date.now();
   if (now - lastSweep < 5 * 60 * 1000) return;
   lastSweep = now;
   for (const [key, timestamps] of hits) {
-    const fresh = timestamps.filter((t) => now - t < windowMs);
+    const fresh = timestamps.filter((t) => now - t < KEEP_MS);
     if (fresh.length === 0) hits.delete(key);
     else hits.set(key, fresh);
   }
@@ -27,7 +29,7 @@ export function rateLimit(
   key: string,
   { limit = 5, windowMs = 60 * 60 * 1000 }: { limit?: number; windowMs?: number } = {}
 ): { ok: boolean; remaining: number } {
-  sweep(windowMs);
+  sweep();
   const now = Date.now();
   const timestamps = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
   if (timestamps.length >= limit) {

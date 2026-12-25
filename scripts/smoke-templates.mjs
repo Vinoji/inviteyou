@@ -29,6 +29,8 @@ const IDS = SITE
         return !/hidden: true/.test(src.slice(i, src.indexOf("\n  },", i)));
       });
 const CONC = 4;
+/** Where sideways scroll is looked for: small, usual and large phones, and a tablet. */
+const WIDTHS = [360, 390, 412, 820];
 const NOISE = /posthog|favicon|Failed to load resource|net::ERR|ERR_ABORTED|Download the React DevTools|hydrat|WebGL|THREE\.|GPU stall|third-party cookie|preload|permissions policy/i;
 const KEY_RE = /\b(?:invite|premium|editor|common|categories|templates|site|landing|myInvitations)\.[a-z][A-Za-z0-9]*\.[A-Za-z0-9.]+\b/;
 
@@ -105,13 +107,19 @@ const KEY_RE = /\b(?:invite|premium|editor|common|categories|templates|site|land
           const root = document.querySelector("[data-invite-root]") || document.querySelector("section");
           const raw = text.match(keyRe)?.[0] ?? "";
           const bad = (text.match(/\b(undefined|NaN|\[object Object\])\b/) || [])[0] || "";
-          return { rendered: Boolean(root), raw, bad, overflow: document.documentElement.scrollWidth - innerWidth, len: text.length };
+          return { rendered: Boolean(root), raw, bad, len: text.length };
         }, KEY_RE.source);
         if (!info.rendered && j.kind !== "site") issues.push("not rendered");
         if (info.raw) issues.push(`raw key: ${info.raw}`);
         if (info.bad) issues.push(`shows "${info.bad}"`);
-        if (info.overflow > 2) issues.push(`sideways scroll ${info.overflow}px`);
         if (info.len < 200) issues.push(`little text (${info.len})`);
+        for (const width of WIDTHS) {
+          await p.setViewportSize({ width, height: 844 });
+          await p.waitForTimeout(200);
+          // Not against innerWidth: on a phone it grows with a page that is too wide.
+          const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          if (over > 2) issues.push(`sideways scroll ${over}px at ${width}px`);
+        }
       } catch (e) {
         issues.push("ERR " + String(e.message).slice(0, 120));
       }

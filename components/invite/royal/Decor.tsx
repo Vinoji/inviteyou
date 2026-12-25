@@ -85,42 +85,6 @@ export function Toran({
   );
 }
 
-/** Lotus medallion on each palace door. */
-export function Medallion({ palette, className }: { palette: RoyalPalette; className?: string }) {
-  return (
-    <svg className={className} viewBox="-50 -50 100 100" aria-hidden>
-      <circle r={46} fill="none" stroke={palette.goldLight} strokeWidth={2.5} />
-      <circle r={40} fill="none" stroke={palette.gold} strokeWidth={1} strokeDasharray="2 3" />
-      {Array.from({ length: 12 }, (_, i) => (
-        <path
-          key={i}
-          transform={`rotate(${i * 30})`}
-          d="M0 -8 C8 -18 6 -30 0 -38 C-6 -30 -8 -18 0 -8Z"
-          fill={i % 2 ? palette.gold : palette.goldLight}
-        />
-      ))}
-      <circle r={9} fill={palette.goldLight} stroke={palette.goldDeep} strokeWidth={1.5} />
-      <circle r={3.5} fill={palette.goldDeep} />
-    </svg>
-  );
-}
-
-/** Potted plant flanking the palace doorway. */
-export function Plant({ palette, className }: { palette: RoyalPalette; className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 100 120" aria-hidden>
-      <path d="M30 120h40l6-30H24z" fill={palette.goldDeep} />
-      <path d="M28 95h44" stroke={palette.goldLight} strokeWidth={3} />
-      <g fill={palette.leaf}>
-        <path d="M50 92C40 60 20 50 5 48c18 12 30 26 45 44z" />
-        <path d="M50 92C62 58 82 46 98 44 80 58 68 72 50 92z" />
-        <path d="M50 92C46 55 50 30 58 8c-2 30 0 55-8 84z" />
-        <path d="M50 92C36 70 30 42 34 20c4 26 8 46 16 72z" fill={palette.leafLight} />
-      </g>
-    </svg>
-  );
-}
-
 /** The wedding mandapam with a lamp, drawn under the hero names. */
 export function Mandapam({ palette, className }: { palette: RoyalPalette; className?: string }) {
   return (

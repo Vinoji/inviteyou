@@ -20,10 +20,6 @@ export function getTemplateMeta(id: string, t: TFunc): TemplateMeta {
   };
 }
 
-export function getAllTemplateMeta(t: TFunc): TemplateMeta[] {
-  return TEMPLATES.filter((tpl) => !tpl.hidden).map((tpl) => getTemplateMeta(tpl.id, t));
-}
-
 /** The designs offered for an occasion. Retired (hidden) designs are left
  * out, except `keepId` — the one an existing invitation already uses. */
 export function getTemplatesByCategory(category: CategoryId, t: TFunc, keepId?: string): TemplateMeta[] {

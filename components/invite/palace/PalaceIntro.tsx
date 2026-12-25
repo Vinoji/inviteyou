@@ -94,9 +94,11 @@ function birdsong() {
   });
 }
 
-/** When each beat of the opening lands (ms). The last one shows the button. */
-const BEATS = [400, 1100, 2200, 2700, 3400, 4500, 5900, 6600, 7300, 8000];
+/** When each beat of the opening lands (ms). The last but one shows the
+ * button; on the last, the words have been read and IntroHost may press it. */
+const BEATS = [400, 1100, 2200, 2700, 3400, 4500, 5900, 6600, 7300, 8000, 9800];
 const LAST = BEATS.length;
+const BUTTON = LAST - 1;
 
 /**
  * Intro "palaceGate" (royal-palace-3d): darkness, a few motes of gold, then
@@ -253,17 +255,17 @@ export default function PalaceIntro({ names, dateLabel, fonts, templateId, onOpe
         {dateLabel && <p className={`${s.date} ${at(9) ? s.on : ""}`}>{dateLabel}</p>}
         <button
           type="button"
-          className={`${s.enter} ${at(LAST) ? s.on : ""}`}
+          className={`${s.enter} ${at(BUTTON) ? s.on : ""}`}
           onClick={enter}
-          disabled={leaving}
-          tabIndex={at(LAST) ? 0 : -1}
+          disabled={leaving || !at(BUTTON)}
+          data-wait={!at(LAST) || undefined}
         >
           {t("enter")}
         </button>
       </div>
 
-      {!at(LAST) && (
-        <button type="button" className={s.skip} onClick={enter}>
+      {!at(BUTTON) && (
+        <button type="button" data-wait className={s.skip} onClick={enter}>
           {t("skip")}
         </button>
       )}

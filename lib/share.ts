@@ -35,10 +35,17 @@ export function personalInviteUrl(inviteUrl: string, guest: string): string {
 }
 
 /** Digits in the international form wa.me expects (country code, no "+").
- * A bare 10-digit number, or one with a trunk "0", is taken as Indian.
- * Returns "" when it can't be a phone number. */
+ * A number written with "+" or "00" in front already has its country code;
+ * otherwise a bare 10-digit number, or one with a trunk "0", is taken as
+ * Indian. Returns "" when it can't be a phone number.
+ * Pass what was typed or stored (with its "+"), never this function's own
+ * result: without the "+" a 10-digit foreign number would read as Indian. */
 export function waPhone(raw: string): string {
   const digits = raw.replace(/\D/g, "");
+  if (/^\D*(\+|00)/.test(raw)) {
+    const full = digits.replace(/^00/, "");
+    return /^[1-9]\d{7,14}$/.test(full) ? full : "";
+  }
   if (digits.length === 10) return `91${digits}`;
   if (digits.length === 11 && digits.startsWith("0")) return `91${digits.slice(1)}`;
   if (digits.length >= 11 && digits.length <= 15) return digits;

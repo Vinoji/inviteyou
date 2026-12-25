@@ -82,11 +82,14 @@ languages (see the `run-namma` skill).
 ## Which messages reach the browser
 
 Server components can read any namespace. Client components only get the
-namespaces sent to them, so a new namespace used in a client component
-must also be added there, or it renders its raw key:
+namespaces (or parts of one, like `site.nav`) sent to them, so a new one
+used in a client component must also be added there, or it renders its raw
+key:
 
-- `lib/i18n/clientMessages.ts` — `CLIENT_BASE` (every page) plus
-  `EDITOR_EXTRA`, `HOST_EXTRA` for pages with their own client components.
+- `lib/i18n/clientMessages.ts` — `CLIENT_BASE` (every page: only what the
+  site's header, search, help and offer bar read) plus `SHOWCASE_EXTRA`,
+  `EDITOR_EXTRA`, `HOST_EXTRA`, `OWNER_EXTRA` for pages with client
+  components of their own, which are wrapped in `<PageMessages groups={…}>`.
 - `lib/i18n/contentMessages.ts` — `INVITATION_NAMESPACES`: what the
   invitation renders with. The invitation has its own content language
   (`ContentLocale`), separate from the site's UI language, so these load

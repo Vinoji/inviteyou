@@ -19,16 +19,17 @@ function to12(hhmm: string): string {
   const [h, m] = hhmm.split(":").map(Number);
   return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
-/** "7:00 AM – 10:00 AM" → ["07:00", "10:00"]; null when it's other text. */
+/** "7:00 AM – 10:00 AM" → ["07:00", "10:00"], "– 10:00 AM" → ["", "10:00"];
+ * null when it's other text. */
 function parseRange(text: string): [string, string] | null {
   if (!text.trim()) return ["", ""];
   const [a, b, ...rest] = text.split(/\s*(?:–|—|-|\bto\b)\s*/i);
   if (rest.length) return null;
-  const from = to24(a);
+  const from = a ? to24(a) : "";
   const to = b === undefined ? "" : to24(b);
   return from !== null && to !== null ? [from, to] : null;
 }
-const joinRange = (from: string, to: string) => [from, to].filter(Boolean).map(to12).join(" – ");
+const joinRange = (from: string, to: string) => `${from && to12(from)}${to && ` – ${to12(to)}`}`.trim();
 
 /** One event (ceremony / reception…) as a card: time and venue side by
  * side, address and map link below. */

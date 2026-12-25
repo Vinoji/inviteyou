@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAdminDb } from "@/lib/firebase-admin";
 import { renderCardImage } from "@/lib/cardImage";
-import type { InvitationData } from "@/lib/types";
+import { getPublishedInvitation } from "@/lib/invitations";
+import { SITE } from "@/lib/site";
 
 // Admin SDK + font fetching: Node runtime.
 export const runtime = "nodejs";
@@ -16,14 +16,13 @@ export async function GET(
   { params }: { params: Promise<{ locale: string; slug: string }> }
 ) {
   const { locale: routeLocale, slug } = await params;
-  const snap = await getAdminDb().collection("invitations").doc(slug).get();
-  const data = snap.exists ? (snap.data() as InvitationData & { status?: string }) : null;
-  if (!data || data.status !== "published") {
+  const data = await getPublishedInvitation(slug);
+  if (!data) {
     return NextResponse.json({ error: "Invitation not found." }, { status: 404 });
   }
   const locale = data.contentLocale ?? (routeLocale === "ta" ? "ta" : "en");
   const width = Math.min(1800, Math.max(600, Number(req.nextUrl.searchParams.get("w")) || 1200));
-  const inviteUrl = `${req.nextUrl.origin}/invite/${slug}`;
+  const inviteUrl = `${SITE.url}/invite/${slug}`;
 
   const image = await renderCardImage({ data, locale, inviteUrl, width });
   const headers = new Headers(image.headers);

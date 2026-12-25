@@ -3,11 +3,11 @@
  * (India time) and, while it runs, sets the paid tiers' prices — on the
  * site and on the payment routes alike (lib/pricing.ts reads this), so the
  * banner, the countdown and what Razorpay charges always agree. Between
- * festivals the usual price applies, so the struck-through "usual" price
- * is a price people really pay.
+ * offers a live design costs its usual price; the 3D designs' price stays
+ * the same all year (PREMIUM_PRICE_INR).
  *
  * Add, move or re-price a festival here; nothing else needs to change. The
- * name, greeting and wording live in messages (festivals.<id>), the look
+ * name, greeting and wording live in messages (festivals.<theme>), the look
  * in components/offers (FestivalArt, by `theme`).
  *
  * Dates from Drik Panchang and public holiday calendars. Lunar festivals
@@ -30,7 +30,7 @@ export type FestivalTheme =
   | "akshaya";
 
 export interface FestivalOffer {
-  /** Messages key (festivals.<id>) and analytics id. */
+  /** The offer's own id, e.g. for analytics. */
   id: string;
   theme: FestivalTheme;
   /** First and last day of the offer (YYYY-MM-DD, India time, inclusive). */

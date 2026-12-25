@@ -26,7 +26,7 @@ export default async function Pricing() {
         <div className="mx-auto max-w-2xl text-center">
           <p className={f.eyebrow}>{t("eyebrow")}</p>
           <h2 className={f.h2}>{t("title")}</h2>
-          <p className="mt-3 text-[#fff6e6]/80">{t("subtitle")}</p>
+          <p className="mt-3 text-[#fff6e6]/80">{t("subtitle", { price: tierPriceInr("standard"), price3d: tierPriceInr("premium") })}</p>
         </div>
         <OfferCountdown className="mx-auto mt-8 max-w-2xl" />
 

@@ -1,66 +1,13 @@
 import { getTranslations } from "next-intl/server";
-import {
-  ArrowRight,
-  Baby,
-  BellRing,
-  Briefcase,
-  Cake,
-  Gem,
-  Heart,
-  House,
-  PartyPopper,
-  Sparkles,
-  type LucideIcon,
-  HandHeart,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Petals } from "../site/festive";
 import s from "./landing.module.css";
 
-const OCCASION_ICONS: Record<string, LucideIcon> = {
-  wedding: Heart,
-  engagement: Gem,
-  anniversary: Sparkles,
-  valentine: Heart,
-  proposal: Gem,
-  birthday: Cake,
-  housewarming: House,
-  "baby-shower": HandHeart,
-  baby: Baby,
-  corporate: Briefcase,
-};
-const PILL_COLORS = [
-  "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200",
-  "bg-rose-100 text-rose-900 dark:bg-rose-500/15 dark:text-rose-200",
-  "bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-200",
-  "bg-violet-100 text-violet-900 dark:bg-violet-500/15 dark:text-violet-200",
-  "bg-sky-100 text-sky-900 dark:bg-sky-500/15 dark:text-sky-200",
-];
-
-/** Two rows of occasion pills sliding in opposite directions. */
-export function OccasionMarquee({ occasions }: { occasions: { id: string; label: string }[] }) {
-  const pills = (offset: number) =>
-    [...occasions, ...occasions].map((o, i) => {
-      const Icon = OCCASION_ICONS[o.id] ?? PartyPopper;
-      return (
-        <li key={`${o.id}-${i}`} className={`${s.pill} ${PILL_COLORS[(i + offset) % PILL_COLORS.length]}`}>
-          <Icon size={16} aria-hidden />
-          {o.label}
-        </li>
-      );
-    });
-  return (
-    <div className={s.marquee} aria-hidden>
-      <ul className={s.track}>{pills(0)}</ul>
-      <ul className={`${s.track} ${s.trackReverse}`}>{pills(2)}</ul>
-    </div>
-  );
-}
-
 export function SectionHeading({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <p className={s.eyebrow}>{eyebrow}</p>
+      <p className={`${s.eyebrow} text-amber-700 dark:text-amber-500`}>{eyebrow}</p>
       <h2 className={`${s.h2} text-neutral-900 dark:text-neutral-50`}>{title}</h2>
       {sub && <p className="mt-3 text-neutral-600 dark:text-neutral-400">{sub}</p>}
     </div>
@@ -118,7 +65,7 @@ export async function HowItWorks() {
               {step.art}
             </div>
             <div className="mt-4 flex items-start gap-3 px-1">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500 font-bold text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500 font-bold text-neutral-950">
                 {i + 1}
               </span>
               <div>
@@ -129,102 +76,6 @@ export async function HowItWorks() {
           </li>
         ))}
       </ol>
-    </section>
-  );
-}
-
-/** Six feature tiles, each with a small looping 2D animation. */
-export async function FeatureBento() {
-  const t = await getTranslations("landing.bento");
-  const tiles = [
-    {
-      key: "rsvp",
-      span: "md:col-span-2",
-      bg: "bg-emerald-50 dark:bg-emerald-500/10",
-      art: (
-        <div className={s.bars}>
-          <span style={{ height: "90%" }} />
-          <span style={{ height: "70%" }} />
-          <span style={{ height: "55%" }} />
-          <span style={{ height: "30%" }} />
-        </div>
-      ),
-    },
-    {
-      key: "remind",
-      span: "",
-      bg: "bg-rose-50 dark:bg-rose-500/10",
-      art: (
-        <>
-          <BellRing size={62} className={`${s.bell} text-rose-500`} aria-hidden />
-          <span className={s.badge}>3</span>
-        </>
-      ),
-    },
-    {
-      key: "lang",
-      span: "",
-      bg: "bg-amber-50 dark:bg-amber-500/10",
-      art: (
-        <div className={`${s.letters} text-amber-600`}>
-          <span>A</span>
-          <span>அ</span>
-        </div>
-      ),
-    },
-    {
-      key: "cal",
-      span: "",
-      bg: "bg-sky-50 dark:bg-sky-500/10",
-      art: (
-        <div className={s.cal}>
-          <span>{t("calMonth")}</span>
-          <span className={s.calPage}>24</span>
-        </div>
-      ),
-    },
-    {
-      key: "qr",
-      span: "",
-      bg: "bg-violet-50 dark:bg-violet-500/10",
-      art: (
-        <div className={s.qr}>
-          {Array.from({ length: 49 }, (_, i) => (
-            <i key={i} />
-          ))}
-          <span className={s.scan} />
-        </div>
-      ),
-    },
-    {
-      key: "photos",
-      span: "md:col-span-2",
-      bg: "bg-orange-50 dark:bg-orange-500/10",
-      art: (
-        <>
-          {["from-rose-300 to-amber-200", "from-sky-300 to-emerald-200", "from-violet-300 to-pink-200"].map((g) => (
-            <span key={g} className={s.polaroid}>
-              <i className={`bg-gradient-to-br ${g}`} />
-            </span>
-          ))}
-        </>
-      ),
-    },
-  ];
-  return (
-    <section className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-      <SectionHeading eyebrow={t("eyebrow")} title={t("title")} sub={t("sub")} />
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-        {tiles.map((tile) => (
-          <div key={tile.key} className={`${s.tile} ${tile.bg} ${tile.span}`}>
-            <div className={s.tileArt} aria-hidden>
-              {tile.art}
-            </div>
-            <h3 className="mt-20 font-semibold text-neutral-900 dark:text-neutral-50">{t(`${tile.key}Title`)}</h3>
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">{t(`${tile.key}Body`)}</p>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }

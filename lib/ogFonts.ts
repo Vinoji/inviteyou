@@ -39,22 +39,15 @@ export async function loadFonts(
 }
 
 /** Serif display + Tamil fonts covering `text`, under the names "Display" and "Tamil". */
-export async function ogFonts(text: string): Promise<OgFont[]> {
-  const chars = Array.from(new Set(text)).join("");
-  const wanted: [string, string, 400 | 600 | 700][] = [
-    ["Display", "Playfair Display", 600],
-    ["Display", "Playfair Display", 400],
-  ];
-  if (/[஀-௿]/.test(text)) wanted.push(["Tamil", "Noto Serif Tamil", 600]);
-  const settled = await Promise.allSettled(
-    wanted.map(async ([name, family, weight]) => ({
-      name,
-      data: await loadGoogleFont(family, weight, chars),
-      weight,
-      style: "normal" as const,
-    }))
+export function ogFonts(text: string): Promise<OgFont[]> {
+  return loadFonts(
+    [
+      { name: "Display", family: "Playfair Display", weight: 600 },
+      { name: "Display", family: "Playfair Display", weight: 400 },
+      ...(/[஀-௿]/.test(text) ? [{ name: "Tamil", family: "Noto Serif Tamil", weight: 600 as const }] : []),
+    ],
+    text
   );
-  return settled.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
 }
 
 /**

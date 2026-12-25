@@ -39,11 +39,15 @@ export default function AdminDashboard({ posthogUrl }: { posthogUrl: string }) {
   const [open, setOpen] = useState<{ row: number; found?: Found; error?: string } | null>(null);
 
   const load = useCallback(async (u: User) => {
-    const res = await fetch("/api/admin/stats", { headers: { Authorization: `Bearer ${await u.getIdToken()}` }, cache: "no-store" });
-    setError("");
-    if (res.status === 403) return setError(`${u.email} isn't an admin.`);
-    if (!res.ok) return setError("Couldn't load the numbers.");
-    setStats(await res.json());
+    try {
+      const res = await fetch("/api/admin/stats", { headers: { Authorization: `Bearer ${await u.getIdToken()}` }, cache: "no-store" });
+      if (res.status === 403) return setError(`${u.email} isn't an admin.`);
+      if (!res.ok) throw new Error();
+      setStats(await res.json());
+      setError("");
+    } catch {
+      setError("Couldn't load the numbers.");
+    }
   }, []);
 
   async function toggleLinks(row: number, slug: string) {

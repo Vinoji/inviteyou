@@ -4,17 +4,16 @@ import { Link } from "@/i18n/navigation";
 import { getAllCategoryMeta } from "@/lib/i18n/categories";
 import { getTemplatesByCategory } from "@/lib/i18n/templates";
 import { showcaseProps } from "@/lib/i18n/showcase";
-import { standardPriceInr, templatePriceInr, templateTier } from "@/lib/pricing";
+import { lowestPriceInr, templatePriceInr, templateTier } from "@/lib/pricing";
 import { getSiteStats } from "@/lib/stats";
 import { SITE_URL, pageAlternates, pageSocial } from "@/lib/seo";
 import { collectionsFor } from "@/lib/collections";
 import TemplateGallery, { type GalleryTemplate } from "@/components/landing/TemplateGallery";
 import FestiveBanner from "@/components/site/FestiveBanner";
+import PageMessages from "@/components/site/PageMessages";
+import { SHOWCASE_EXTRA } from "@/lib/i18n/clientMessages";
 import { KolamDivider } from "@/components/site/festive";
 import paper from "@/components/landing/landing.module.css";
-
-// Served from the CDN; the design ratings (lib/stats.ts) refresh hourly.
-export const revalidate = 3600;
 
 /**
  * /templates — every design once, by occasion and price (the playable
@@ -28,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "templatesPage" });
   return {
     title: { absolute: t("metaTitle") },
-    description: t("metaDescription"),
+    description: t("metaDescription", { price: lowestPriceInr() }),
     alternates: pageAlternates(locale, "/templates"),
     ...pageSocial({ title: t("ogTitle"), description: t("ogDescription"), kicker: t("eyebrow"), url: locale === "ta" ? "/ta/templates" : "/templates" }),
   };
@@ -80,7 +79,7 @@ export default async function TemplatesPage({ params }: { params: Promise<{ loca
         "@type": "CollectionPage",
         url: `${base}/templates`,
         name: t("metaTitle"),
-        description: t("metaDescription"),
+        description: t("metaDescription", { price: lowestPriceInr() }),
         inLanguage: locale === "ta" ? "ta-IN" : "en-IN",
         isPartOf: { "@id": `${SITE_URL}/#site` },
         mainEntity: {
@@ -95,10 +94,12 @@ export default async function TemplatesPage({ params }: { params: Promise<{ loca
   return (
     <main className={`flex-1 ${paper.paper}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <FestiveBanner eyebrow={t("eyebrow")} title={t("h1")} intro={t("intro", { price: standardPriceInr() })} />
+      <FestiveBanner eyebrow={t("eyebrow")} title={t("h1")} intro={t("intro", { price: lowestPriceInr() })} />
 
       <section id="templates" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-10 pb-14 sm:px-6">
-        <TemplateGallery categories={categories.map((c) => ({ id: c.id, label: c.label }))} templates={templates} ratings={stats.designRatings} />
+        <PageMessages groups={SHOWCASE_EXTRA}>
+          <TemplateGallery categories={categories.map((c) => ({ id: c.id, label: c.label }))} templates={templates} ratings={stats.designRatings} />
+        </PageMessages>
       </section>
 
       <KolamDivider />

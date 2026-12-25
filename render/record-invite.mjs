@@ -21,19 +21,30 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const TOTAL_MS = 32000; // the whole video, roughly
-const OPENING_MS = 4800;
+const OPENING_MS = 4800; // at least
+const OPENING_MAX_MS = 15000;
 const END_MS = 3200;
 
 // Steps every CSS animation/transition by dt ms (scroll-linked ones follow
 // the scroll and are left alone).
 const STEPPER = () => {
+  window.addEventListener("invite:intro-done", () => (window.__opened = true)); // components/invite/intros/events.ts
+  // framer-motion starts its fades at the page's time, which stands still here
+  // while the browser's own runs on: they'd be over before their first frame.
+  const { get } = Object.getOwnPropertyDescriptor(Animation.prototype, "startTime");
+  Object.defineProperty(Animation.prototype, "startTime", { get, set() {} });
+  const seen = new WeakSet();
   window.__step = (dt) => {
     for (const a of document.getAnimations()) {
       if (a.timeline && !(a.timeline instanceof DocumentTimeline)) continue;
-      if (a.playState === "running") a.pause();
-      const now = Number(a.currentTime ?? 0);
+      if (seen.has(a) && a.playState === "finished") continue;
       try {
-        if (a.playState === "paused" || a.playState === "finished") a.currentTime = (Number.isFinite(now) ? now : 0) + dt;
+        a.pause();
+        const now = seen.has(a) ? Number(a.currentTime ?? 0) : 0; // a new one starts at its start
+        seen.add(a);
+        a.currentTime = now + dt;
+        // A paused one never ends by itself, and the page may be waiting for it.
+        if (now + dt >= a.effect.getComputedTiming().endTime) a.finish();
       } catch {
         // cancelled mid-step
       }
@@ -67,7 +78,7 @@ export async function recordInvite({ url: URL_, out: OUT, music: MUSIC, names: N
     content:
       // no buttons over the picture; every line already in place as it scrolls in
       "button[class*=fixed],[class*=bottom-4][class*=fixed],[class*=scrollHint],[data-preview-watermark]{visibility:hidden!important}" +
-      "[class*=cinema-module][class*=reveal]{opacity:1!important;filter:none!important;transform:none!important;translate:none!important}",
+      "[data-reveal]{opacity:1!important;filter:none!important;transform:none!important}",
   });
   await p.evaluate(() =>
     Promise.all([...document.images].map((i) => ((i.loading = "eager"), i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r)))))
@@ -107,7 +118,10 @@ export async function recordInvite({ url: URL_, out: OUT, music: MUSIC, names: N
   };
 
   log("2/5 recording the opening");
-  await hold(OPENING_MS);
+  // However long it plays (the 3D designs take eleven seconds), then a look at the first screen.
+  while (n * DT < OPENING_MAX_MS && !(await p.evaluate(() => window.__opened))) await frame();
+  await hold(Math.max(900, OPENING_MS - n * DT));
+  const openingMs = n * DT;
 
   // Where to stop: the start of each screen, at least most of a screen
   // apart, up to the first form (FAQ, guests' photos, RSVP: things to do on
@@ -117,16 +131,19 @@ export async function recordInvite({ url: URL_, out: OUT, music: MUSIC, names: N
     const form = document.querySelector("[data-invite-root] :is(form, input, textarea, select, details)");
     const end = form ? form.getBoundingClientRect().top + scrollY - vh * 0.6 : Infinity;
     const max = Math.min(document.documentElement.scrollHeight - vh, Math.max(vh, end));
+    const top = (s) => Math.round(s.getBoundingClientRect().top + scrollY);
+    // A scene pinned to the screen plays as the page scrolls: it is complete at its end, its start is an empty stage.
+    const pinned = (s) => [...s.children].some((c) => getComputedStyle(c).position === "sticky" && c.offsetHeight > vh * 0.9);
     const tops = [...document.querySelectorAll("[data-invite-root] section, main section")]
-      .filter((s) => s.offsetHeight > vh * 0.3)
-      .map((s) => Math.min(max, Math.round(s.getBoundingClientRect().top + scrollY)))
+      .filter((s) => s.offsetHeight > vh * 0.3 && top(s) > 0)
+      .map((s) => Math.min(max, top(s) + (pinned(s) ? s.offsetHeight - vh : 0)))
       .sort((a, b) => a - b);
     const keep = [];
-    for (const y of tops) if (y > 0 && (!keep.length || y - keep[keep.length - 1] >= vh * 0.75)) keep.push(y);
+    for (const y of tops) if (!keep.length || y - keep[keep.length - 1] >= vh * 0.75) keep.push(y);
     if (!keep.length || max - keep[keep.length - 1] > vh * 0.75) keep.push(max);
     return keep.slice(0, 7);
   });
-  const each = (TOTAL_MS - OPENING_MS - END_MS) / stops.length;
+  const each = (TOTAL_MS - openingMs - END_MS) / stops.length;
   log(`3/5 scrolling through ${stops.length} screens`);
   for (const stop of stops) {
     await glide(stop, Math.min(1300, each * 0.4));

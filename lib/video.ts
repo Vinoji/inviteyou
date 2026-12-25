@@ -5,6 +5,7 @@ import { getStorage } from "firebase-admin/storage";
 import { getAdminAccessToken, getAdminApp, getAdminDb, getAdminProjectId } from "./firebase-admin";
 import { getTemplateConfig } from "./templates";
 import { getCategoryConfig } from "./categories";
+import { STORAGE_BUCKET } from "./media/viaSite";
 import { MUSIC_LIBRARY, forCategory } from "./mediaLibrary";
 import type { OrderNotes } from "./payments";
 import { DEV_PRICE_INR, devPriceEnabled } from "./pricing";
@@ -23,7 +24,6 @@ export const VIDEO_PRICE_INR = VIDEO_PRICE_PAISE / 100;
 export const VIDEO_DEV_PRICE_PAISE = DEV_PRICE_INR * 100;
 const REGION = "asia-south1";
 const JOB = "invite-video";
-export const BUCKET = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "vinoji-291fa.firebasestorage.app";
 /** A job that hasn't reported back in this long is started again (status). */
 const STALE_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
@@ -119,7 +119,13 @@ export async function startVideoJob(slug: string) {
     body: JSON.stringify({ overrides: { containerOverrides: [{ args }] } }),
   });
   if (!res.ok) throw new Error(`Cloud Run ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  await metaRef.update({ "video.status": "queued", "video.queuedAt": Date.now(), "video.attempts": FieldValue.increment(1) });
+  await metaRef.update({
+    "video.status": "queued",
+    "video.queuedAt": Date.now(),
+    // the last attempt's, or this one would look stuck at once
+    "video.startedAt": FieldValue.delete(),
+    "video.attempts": FieldValue.increment(1),
+  });
 }
 
 /** The owner's view of their video, with a download link once it's ready.
@@ -129,7 +135,7 @@ export async function videoStatus(meta: Record<string, unknown>, slug: string) {
   if (!video?.paymentId) return { status: "none" as const, priceInr: VIDEO_PRICE_INR };
   if (video.status === "ready" && video.path) {
     const [url] = await getStorage(getAdminApp())
-      .bucket(BUCKET)
+      .bucket(STORAGE_BUCKET)
       .file(video.path)
       .getSignedUrl({
         action: "read",

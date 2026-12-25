@@ -43,7 +43,7 @@ export default function NearbyFill({
       {state === "error" && <p className="text-xs text-red-600">{t("nearbyError")}</p>}
       {state === "done" && <p className="text-xs text-emerald-700 dark:text-emerald-400">{t("nearbyDone")}</p>}
       {state !== "nopin" && state !== "error" && state !== "done" && (
-        <p className="text-[11px] text-neutral-400">{t("nearbyHint")}</p>
+        <p className="text-[11px] text-neutral-500 dark:text-neutral-400">{t("nearbyHint")}</p>
       )}
     </div>
   );

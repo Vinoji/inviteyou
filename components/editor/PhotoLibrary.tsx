@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Check, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PHOTO_LIBRARY, forCategory, type LibraryPhoto } from "@/lib/mediaLibrary";
+import { useModal } from "@/lib/useModal";
 
 /**
  * Ready-made photos for couples without their own: suggested for this
@@ -27,12 +28,8 @@ export default function PhotoLibrary({
 }) {
   const t = useTranslations("editor");
   const [picked, setPicked] = useState<string[]>([]);
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialog = useModal(onClose);
   const { suggested, others } = forCategory(PHOTO_LIBRARY, category);
-
-  useEffect(() => {
-    dialogRef.current?.focus();
-  }, []);
 
   function toggle(src: string) {
     setPicked((p) => (p.includes(src) ? p.filter((x) => x !== src) : p.length < room ? [...p, src] : p));
@@ -60,7 +57,7 @@ export default function PhotoLibrary({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
               {(n >= 0 || added) && (
-                <span className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 text-xs font-bold text-white">
+                <span className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-amber-500 text-xs font-bold text-neutral-950">
                   {added ? <Check size={14} /> : n + 1}
                 </span>
               )}
@@ -77,12 +74,11 @@ export default function PhotoLibrary({
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        ref={dialogRef}
+        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-label={t("photoLibrary.title")}
         tabIndex={-1}
-        onKeyDown={(e) => e.key === "Escape" && onClose()}
         className="flex max-h-[88svh] w-full max-w-[620px] flex-col rounded-2xl bg-white shadow-xl outline-none dark:bg-neutral-900"
       >
         <div className="flex items-start justify-between gap-3 border-b border-neutral-200 p-4 dark:border-neutral-800">
@@ -118,7 +114,7 @@ export default function PhotoLibrary({
           </section>
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-neutral-200 p-4 dark:border-neutral-800">
-          <p className="text-xs text-neutral-400 dark:text-neutral-500">{t("photoLibrary.credit")}</p>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">{t("photoLibrary.credit")}</p>
           <button
             type="button"
             disabled={picked.length === 0}

@@ -272,7 +272,7 @@
 .motherName {
   font-family: var(--p-display);
   font-weight: 700;
-  font-size: clamp(30px, 9vw, 44px);
+  font-size: calc(clamp(30px, 9vw, 44px) * var(--name-fit, 1) * var(--name-size, 1) * var(--name-auto, 1));
   line-height: 1.2;
   color: var(--lilac-deep);
 }
@@ -324,7 +324,7 @@
   padding: 7px 14px;
   border-radius: 999px;
   background: var(--lilac-deep);
-  color: #fff7e6;
+  color: var(--on-picked, #fff7e6);
   font-size: 13px;
   font-weight: 600;
   pointer-events: auto;
@@ -632,14 +632,11 @@
   border-bottom: 1px solid rgba(138, 111, 179, 0.12);
 }
 .guideItem > p:first-child {
-  display: flex;
-  justify-content: space-between;
   gap: 12px;
   font-size: 15px;
 }
 .guideItem span {
   color: var(--soft);
-  white-space: nowrap;
 }
 .guideText {
   margin-top: 3px;
@@ -774,7 +771,7 @@
 }
 .stageName {
   font-weight: 700;
-  font-size: clamp(28px, 8.5vw, 42px);
+  font-size: calc(clamp(28px, 8.5vw, 42px) * var(--name-fit, 1) * var(--name-size, 1) * var(--name-auto, 1));
   line-height: 1.2;
   color: var(--lilac-deep);
 }
@@ -813,7 +810,7 @@
   padding: 10px 22px;
   border-radius: 999px;
   background: var(--lilac-deep);
-  color: #fff7e6;
+  color: var(--on-picked, #fff7e6);
   font-weight: 600;
 }
 .stageOpen .stageColumn {

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import useSafeReducedMotion from "./useSafeReducedMotion";
 import { useTranslations } from "next-intl";
+import { startMs } from "@/lib/calendar";
 
 function getParts(targetMs: number) {
   const diff = Math.max(0, targetMs - Date.now());
@@ -34,7 +35,7 @@ function getParts(targetMs: number) {
  */
 export default function Countdown({ targetDate }: { targetDate: string }) {
   const t = useTranslations("invite.countdown");
-  const targetMs = new Date(targetDate).getTime();
+  const targetMs = startMs(targetDate);
   const [parts, setParts] = useState(() => getParts(targetMs));
   const [mounted, setMounted] = useState(false);
   const reduceMotion = useSafeReducedMotion();

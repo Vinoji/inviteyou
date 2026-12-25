@@ -13,11 +13,3 @@ export interface PremiumProps {
   guestPhotos: GuestPhoto[];
   guestGreeting: string;
 }
-
-/** Parses an ISO yyyy-mm-dd as a local-noon date so the day never shifts
- * across time zones when formatted. */
-export function parseDate(iso: string): Date | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d, 12);
-}

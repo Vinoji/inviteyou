@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { Timer } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { USUAL_PRICES } from "@/lib/pricing";
+import { USUAL_PRICES, standardPriceInr } from "@/lib/pricing";
 import FestivalArt, { FestivalParticles } from "@/components/offers/FestivalArt";
 import a from "@/components/offers/festivalArt.module.css";
 import { OFFER_LOOKS } from "@/components/offers/themes";
@@ -14,23 +14,9 @@ import { timeLeft, useOffer } from "@/components/offers/useOffer";
  * countdown to its real end, after which prices really change and this
  * moves on to the next offer or disappears. The full card wears the
  * festival's colours, art and wording; `compact` is the one-line version
- * for the editor.
+ * for the editor, for live designs only (the 3D price doesn't end).
  */
-export default function OfferCountdown({
-  compact = false,
-  short = false,
-  price,
-  was,
-  className = "",
-}: {
-  compact?: boolean;
-  /** With `compact`: one short line for tight spaces (the phone dock). */
-  short?: boolean;
-  /** The compact lines' prices — the design being edited. */
-  price?: number;
-  was?: number;
-  className?: string;
-}) {
+export default function OfferCountdown({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
   const t = useTranslations("landing.offer");
   const tf = useTranslations("festivals");
   const format = useFormatter();
@@ -41,25 +27,12 @@ export default function OfferCountdown({
   const parts = now === null ? null : timeLeft(offer.endsAt, now);
   const endDate = format.dateTime(new Date(offer.endsAt), { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
   const pad = (n: number) => String(n).padStart(2, "0");
-  const linePrice = price ?? offer.prices.standard;
-  const lineWas = was ?? USUAL_PRICES.standard;
-
-  if (compact && short) {
-    return (
-      <p className={`flex items-center justify-center gap-1.5 text-xs font-semibold tabular-nums ${className}`}>
-        <span aria-hidden>{look.icon}</span>
-        {parts
-          ? t("short", { price: linePrice, d: parts.d, h: pad(parts.h), m: pad(parts.m) })
-          : t("compact", { price: linePrice, was: lineWas, date: endDate })}
-      </p>
-    );
-  }
 
   if (compact) {
     return (
       <p className={`flex items-center justify-center gap-1.5 text-xs font-semibold text-[#b0791f] dark:text-[#ffd35c] ${className}`}>
         <Timer size={13} aria-hidden />
-        {t("compact", { price: linePrice, was: lineWas, date: endDate })}
+        {t("compact", { price: offer.prices.standard, was: USUAL_PRICES.standard, date: endDate })}
         {parts && <span className="tabular-nums">· {t("left", { d: parts.d, h: pad(parts.h), m: pad(parts.m) })}</span>}
       </p>
     );
@@ -71,6 +44,7 @@ export default function OfferCountdown({
   // (no photo) keeps its drawn scene.
   const glass = look.photo ? a.glass : look.light ? "bg-white/55 ring-1 ring-black/10" : "bg-black/30 ring-1 ring-white/20";
   const ink = look.photo ? "#ffffff" : look.ink;
+  const after = standardPriceInr(offer.endsAt + 1);
   return (
     <div
       className={`relative isolate overflow-hidden rounded-3xl border border-white/25 px-5 pb-5 text-center shadow-[0_30px_60px_-25px_rgba(0,0,0,0.7)] sm:px-7 sm:pb-7 ${look.photo ? "pt-40" : "pt-32"} ${className}`}
@@ -136,9 +110,12 @@ export default function OfferCountdown({
       >
         {tf("cta", { price: offer.prices.standard })}
       </Link>
-      <p className={`relative mx-auto mt-3 w-fit max-w-full rounded-full px-3 py-1 text-xs font-medium ${glass}`}>
-        {tf("endsLine", { date: endDate, after: USUAL_PRICES.standard, after3d: USUAL_PRICES.premium })}
-      </p>
+      {/* Not when the next offer follows straight on. */}
+      {after > offer.prices.standard && (
+        <p className={`relative mx-auto mt-3 w-fit max-w-full rounded-full px-3 py-1 text-xs font-medium ${glass}`}>
+          {tf("endsLine", { price: offer.prices.standard, date: endDate, after })}
+        </p>
+      )}
     </div>
   );
 }

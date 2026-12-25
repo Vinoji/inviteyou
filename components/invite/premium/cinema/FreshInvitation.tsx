@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { scriptLang, nameFitScale } from "@/lib/monogram";
 import { getFontPairing } from "@/lib/fontPairings";
 import { getTemplateConfig } from "@/lib/templates";
+import { galleryPhotos } from "@/lib/photoPlan";
 import { withDefaultSections } from "@/lib/types";
 import { isRecolor } from "@/lib/color";
 import IntroHost from "../../intros/IntroHost";
@@ -11,7 +12,7 @@ import type { PremiumProps } from "../types";
 import CinemaParticles from "./CinemaParticles";
 import CinemaCountdown from "./CinemaCountdown";
 import Reveal from "./Reveal";
-import { EventCards, Guide, Heading, PhotoLayer, Photos, Story, Working, hasGuide, useEvents, useLongDate } from "./CinemaBlocks";
+import { EventCards, Families, Guide, Heading, PhotoLayer, Photos, Story, Working, hasGuide, useEvents, useLongDate } from "./CinemaBlocks";
 import c from "./cinema.module.css";
 import s from "./fresh.module.css";
 import InviteVideo from "@/components/invite/InviteVideo";
@@ -33,6 +34,7 @@ export default function FreshInvitation(props: PremiumProps) {
   const when = useLongDate(data.weddingDate);
   const name = data.brideName || coupleLabel;
   const photos = data.photos ?? [];
+  const gallery = galleryPhotos(data);
   const style = {
     "--p-display": font.headingVar,
     "--p-body": font.bodyVar,
@@ -109,12 +111,14 @@ export default function FreshInvitation(props: PremiumProps) {
         </section>
       )}
 
+      <Families s={s} props={props} />
+
       {data.videoUrl && <InviteVideo url={data.videoUrl} accent={data.accentColor} />}
-      {sections.gallery && photos.length > 1 && (
+      {sections.gallery && gallery.length > 0 && (
         <section className={s.section}>
           <div className={s.inner}>
             <Heading s={s} kicker={t("photosKicker")} title={t("photosTitle")} />
-            <Photos s={s} photos={photos.slice(1, 7)} />
+            <Photos s={s} photos={gallery} />
           </div>
         </section>
       )}

@@ -584,15 +584,15 @@
 .place em {
   font-style: normal;
   color: var(--ink-soft);
-  white-space: nowrap;
+  text-align: right;
 }
 .place {
   padding: 8px 0;
   border-bottom: 1px dotted rgba(110, 74, 48, 0.4);
 }
 .place p {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
   gap: 12px;
   font-size: 15px;
 }

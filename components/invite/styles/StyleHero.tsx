@@ -1,4 +1,5 @@
 import { useFormatter, useTranslations } from "next-intl";
+import { parseIsoDate } from "@/lib/calendar";
 import { hasInvocation, type LayoutStyleId } from "@/lib/layoutStyles";
 import { nameFitScale, scriptLang } from "@/lib/monogram";
 import type { RoyalPalette } from "../royal/palettes";
@@ -7,13 +8,6 @@ import IntroSweep from "../motion/IntroSweep";
 import { Sky } from "../motion/scenery";
 import { heroArt } from "./heroArt";
 import st from "./styleHero.module.css";
-
-/** Local-noon date so the day never shifts across time zones. */
-function parseDate(iso: string): Date | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d, 12);
-}
 
 /**
  * The hero of a layout-style template (lib/layoutStyles.ts): its own art
@@ -55,7 +49,7 @@ export default function StyleHero({
   const tHero = useTranslations("invite.hero");
   const tCommon = useTranslations("common");
   const format = useFormatter();
-  const date = parseDate(weddingDate);
+  const date = parseIsoDate(weddingDate);
   const art = heroArt(layout, palette);
 
   return (
