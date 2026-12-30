@@ -11,11 +11,11 @@ import {
   Kavivanar,
   Meera_Inimai,
   Catamaran,
-  Bodoni_Moda,
   Jost,
   Amiri,
   Noto_Sans_Gurmukhi,
 } from "next/font/google";
+import localFont from "next/font/local";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { CLIENT_BASE, pickMessages } from "@/lib/i18n/clientMessages";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
@@ -110,11 +110,29 @@ const catamaran = Catamaran({
 // Only some templates use these (luxe-didone pairing, the Arabic
 // invocation of the Nikah styles) — not preloaded, so other pages don't
 // download them.
-const bodoni = Bodoni_Moda({
+// Kept in the project: Google sometimes sends a link for this font that
+// next/font can't read, which failed builds at random.
+const bodoni = localFont({
+  src: "./fonts/bodoni-moda-latin.woff2",
   variable: "--font-bodoni",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
   preload: false,
+  adjustFontFallback: "Times New Roman",
+});
+// Accented letters and ₹ only, so it comes first in the stack (lib/fontPairings.ts).
+const bodoniExt = localFont({
+  src: "./fonts/bodoni-moda-latin-ext.woff2",
+  variable: "--font-bodoni-ext",
+  weight: "400 700",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF",
+    },
+  ],
 });
 const jost = Jost({
   variable: "--font-jost",
@@ -204,6 +222,7 @@ const fontVariables = [
   meeraInimai.variable,
   catamaran.variable,
   bodoni.variable,
+  bodoniExt.variable,
   jost.variable,
   amiri.variable,
   gurmukhi.variable,

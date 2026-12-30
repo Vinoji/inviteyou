@@ -49,7 +49,7 @@ export const FONT_PAIRINGS: FontPairing[] = [
     // High-fashion Didone headlines over a clean geometric body.
     id: "luxe-didone",
     name: "Luxe Didone",
-    headingVar: `var(--font-bodoni), ${FALLBACK_SERIF}`,
+    headingVar: `var(--font-bodoni-ext), var(--font-bodoni), ${FALLBACK_SERIF}`,
     bodyVar: `var(--font-jost), ${FALLBACK_SANS}`,
   },
   {
