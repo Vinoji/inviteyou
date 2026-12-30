@@ -3,6 +3,7 @@ import { normaliseYouTube } from "./youtube";
 import { SECTION_HEADINGS, type SectionHeading, type SectionHeadings } from "./headings";
 import type {
   VenueInfo,
+  ExtraEvent,
   SectionToggles,
   FaqItem,
   TravelInfo,
@@ -13,8 +14,9 @@ import type {
   FamilyRelation,
   ContentLocale,
 } from "./types";
-import { withDefaultSections, DEFAULT_SECTIONS, PLACE_SCENES, FAMILY_RELATIONS, MAX_FAMILY_MEMBERS, NAME_SIZE_MAX, NAME_SIZE_MIN } from "./types";
+import { MAX_EVENTS, withDefaultSections, DEFAULT_SECTIONS, PLACE_SCENES, FAMILY_RELATIONS, MAX_FAMILY_MEMBERS, NAME_SIZE_MAX, NAME_SIZE_MIN } from "./types";
 import { FONT_PAIRINGS } from "./fontPairings";
+import { sanitizeEventDate } from "./eventDates";
 import { isLibraryPhoto, isLibraryTrack } from "./mediaLibrary";
 import { maxPhotosFor } from "./photoPlan";
 
@@ -202,6 +204,18 @@ export function sanitizeVideoUrl(v: unknown): string | undefined {
 /** A short custom label (function names, headings); undefined if not text. */
 export function sanitizeLabel(v: unknown): string | undefined {
   return typeof v === "string" ? str(v, 60).trim() : undefined;
+}
+
+/** Functions beyond the usual two. */
+export function sanitizeExtraEvents(v: unknown): ExtraEvent[] {
+  return objects(v)
+    .slice(0, MAX_EVENTS - 1)
+    .map((e) => ({
+      label: sanitizeLabel(e.label) ?? "",
+      date: sanitizeEventDate(e.date) ?? "",
+      time: str(e.time, 60),
+      venue: sanitizeVenue(e.venue),
+    }));
 }
 
 /** The 3D designs' headings: known sections only, each line trimmed to 60

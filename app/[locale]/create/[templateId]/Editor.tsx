@@ -4,6 +4,7 @@ import { isGroomFirst, orderedNames } from "@/lib/couple";
 import { rememberInvitation } from "@/lib/myInvitations";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Plus,
   BookHeart,
   CalendarCheck,
   Camera,
@@ -55,6 +56,7 @@ import { isDateAllowed, todayIso } from "@/lib/dates";
 import { OWNER_PHONE_KEY } from "@/components/invite/WelcomeBanner";
 import {
   EMPTY_MONOGRAM,
+  MAX_EVENTS,
   ALBUM_PARTS,
   EMPTY_TRAVEL,
   NAME_SIZE_MAX,
@@ -62,6 +64,8 @@ import {
   type ContentLocale,
   type FamilySide,
   type InvitationData,
+  type ExtraEvent,
+  type VenueInfo,
 } from "@/lib/types";
 import type { NearbySuggestion as NearbyResult } from "@/lib/geo";
 import { getFamily, legacyParentsLine } from "@/lib/family";
@@ -180,6 +184,14 @@ const SEED_KEYS = [
   "travel",
   "places",
 ] as const satisfies readonly (keyof InvitationData)[];
+
+/** A function's venue: the usual two by name, the added ones by position. */
+type VenueKey = "ceremonyVenue" | "receptionVenue" | number;
+/** The data with one function's venue changed. */
+function withVenue(d: InvitationData, which: VenueKey, change: (v: VenueInfo) => VenueInfo): InvitationData {
+  if (typeof which !== "number") return { ...d, [which]: change(d[which]) };
+  return { ...d, extraEvents: d.extraEvents?.map((e, i) => (i === which ? { ...e, venue: change(e.venue) } : e)) };
+}
 
 /** Progress steps for saving edits and for renewing an expired invitation
  * (publishing uses PublishOverlay's full list). */
@@ -572,11 +584,21 @@ export default function Editor({
     setData((d) => ({ ...d, cardWording: { ...d.cardWording, [key]: value } }));
   }
   function updateVenue(
-    which: "ceremonyVenue" | "receptionVenue",
+    which: VenueKey,
     field: "name" | "address" | "mapsLink",
     value: string
   ) {
-    setData((d) => ({ ...d, [which]: { ...d[which], [field]: value } }));
+    setData((d) => withVenue(d, which, (v) => ({ ...v, [field]: value })));
+  }
+  const extraEvents = data.extraEvents ?? [];
+  // The number the next added function would have, counting the usual ones.
+  const nextEvent = extraEvents.length + (category.eventBLabel ? 3 : 2);
+  function updateExtraEvent(index: number, change: Partial<ExtraEvent>) {
+    setData((d) => ({ ...d, extraEvents: d.extraEvents?.map((e, i) => (i === index ? { ...e, ...change } : e)) }));
+  }
+  function addExtraEvent() {
+    const label = contentT(contentMessages, contentLocale, "invite.view")("extraEvent", { n: nextEvent });
+    update("extraEvents", [...extraEvents, { label, date: "", time: "", venue: { name: "", address: "", mapsLink: "" } }]);
   }
   // The design's own wording for the functions heading, as placeholders
   // for the couple's (only designs that have one: EVENTS_HEADING).
@@ -713,22 +735,23 @@ export default function Editor({
     });
   }
   /** A venue picked on the map: its name, address and pin. */
-  function pinVenue(which: "ceremonyVenue" | "receptionVenue", hit: VenueHit) {
-    setData((d) => ({
-      ...d,
-      [which]: { name: hit.name, address: hit.address, mapsLink: pinUrl(hit.lat, hit.lng), lat: hit.lat, lng: hit.lng },
-    }));
+  function pinVenue(which: VenueKey, hit: VenueHit) {
+    setData((d) =>
+      withVenue(d, which, () => ({ name: hit.name, address: hit.address, mapsLink: pinUrl(hit.lat, hit.lng), lat: hit.lat, lng: hit.lng }))
+    );
   }
-  function unpinVenue(which: "ceremonyVenue" | "receptionVenue") {
-    setData((d) => {
-      // The map link came from the pin, so it goes with it.
-      const { lat, lng, ...rest } = d[which];
-      const fromPin = lat !== undefined && lng !== undefined && rest.mapsLink === pinUrl(lat, lng);
-      return { ...d, [which]: { ...rest, mapsLink: fromPin ? "" : rest.mapsLink } };
-    });
+  function unpinVenue(which: VenueKey) {
+    setData((d) =>
+      withVenue(d, which, ({ lat, lng, ...rest }) => {
+        // The map link came from the pin, so it goes with it.
+        const fromPin = lat !== undefined && lng !== undefined && rest.mapsLink === pinUrl(lat, lng);
+        return { ...rest, mapsLink: fromPin ? "" : rest.mapsLink };
+      })
+    );
   }
-  function mapSearchFor(which: "ceremonyVenue" | "receptionVenue") {
-    const v = data[which];
+  function mapSearchFor(which: VenueKey) {
+    const v = typeof which === "number" ? data.extraEvents?.[which]?.venue : data[which];
+    if (!v) return null;
     return (
       <VenueSearch
         key={`${which}-${v.lat ?? "none"}`}
@@ -1860,6 +1883,38 @@ export default function Editor({
                       included={eventIncluded("b")}
                       onInclude={(on) => includeEvent("b", on)}
                     />
+                  )}
+                  {extraEvents.map((e, i) => (
+                    <EventFields
+                      // Removing one moves the rest up: start their fields afresh.
+                      key={`${i}/${extraEvents.length}`}
+                      title={t("extraEventTitle", { n: nextEvent - extraEvents.length + i })}
+                      time={e.time}
+                      venue={e.venue}
+                      placeholders={{
+                        time: t("ceremonyPlaceholderTime"),
+                        venue: t("ceremonyPlaceholderVenue"),
+                        address: t("ceremonyPlaceholderAddress"),
+                      }}
+                      onTime={(v) => updateExtraEvent(i, { time: v })}
+                      onVenue={(f, v) => updateVenue(i, f, v)}
+                      mapSearch={mapSearchFor(i)}
+                      name={e.label}
+                      onName={(v) => updateExtraEvent(i, { label: v })}
+                      date={e.date}
+                      onDate={(v) => updateExtraEvent(i, { date: v })}
+                      onRemove={() => update("extraEvents", extraEvents.filter((_, j) => j !== i))}
+                    />
+                  ))}
+                  {nextEvent <= MAX_EVENTS && (
+                    <button
+                      type="button"
+                      onClick={addExtraEvent}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+                    >
+                      <Plus size={14} aria-hidden />
+                      {t("addEvent", { count: nextEvent - 1, max: MAX_EVENTS })}
+                    </button>
                   )}
                   {/* The town shown with the functions and in the link preview
                       (also the travel guide's city, under Photos → Extras). */}

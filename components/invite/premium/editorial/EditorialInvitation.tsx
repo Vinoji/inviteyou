@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { eventDates } from "@/lib/eventDates";
+import { invitationEvents } from "@/lib/eventDates";
 import { useWhen } from "@/components/invite/useWhen";
 import { isGroomFirst } from "@/lib/couple";
 import { useFormatter, useTranslations } from "next-intl";
@@ -68,11 +68,8 @@ export default function EditorialInvitation({
   const brideFamily = getFamily(data, "bride");
   const groomFamily = getFamily(data, "groom");
   const eventBLabel = category.eventBLabel || tView("defaultReception");
-  const events = [
-    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
-    { label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b },
-  ];
-  const agenda = events.filter((e) => e.time || e.venue?.name);
+  const events = invitationEvents(data, category.eventALabel, eventBLabel);
+  const agenda = events.shown;
   const when = useWhen();
   const storyParas = (data.story ?? "").split(/\n{2,}/).filter(Boolean);
   // The pull quote is the story's first sentence.
@@ -279,7 +276,7 @@ export default function EditorialInvitation({
                 slug={slug}
                 title={occasionTitle}
                 date={data.weddingDate}
-                events={events}
+                events={events.all}
                 classes={{ wrap: s.calendar, row: s.calendarRow, button: s.outlineButton, hint: s.calendarHint }}
               />
             </section>

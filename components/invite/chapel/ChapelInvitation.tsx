@@ -2,7 +2,7 @@
 
 import { visibleFaq } from "@/lib/faq";
 
-import { eventDates } from "@/lib/eventDates";
+import { invitationEvents } from "@/lib/eventDates";
 import { isGroomFirst } from "@/lib/couple";
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
@@ -93,10 +93,7 @@ export default function ChapelInvitation({
   const brideFamily = getFamily(data, "bride");
   const groomFamily = getFamily(data, "groom");
   const eventBLabel = category.eventBLabel || tView("defaultReception");
-  const events = [
-    { key: "a", label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
-    { key: "b", label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b },
-  ];
+  const events = invitationEvents(data, category.eventALabel, eventBLabel);
   const hasTravel =
     Boolean(travel.city) ||
     travel.airports.length > 0 ||
@@ -144,17 +141,17 @@ export default function ChapelInvitation({
       ),
     });
   }
-  if (sections.schedule && events.some((e) => e.time || e.venue?.name)) {
+  if (sections.schedule && events.shown.length > 0) {
     add({
       key: "service",
       title: t("day.heading"),
       node: (
-        <ServicePage events={events}>
+        <ServicePage events={events.shown}>
           <AddToCalendar
             slug={slug}
             title={occasionTitle}
             date={data.weddingDate}
-            events={events.map(({ label, time, venue, date }) => ({ label, time, venue, date }))}
+            events={events.all}
           />
         </ServicePage>
       ),

@@ -87,7 +87,7 @@ The engine ([PalaceScene.tsx](components/invite/palace/PalaceScene.tsx)) runs th
 ## Editor: what the user can set
 
 - Names (groom/bride, or one host)
-- Wedding date, ceremony time and venue, reception time and venue (name, address, maps link)
+- Wedding date, ceremony time and venue, reception time and venue (name, address, maps link), and up to 5 functions in total, each with its own name and day
 - Story text
 - Groom's and bride's parents (Family section)
 - Accent colour and font pairing

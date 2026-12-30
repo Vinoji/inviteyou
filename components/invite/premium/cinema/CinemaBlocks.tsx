@@ -3,7 +3,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { MapPin } from "lucide-react";
 import { directionsUrl } from "@/lib/maps";
 import { scriptLang } from "@/lib/monogram";
-import { EMPTY_TRAVEL, withDefaultSections, type VenueInfo } from "@/lib/types";
+import { EMPTY_TRAVEL, withDefaultSections } from "@/lib/types";
 import RsvpForm from "../../RsvpForm";
 import AddToCalendar from "../../AddToCalendar";
 import GuestGallery from "../../GuestGallery";
@@ -11,7 +11,7 @@ import ThingsToKnow from "../../ThingsToKnow";
 import BlessingsWall from "../../BlessingsWall";
 import ArtImage from "../ArtImage";
 import { parseDate, type PremiumProps } from "../types";
-import { eventDates } from "@/lib/eventDates";
+import { invitationEvents } from "@/lib/eventDates";
 import { useWhen } from "@/components/invite/useWhen";
 import Reveal from "./Reveal";
 import c from "./cinema.module.css";
@@ -25,24 +25,11 @@ import c from "./cinema.module.css";
  */
 export type Styles = Record<string, string>;
 
-export interface EventRow {
-  label: string;
-  time: string;
-  venue: VenueInfo;
-  /** Its own day, when the two functions are on different days (lib/eventDates). */
-  date?: string;
-}
-
-/** The two events of an occasion, as the page shows them. */
+/** The events of an occasion, as the page shows them. */
 export function useEvents({ data, category }: Pick<PremiumProps, "data" | "category">) {
   const tView = useTranslations("invite.view");
   const eventBLabel = category.eventBLabel || (category.id === "wedding" ? tView("defaultReception") : "");
-  const own = eventDates(data);
-  const all: EventRow[] = [
-    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: own.a },
-    ...(eventBLabel ? [{ label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: own.b }] : []),
-  ];
-  return { all, shown: all.filter((e) => e.time || e.venue?.name) };
+  return invitationEvents(data, category.eventALabel, eventBLabel);
 }
 
 export function useLongDate(iso: string) {
@@ -112,7 +99,7 @@ export function EventCards({
   slug: string;
   title: string;
   date: string;
-  events: { all: EventRow[]; shown: EventRow[] };
+  events: ReturnType<typeof invitationEvents>;
 }) {
   const t = useTranslations("premium.cinema");
   const when = useWhen();

@@ -2,7 +2,7 @@
 
 import { visibleFaq } from "@/lib/faq";
 
-import { eventDates } from "@/lib/eventDates";
+import { invitationEvents } from "@/lib/eventDates";
 import { isGroomFirst } from "@/lib/couple";
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
@@ -46,7 +46,6 @@ import {
   Parchment,
   Scene,
   StoryTimeline,
-  type PalaceEvent,
 } from "./PalaceSections";
 import p from "./palace.module.css";
 import InviteVideo from "@/components/invite/InviteVideo";
@@ -111,11 +110,7 @@ export default function PalaceInvitation({
   const [firstName, secondName] = groomFirst ? [groomName, brideName] : [brideName, groomName];
   const monogram = resolveMonogram(firstName, secondName, data.monogram, false);
   const eventBLabel = category.eventBLabel || tView("defaultReception");
-  const events: (PalaceEvent & { venue: InvitationData["ceremonyVenue"] })[] = [
-    { key: "a", label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
-    { key: "b", label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b },
-  ].filter((e) => e.time || e.venue?.name);
-  const calendarEvents = events.map(({ label, time, venue, date }) => ({ label, time, venue, date }));
+  const events = invitationEvents(data, category.eventALabel, eventBLabel);
   const hasTravel =
     Boolean(travel.city) ||
     travel.airports.length > 0 ||
@@ -187,15 +182,15 @@ export default function PalaceInvitation({
           />
         )}
 
-        {sections.schedule && events.length > 0 && (
+        {sections.schedule && events.shown.length > 0 && (
           <Events
-            events={events}
+            events={events.shown}
             weddingDate={data.weddingDate}
             kicker={data.eventsKicker}
             heading={data.eventsTitle}
             headingHidden={data.eventsTitleHidden}
           >
-            <AddToCalendar slug={slug} title={occasionTitle} date={data.weddingDate} events={calendarEvents} />
+            <AddToCalendar slug={slug} title={occasionTitle} date={data.weddingDate} events={events.all} />
           </Events>
         )}
 

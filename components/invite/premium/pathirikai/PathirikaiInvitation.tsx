@@ -1,5 +1,5 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
-import { eventDates } from "@/lib/eventDates";
+import { invitationEvents } from "@/lib/eventDates";
 import { useWhen } from "@/components/invite/useWhen";
 import { isGroomFirst } from "@/lib/couple";
 import { useFormatter, useTranslations } from "next-intl";
@@ -75,11 +75,7 @@ export default function PathirikaiInvitation({
   const groomFamily = getFamily(data, "groom");
   const hasFamily = sections.family && brideFamily.length + groomFamily.length > 0;
   const eventBLabel = category.eventBLabel || tView("defaultReception");
-  const events = [
-    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
-    { label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b },
-  ];
-  const shownEvents = events.filter((e) => e.time || e.venue?.name);
+  const events = invitationEvents(data, category.eventALabel, eventBLabel);
   const photos = data.photos ?? [];
   // The template's own invocation, else its layout style's (temple: the Ganesha invocation).
   const tStyles = useTranslations("invite.styles");
@@ -226,14 +222,14 @@ export default function PathirikaiInvitation({
 
       <div className={s.table}>
         {/* ── Function cards (inserts) ── */}
-        {sections.schedule && shownEvents.length > 0 && (
+        {sections.schedule && events.shown.length > 0 && (
           <Section index={1}>
             <section className={`${s.block} ${s.photoBand}`}>
               <ArtImage templateId={id} slot="lamp-photo" className={`${s.bandPhoto} ${c.kenburnsOut}`} />
               <span className={c.flicker} style={{ ["--x" as string]: "70%", ["--y" as string]: "30%", ["--r" as string]: "280px" }} />
               <Heading kicker={data.eventsKicker?.trim() || t("functionsKicker")} title={data.eventsTitle?.trim() || t("functions")} />
               <div className={s.inserts}>
-                {shownEvents.map((e, i) => (
+                {events.shown.map((e, i) => (
                   <EventInsert
                     key={i}
                     label={e.label}
@@ -249,7 +245,7 @@ export default function PathirikaiInvitation({
                 slug={slug}
                 title={occasionTitle}
                 date={data.weddingDate}
-                events={events}
+                events={events.all}
                 classes={{
                   wrap: `${s.calendar}`,
                   row: s.calendarRow,

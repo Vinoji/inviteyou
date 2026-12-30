@@ -188,6 +188,17 @@ export function withDefaultSections(
 /** Fields the user controls in the editor. */
 export type NameOrder = "bride-first" | "groom-first";
 
+/** Functions on one invitation, the usual two included. */
+export const MAX_EVENTS = 5;
+
+export interface ExtraEvent {
+  label: string;
+  /** ISO date; "" = the occasion's own day. */
+  date: string;
+  time: string;
+  venue: VenueInfo;
+}
+
 export interface InvitationData {
   templateId: string;
   groomName: string;
@@ -223,6 +234,8 @@ export interface InvitationData {
    * empty = the occasion's own (see withEventLabels). */
   eventALabel?: string;
   eventBLabel?: string;
+  /** More functions than the usual two (an engagement, a sangeet…). */
+  extraEvents?: ExtraEvent[];
   /** Their own heading over the functions, where the design has one
    * (EVENTS_HEADING in lib/templates); empty = the design's own. */
   eventsKicker?: string;

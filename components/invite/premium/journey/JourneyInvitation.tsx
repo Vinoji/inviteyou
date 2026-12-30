@@ -179,7 +179,7 @@ export default function JourneyInvitation(props: PremiumProps) {
   const at = (i: number) => photos[i % Math.max(1, photos.length)];
   const brideFamily = getFamily(data, "bride");
   const groomFamily = getFamily(data, "groom");
-  const venue = events.shown[0]?.venue;
+  const venue = events.main?.venue;
 
   const root = useRef<HTMLDivElement>(null);
   const skyRef = useRef<HTMLElement>(null);

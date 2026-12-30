@@ -1,5 +1,5 @@
 import "server-only";
-import { eventDates } from "@/lib/eventDates";
+import { invitationEvents } from "@/lib/eventDates";
 import { ImageResponse } from "next/og";
 import QRCode from "qrcode";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -89,19 +89,14 @@ export async function renderCardImage({
   const date = day ? format.dateTime(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "";
 
   // Each function's own day in front of its time, when they're on different days.
-  const own = eventDates(data);
   const when = (time: string, iso?: string) => {
     const d = iso ? parseIsoDate(iso) : null;
     return [d ? format.dateTime(d, { weekday: "short", day: "numeric", month: "short" }) : "", time].filter(Boolean).join(" · ");
   };
-  const events = [
-    { label: category.eventALabel, time: when(data.ceremonyTime, own.a), venue: data.ceremonyVenue },
-    {
-      label: category.eventBLabel || (template.category === "wedding" ? tView("defaultReception") : ""),
-      time: when(data.receptionTime, own.b),
-      venue: data.receptionVenue,
-    },
-  ].filter((e) => e.label && (e.time || e.venue?.name));
+  const eventBLabel = category.eventBLabel || (template.category === "wedding" ? tView("defaultReception") : "");
+  const events = invitationEvents(data, category.eventALabel, eventBLabel)
+    .shown.filter((e) => e.label)
+    .map((e) => ({ ...e, time: when(e.time, e.date) }));
 
   // One kin line per side ("Daughter of Mr. & Mrs. …") where the occasion has families.
   const kinLine = (side: "bride" | "groom") => {
@@ -214,7 +209,9 @@ export async function renderCardImage({
   // Fewer lines, bigger type: a one-function card fills the page.
   const lines = family.length + events.length * 3 + (groom ? 2 : 0);
   // With pictures at the head and foot there's less room to grow into.
-  const grow = (topArt || bottomArt ? Math.min(1.12, lines <= 4 ? 1.3 : lines <= 7 ? 1.15 : 1) : lines <= 4 ? 1.3 : lines <= 7 ? 1.15 : 1);
+  // Four or five functions: smaller type, two rows, no addresses or foot picture, so all fit above the QR code.
+  const many = events.length > 3;
+  const grow = many ? 0.8 : (topArt || bottomArt ? Math.min(1.12, lines <= 4 ? 1.3 : lines <= 7 ? 1.15 : 1) : lines <= 4 ? 1.3 : lines <= 7 ? 1.15 : 1);
   const g = (n: number) => px(n * grow);
   const nameFamily = display;
   const [eyebrowEl, brideEl, groomEl, requestEl, dateEl, scanEl, ...familyEls] = await Promise.all([
@@ -226,16 +223,18 @@ export async function renderCardImage({
     line(t("scan"), { size: px(24), color: dark ? theme.ink : theme.muted, maxWidth: px(420), align: "left" }),
     ...family.map((l) => line(l, { size: g(26), color: theme.muted })),
   ]);
+  // Three functions share the width two have; four or five take two rows.
+  const eventWidth = px(many ? 270 : events.length > 2 ? 290 : 440);
   const eventEls = await Promise.all(
     events.map(async (e) => ({
       key: e.label,
-      label: await line(caps(e.label), { size: g(24), color: theme.trim, weight: 700, spacing, maxWidth: px(440) }),
-      time: e.time ? await line(e.time, { size: g(34), color: theme.ink, weight: 700, marginTop: g(8), maxWidth: px(440) }) : null,
+      label: await line(caps(e.label), { size: g(24), color: theme.trim, weight: 700, spacing, maxWidth: eventWidth }),
+      time: e.time ? await line(e.time, { size: g(34), color: theme.ink, weight: 700, marginTop: g(8), maxWidth: eventWidth }) : null,
       venue: e.venue?.name
-        ? await line(e.venue.name, { size: g(script ? 40 : 34), color: accent, weight: 600, family: display, marginTop: g(6), maxWidth: events.length > 1 ? px(440) : textWidth })
+        ? await line(e.venue.name, { size: g(script ? 40 : 34), color: accent, weight: 600, family: display, marginTop: g(6), maxWidth: events.length > 1 ? eventWidth : textWidth })
         : null,
-      address: e.venue?.address
-        ? await line(e.venue.address, { size: g(24), color: theme.muted, marginTop: g(4), maxWidth: events.length > 1 ? px(440) : textWidth })
+      address: e.venue?.address && !many
+        ? await line(e.venue.address, { size: g(24), color: theme.muted, marginTop: g(4), maxWidth: events.length > 1 ? eventWidth : textWidth })
         : null,
     }))
   );
@@ -352,9 +351,9 @@ export async function renderCardImage({
             )}
 
             {eventEls.length > 0 && (
-              <div style={{ display: "flex", justifyContent: "center", gap: px(56), marginTop: g(44), width: "100%" }}>
+              <div style={{ display: "flex", justifyContent: "center", flexWrap: many ? "wrap" : "nowrap", gap: px(many ? 24 : events.length > 2 ? 34 : 56), marginTop: g(44), width: "100%" }}>
                 {eventEls.map((e) => (
-                  <div key={e.key} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                  <div key={e.key} style={{ display: "flex", flexDirection: "column", alignItems: "center", ...(many ? { width: eventWidth } : {}) }}>
                     {e.label}
                     {e.time}
                     {e.venue}
@@ -363,7 +362,7 @@ export async function renderCardImage({
                 ))}
               </div>
             )}
-            {bottomArt &&
+            {bottomArt && !many &&
               (() => {
                 const p = pic(bottomArt, px(lines <= 7 ? 330 : 260), px(780));
                 // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text

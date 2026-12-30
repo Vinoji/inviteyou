@@ -283,13 +283,16 @@ export function GardenDay({
   brideName,
   groomName,
   weddingDate,
-  events,
+  events: shown,
+  main: first,
   children,
 }: {
   brideName: string;
   groomName: string;
   weddingDate: string;
   events: GardenEvent[];
+  /** The function on the wedding date, for the signs under it. */
+  main?: GardenEvent;
   /** The add-to-calendar buttons. */
   children?: React.ReactNode;
 }) {
@@ -300,9 +303,7 @@ export function GardenDay({
   const reduceMotion = useSafeReducedMotion();
   const when = useWhen();
   const date = parseDate(weddingDate);
-  const shown = events.filter((e) => e.time || e.venue?.name);
   if (shown.length === 0 && !date) return null;
-  const first = shown[0];
 
   return (
     <section className={`${g.section} ${g.creamBg}`}>

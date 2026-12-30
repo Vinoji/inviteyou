@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { eventDates } from "@/lib/eventDates";
+import { invitationEvents } from "@/lib/eventDates";
 import { isGroomFirst } from "@/lib/couple";
 import { getFamily } from "@/lib/family";
 import { useTranslations } from "next-intl";
@@ -91,10 +91,7 @@ export default function RoyalInvitation({
   // Weddings always have a second event (a reception by default); other
   // occasions only when their category names one.
   const eventBLabel = category.eventBLabel || (category.id === "wedding" ? tView("defaultReception") : "");
-  const events = [
-    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
-    ...(eventBLabel ? [{ label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b }] : []),
-  ];
+  const events = invitationEvents(data, category.eventALabel, eventBLabel);
 
   const theme = getMotionTheme(data.templateId);
   // Premium templates restyle the layout around their tradition (lib/layoutStyles.ts).
@@ -201,14 +198,7 @@ export default function RoyalInvitation({
           <RoyalEvents
             weddingDate={data.weddingDate}
             city={travel.city}
-            ceremonyTime={data.ceremonyTime}
-            ceremonyVenue={data.ceremonyVenue}
-            receptionTime={data.receptionTime}
-            receptionVenue={data.receptionVenue}
-            ceremonyDate={eventDates(data).a}
-            receptionDate={eventDates(data).b}
-            eventALabel={category.eventALabel}
-            eventBLabel={eventBLabel}
+            events={events.shown}
             occasion={category.id}
           >
             <AddToCalendar
@@ -216,7 +206,7 @@ export default function RoyalInvitation({
               title={occasionTitle}
               date={data.weddingDate}
               variant="royal"
-              events={events}
+              events={events.all}
             />
           </RoyalEvents>
         </Section>

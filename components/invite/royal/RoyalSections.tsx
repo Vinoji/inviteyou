@@ -4,6 +4,7 @@ import type { FamilyMember } from "@/lib/types";
 import { nameFitScale, scriptLang } from "@/lib/monogram";
 import { useTranslations, useFormatter } from "next-intl";
 import type { VenueInfo } from "@/lib/types";
+import type { EventRow } from "@/lib/eventDates";
 import type { RoyalPalette } from "./palettes";
 import { Flourish, Mandapam, Toran } from "./Decor";
 import RoyalCountdown from "./RoyalCountdown";
@@ -153,29 +154,13 @@ function VenueCard({ venue, label }: { venue: VenueInfo; label: string }) {
 export function RoyalEvents({
   weddingDate,
   city,
-  ceremonyTime,
-  ceremonyVenue,
-  receptionTime,
-  receptionVenue,
-  ceremonyDate,
-  receptionDate,
-  eventALabel,
-  eventBLabel,
+  events,
   occasion = "wedding",
   children,
 }: {
   weddingDate: string;
   city: string;
-  ceremonyTime: string;
-  ceremonyVenue: VenueInfo;
-  receptionTime: string;
-  receptionVenue: VenueInfo;
-  /** Each function's own day, when they're on different days (lib/eventDates). */
-  ceremonyDate?: string;
-  receptionDate?: string;
-  eventALabel: string;
-  /** "" when the occasion has only one event. */
-  eventBLabel: string;
+  events: EventRow[];
   /** The category id: heading and line under it ("The Party", "Open House"…). */
   occasion?: string;
   /** Rendered after the venue cards (the add-to-calendar buttons). */
@@ -185,10 +170,6 @@ export function RoyalEvents({
   const format = useFormatter();
   const date = parseDate(weddingDate);
 
-  const events = [
-    { key: "a", label: eventALabel, time: ceremonyTime, venue: ceremonyVenue, own: ceremonyDate },
-    { key: "b", label: eventBLabel, time: receptionTime, venue: receptionVenue, own: receptionDate },
-  ].filter((e) => e.label && (e.time || e.venue?.name));
   if (events.length === 0) return null;
 
   // The reception gets its own venue card only when it's actually somewhere else.
@@ -211,7 +192,7 @@ export function RoyalEvents({
         </div>
       )}
       <EventRows
-        rows={events.map(({ key, label, time, own }) => {
+        rows={events.map(({ key, label, time, date: own }) => {
           const day = (own ? parseDate(own) : null) ?? date;
           return {
             key,

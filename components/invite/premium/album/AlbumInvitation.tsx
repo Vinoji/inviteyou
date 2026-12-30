@@ -275,7 +275,7 @@ export default function AlbumInvitation(props: PremiumProps) {
             photo={at(3)}
             kicker={t("saveTheDate")}
             title={when.long}
-            sub={[events.shown[0]?.time, events.shown[0]?.venue?.name].filter(Boolean).join(" · ")}
+            sub={[events.main?.time, events.main?.venue?.name].filter(Boolean).join(" · ")}
             glyph={temple ? "❁" : undefined}
           />
         </Part>

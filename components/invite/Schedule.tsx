@@ -4,6 +4,7 @@ import { getFontPairing } from "@/lib/fontPairings";
 import { getThemeClasses } from "./theme";
 import SectionDivider from "./SectionDivider";
 import type { VenueInfo } from "@/lib/types";
+import type { EventRow } from "@/lib/eventDates";
 import { directionsUrl } from "@/lib/maps";
 import { useWhen } from "./useWhen";
 
@@ -18,7 +19,7 @@ function EventCard({
 }: {
   title: string;
   time: string;
-  /** Its own day, when the two functions are on different days. */
+  /** Its own day, when the functions are on different days. */
   date?: string;
   venue: VenueInfo;
   accentColor: string;
@@ -29,11 +30,10 @@ function EventCard({
   const font = getFontPairing(fontPairing);
   const theme = getThemeClasses(templateId);
   const when = useWhen();
-  if (!time && !venue?.name) return null;
 
   return (
     <div
-      className={`flex-1 p-6 sm:p-8 ${theme.card}`}
+      className={`flex-1 p-6 sm:min-w-64 sm:p-8 ${theme.card}`}
       style={{ borderColor: `${accentColor}55` }}
     >
       <h3
@@ -76,38 +76,21 @@ function EventCard({
 }
 
 export default function Schedule({
-  ceremonyTime,
-  ceremonyVenue,
-  receptionTime,
-  receptionVenue,
-  ceremonyDate,
-  receptionDate,
+  events,
   accentColor,
   fontPairing,
   templateId,
-  eventALabel,
-  eventBLabel,
   children,
 }: {
-  ceremonyTime: string;
-  ceremonyVenue: VenueInfo;
-  receptionTime: string;
-  receptionVenue: VenueInfo;
-  /** Each function's own day, when they're on different days (lib/eventDates). */
-  ceremonyDate?: string;
-  receptionDate?: string;
+  events: EventRow[];
   accentColor: string;
   fontPairing: string;
   templateId: string;
-  eventALabel?: string;
-  eventBLabel?: string;
   /** Rendered under the event cards (the add-to-calendar buttons). */
   children?: React.ReactNode;
 }) {
   const t = useTranslations("invite.schedule");
-  const hasAny =
-    ceremonyTime || ceremonyVenue?.name || receptionTime || receptionVenue?.name;
-  if (!hasAny) return null;
+  if (events.length === 0) return null;
 
   return (
     <section className="mx-auto max-w-4xl px-6 py-14 sm:py-20">
@@ -122,25 +105,19 @@ export default function Schedule({
           <SectionDivider templateId={templateId} accent={accentColor} />
         </div>
       </div>
-      <div className="mt-8 flex flex-col gap-6 sm:flex-row">
-        <EventCard
-          title={eventALabel ?? t("defaultEventA")}
-          time={ceremonyTime}
-          date={ceremonyDate}
-          venue={ceremonyVenue}
-          accentColor={accentColor}
-          fontPairing={fontPairing}
-          templateId={templateId}
-        />
-        <EventCard
-          title={eventBLabel ?? t("defaultEventB")}
-          time={receptionTime}
-          date={receptionDate}
-          venue={receptionVenue}
-          accentColor={accentColor}
-          fontPairing={fontPairing}
-          templateId={templateId}
-        />
+      <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:flex-wrap">
+        {events.map((e) => (
+          <EventCard
+            key={e.key}
+            title={e.label}
+            time={e.time}
+            date={e.date}
+            venue={e.venue}
+            accentColor={accentColor}
+            fontPairing={fontPairing}
+            templateId={templateId}
+          />
+        ))}
       </div>
       {children}
     </section>

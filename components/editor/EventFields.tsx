@@ -42,6 +42,7 @@ export default function EventFields({
   mapSearch,
   included = true,
   onInclude,
+  onRemove,
   name,
   onName,
   date,
@@ -58,10 +59,12 @@ export default function EventFields({
   /** Whether this function is on the invitation; with onInclude, a switch. */
   included?: boolean;
   onInclude?: (on: boolean) => void;
+  /** Takes an added function off the invitation. */
+  onRemove?: () => void;
   /** The couple's own name for this function ("" = the title above). */
   name?: string;
   onName?: (v: string) => void;
-  /** This function's own day (the second function only); "" = the occasion's. */
+  /** This function's own day (not the first function); "" = the occasion's. */
   date?: string;
   onDate?: (v: string) => void;
 }) {
@@ -78,6 +81,11 @@ export default function EventFields({
           {name?.trim() || title}
         </h3>
         {onInclude && <SectionToggle enabled={included} onChange={onInclude} />}
+        {onRemove && (
+          <button type="button" onClick={onRemove} className="text-xs font-semibold text-red-600 dark:text-red-400">
+            {t("removeItem")}
+          </button>
+        )}
       </div>
       {!included ? (
         <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{t("eventOff")}</p>

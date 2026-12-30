@@ -4,7 +4,7 @@
 // NextIntlClientProvider set to the invitation's content language, and only
 // client components read that nested provider (server components would use
 // the page's UI language instead).
-import { eventDates } from "@/lib/eventDates";
+import { invitationEvents } from "@/lib/eventDates";
 import { useTranslations } from "next-intl";
 import { getFamily } from "@/lib/family";
 import {
@@ -90,6 +90,7 @@ function InvitationBody({
   const font = getFontPairing(data.fontPairing);
   const template = getTemplateConfig(data.templateId);
   const category = withEventLabels(getCategoryMeta(template.category, tCategories, template.id), data);
+  const events = invitationEvents(data, category.eventALabel, category.eventBLabel || t("defaultReception"));
   // Safe even for docs published before section toggles existed — missing
   // keys default to shown, matching their original always-on behavior.
   const sections = withDefaultSections(data.sections);
@@ -247,28 +248,16 @@ function InvitationBody({
           <ScrollScene templateId={data.templateId} accentColor={data.accentColor} kind="schedule">
             <Section delay={0.06}>
               <Schedule
-                ceremonyTime={data.ceremonyTime}
-                ceremonyVenue={data.ceremonyVenue}
-                receptionTime={data.receptionTime}
-                receptionVenue={data.receptionVenue}
-                ceremonyDate={eventDates(data).a}
-                receptionDate={eventDates(data).b}
+                events={events.shown}
                 accentColor={data.accentColor}
                 fontPairing={data.fontPairing}
                 templateId={data.templateId}
-                eventALabel={category.eventALabel}
-                eventBLabel={category.eventBLabel || t("defaultReception")}
               >
                 <AddToCalendar
                   slug={slug}
                   title={occasionTitle}
                   date={data.weddingDate}
-                  events={[
-                    { label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
-                    ...(category.eventBLabel
-                      ? [{ label: category.eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b }]
-                      : []),
-                  ]}
+                  events={events.all}
                 />
               </Schedule>
             </Section>

@@ -1,6 +1,6 @@
 import "server-only";
 import { getTranslations, getFormatter } from "next-intl/server";
-import { eventDates } from "./eventDates";
+import { invitationEvents } from "./eventDates";
 import { orderedNames } from "./couple";
 import { getTemplateConfig } from "./templates";
 import { getCategoryMeta, formatOccasionTitle, withEventLabels } from "./i18n/categories";
@@ -26,7 +26,6 @@ export async function guestInviteMessage(data: InvitationData, inviteUrl: string
   const title = formatOccasionTitle(category, ...orderedNames(data), tCommon);
   const day = parseIsoDate(data.weddingDate);
   // Each function's own day in front of its time, when they're on different days.
-  const own = eventDates(data);
   const when = (time: string, iso?: string) => {
     const d = iso ? parseIsoDate(iso) : null;
     return [d ? format.dateTime(d, { weekday: "short", day: "numeric", month: "short" }) : "", time].filter(Boolean).join(" · ");
@@ -35,12 +34,11 @@ export async function guestInviteMessage(data: InvitationData, inviteUrl: string
     kind: "invite",
     title,
     date: day ? format.dateTime(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "",
-    events: [
-      { label: category.eventALabel, time: when(data.ceremonyTime, own.a), venue: data.ceremonyVenue?.name ?? "" },
-      ...(category.eventBLabel
-        ? [{ label: category.eventBLabel, time: when(data.receptionTime, own.b), venue: data.receptionVenue?.name ?? "" }]
-        : []),
-    ],
+    events: invitationEvents(data, category.eventALabel, category.eventBLabel).shown.map((e) => ({
+      label: e.label,
+      time: when(e.time, e.date),
+      venue: e.venue?.name ?? "",
+    })),
     url: inviteUrl,
     hosts: category.singlePerson ? data.brideName : orderedNames(data).filter(Boolean).join(" & "),
   });

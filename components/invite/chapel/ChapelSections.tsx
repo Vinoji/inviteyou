@@ -293,15 +293,14 @@ export function ServicePage({
 }) {
   const t = useTranslations("invite.chapel.day");
   const when = useWhen();
-  const shown = events.filter((e) => e.time || e.venue?.name);
 
   return (
     <>
       <PageHead eyebrow={t("eyebrow")} heading={t("heading")} sub={t("sub")} />
       <ol className={c.service}>
-        {shown.map((e, i) => (
+        {events.map((e, i) => (
           <li key={e.key}>
-            <div className={c.serviceNo}>{["I", "II", "III"][i]}</div>
+            <div className={c.serviceNo}>{["I", "II", "III", "IV", "V"][i]}</div>
             <div className={c.serviceBody}>
               <div className={c.serviceTime}>{when(e.time, e.date) || "—"}</div>
               <h3>{e.label}</h3>

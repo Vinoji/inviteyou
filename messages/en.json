@@ -490,6 +490,8 @@
         "guests": "Guests' photos"
       }
     },
+    "extraEventTitle": "Function {n}",
+    "addEvent": "Add a function ({count}/{max})",
     "eventOff": "Not on the invitation — switch on to add it back.",
     "timeFrom": "Starts at",
     "timeUntil": "Ends at",
@@ -1112,6 +1114,7 @@
     "view": {
       "madeWith": "Made with love for {couple} · via InviteForYou",
       "defaultReception": "Reception",
+      "extraEvent": "Function {n}",
       "videoTitle": "Watch our video",
       "videoPlay": "Play the video"
     },

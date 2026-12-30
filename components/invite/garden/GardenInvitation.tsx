@@ -1,6 +1,6 @@
 "use client";
 
-import { eventDates } from "@/lib/eventDates";
+import { invitationEvents } from "@/lib/eventDates";
 import { isGroomFirst } from "@/lib/couple";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
@@ -90,10 +90,7 @@ export default function GardenInvitation({
   const brideFamily = getFamily(data, "bride");
   const groomFamily = getFamily(data, "groom");
   const eventBLabel = category.eventBLabel || tView("defaultReception");
-  const events = [
-    { key: "a", label: category.eventALabel, time: data.ceremonyTime, venue: data.ceremonyVenue, date: eventDates(data).a },
-    { key: "b", label: eventBLabel, time: data.receptionTime, venue: data.receptionVenue, date: eventDates(data).b },
-  ];
+  const events = invitationEvents(data, category.eventALabel, eventBLabel);
 
   // Sections in order, each with its background, so a hedge edge can be
   // drawn wherever the colour changes. Only sections that render are listed.
@@ -130,12 +127,12 @@ export default function GardenInvitation({
     add(
       "day",
       GARDEN.cream,
-      <GardenDay brideName={first} groomName={second} weddingDate={data.weddingDate} events={events}>
+      <GardenDay brideName={first} groomName={second} weddingDate={data.weddingDate} events={events.shown} main={events.main}>
         <AddToCalendar
           slug={slug}
           title={occasionTitle}
           date={data.weddingDate}
-          events={events.map(({ label, time, venue, date }) => ({ label, time, venue, date }))}
+          events={events.all}
         />
       </GardenDay>
     );
